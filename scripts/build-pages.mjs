@@ -66,15 +66,6 @@ out('public/404.html', head('Page not found') + `
 <p class="muted">It may have moved, or you may not have access to it.</p>
 <div class="row center"><a class="btn primary" href="/">Go to the home page</a><a class="btn" href="/login.html">Sign in</a></div></main>` + foot(''));
 
-/* Shown on the OLD FORGE AI address (forgeai.us.mw): middleware.js rewrites every page there to this one. */
-out('public/ended.html', head('This app has ended').replace('<meta name="color-scheme"', '<meta name="robots" content="noindex,nofollow"><meta name="color-scheme"').replace(/<nav aria-label="Main">[\s\S]*?<\/nav>/, '') + `
-<main id="main" class="notfound"><p class="code" aria-hidden="true" style="font-size:clamp(2.4rem,10vw,4.5rem)">Coming soon</p><h1>FORGE AI has ended</h1>
-<p class="muted">This app is now <b>STRIVON</b>. The new app is coming soon and your saved data will be there.</p>
-<p class="muted">For questions about your account or your data, please contact the owner.</p>
-<div class="row center"><a class="btn primary" href="mailto:Monoplaceee@gmail.com">Contact the owner</a></div>
-<p class="muted small">Monoplaceee@gmail.com</p></main>
-<footer class="site"><p class="muted small">&copy; STRIVON</p></footer></body></html>`);
-
 out('public/login.html', head('Sign in') + `
 <main id="main" class="narrow"><h1>Sign in</h1>
 <p id="resume" class="muted" role="status" hidden>Signing you back in...</p>

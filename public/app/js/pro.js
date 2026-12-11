@@ -41,9 +41,9 @@
     var todays = F.plannedWorkoutFor ? F.plannedWorkoutFor(F.todayIdx()) : null;
     var rows = [
       { id: 'move', label: 'Move', color: 'var(--accent)', v: Math.min(1, d.mins / 30), val: d.mins ? d.mins + ' min' : todays ? 'Not yet' : 'Rest day', sub: 'goal 30 min', go: function () { F.go('workouts'); } },
-      { id: 'fuel', label: 'Fuel', color: '#4cd68f', v: Math.min(1, d.kcal / tg.kcal), val: d.kcal + ' kcal', sub: 'of ' + tg.kcal, go: function () { F.go('nutrition'); } },
-      { id: 'water', label: 'Water', color: '#38bdf8', v: Math.min(1, d.glasses / tg.water), val: d.glasses + ' / ' + tg.water, sub: 'glasses', go: function () { F.go('nutrition'); } },
-      { id: 'sleep', label: 'Sleep', color: '#a78bfa', v: d.hasSleep ? Math.min(1, d.sleep / tg.need) : 0, val: d.hasSleep ? (Math.round(d.sleep * 10) / 10) + ' h' : 'Not logged', sub: 'goal ' + tg.need + ' h', go: function () { F.go('sleep'); } }
+      { id: 'fuel', label: 'Fuel', color: 'var(--ring-2)', v: Math.min(1, d.kcal / tg.kcal), val: d.kcal + ' kcal', sub: 'of ' + tg.kcal, go: function () { F.go('nutrition'); } },
+      { id: 'water', label: 'Water', color: 'var(--ring-3)', v: Math.min(1, d.glasses / tg.water), val: d.glasses + ' / ' + tg.water, sub: 'glasses', go: function () { F.go('nutrition'); } },
+      { id: 'sleep', label: 'Sleep', color: 'var(--ring-4)', v: d.hasSleep ? Math.min(1, d.sleep / tg.need) : 0, val: d.hasSleep ? (Math.round(d.sleep * 10) / 10) + ' h' : 'Not logged', sub: 'goal ' + tg.need + ' h', go: function () { F.go('sleep'); } }
     ];
     var avg = rows.reduce(function (t, r) { return t + r.v; }, 0) / rows.length;
     var size = 132, c = size / 2, sw = 10, radii = [58, 45, 32, 19];
@@ -154,6 +154,7 @@
         d.setDate(d.getDate() + 1);
       }
     }
+    if (!active) return F.svEmpty('flame', 'Your consistency map starts today', 'Each day you train, hit your water goal, log food or log sleep fills a square here. Nothing is recorded yet.');
     var dn = h('div', { class: 'hm-days', 'aria-hidden': 'true' }, ['M', '', 'W', '', 'F', '', 'S'].map(function (x) { return h('span', null, x); }));
     return h('div', { class: 'card stack hm-card' },
       h('div', { class: 'row between center' }, h('div', null, h('p', { class: 'eyebrow' }, 'Consistency'), h('h3', null, 'Last ' + weeks + ' weeks')), h('span', { class: 'pill accent' }, active + ' active days')),

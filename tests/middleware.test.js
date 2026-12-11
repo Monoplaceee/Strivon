@@ -10,7 +10,7 @@ import { mockFetch, json } from './helpers.js';
 const dir = mkdtempSync(join(tmpdir(), 'mw-'));
 mkdirSync(join(dir, 'node_modules/@vercel/functions'), { recursive: true });
 writeFileSync(join(dir, 'node_modules/@vercel/functions/package.json'), '{"name":"@vercel/functions","type":"module","main":"index.js"}');
-writeFileSync(join(dir, 'node_modules/@vercel/functions/index.js'), "export const next = (o) => new Response(null, { headers: { 'x-middleware-next': '1', ...((o && o.headers) || {}) } });\nexport const rewrite = (u, o) => new Response(null, { headers: { 'x-middleware-rewrite': String(u), ...((o && o.headers) || {}) } });");
+writeFileSync(join(dir, 'node_modules/@vercel/functions/index.js'), "export const next = (o) => new Response(null, { headers: { 'x-middleware-next': '1', ...((o && o.headers) || {}) } });");
 writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
 copyFileSync(new URL('../middleware.js', import.meta.url), join(dir, 'middleware.js'));
 mkdirSync(join(dir, 'api/_lib'), { recursive: true });
@@ -112,14 +112,4 @@ test('early access: the code endpoint sets the cookie only for the right code', 
   assert.equal(good.status, 200); assert.ok(good.headers.get('set-cookie').startsWith(EA + ';'));
   assert.match(good.headers.get('set-cookie'), /HttpOnly; Secure; SameSite=Lax/);
   assert.equal((await post('test-code', 'https://evil.test')).status, 403);
-});
-
-test('old FORGE AI host: every page and API shows the ended page / 410, new hosts are untouched', async () => {
-  const old = (p) => new Request('https://forgeai.us.mw' + p);
-  const page = await run(old('/app/'));
-  assert.ok(page && page.headers.get('x-middleware-rewrite') && page.headers.get('x-middleware-rewrite').endsWith('/ended.html'));
-  assert.ok((await run(old('/'))).headers.get('x-middleware-rewrite').endsWith('/ended.html'));
-  assert.equal((await run(old('/api/ai'))).status, 410);
-  assert.equal((await run(old('/css/app.css'))).headers.get('x-middleware-rewrite'), null);   // assets for the ended page pass through
-  assert.equal((await run(rawReq('/'))).headers.get('x-middleware-rewrite'), null);           // other hosts: normal
 });

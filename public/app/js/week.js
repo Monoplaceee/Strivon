@@ -187,7 +187,7 @@
   F.weekHomeCard = function () {
     var w = F.weekStats(0), anyData = w.sessions || w.chDays || w.meals && w.meals[0] || w.sleepN;
     return h('button', { class: 'card ch-card home-wk', onclick: function () { F.go('week'); } },
-      h('div', { class: 'ch-cover sm wk-mini' }, h('span', null, String(anyData ? w.score : '-'))),
+      h('div', { class: 'ch-cover sm wk-mini' }, anyData ? h('span', null, String(w.score)) : F.icon('target', 26)),
       h('div', { class: 'stack tight grow' }, h('p', { class: 'eyebrow' }, 'Weekly review'), h('h3', null, anyData ? label(w.score) : 'See how your week is going'), h('p', { class: 'muted small' }, anyData ? 'Score ' + w.score + ' of 100 · tap for your game plan' : 'Score, wins and next steps in one place.')),
       h('span', { class: 'stretch-go' }, F.icon('next', 18)));
   };

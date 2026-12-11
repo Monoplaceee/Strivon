@@ -44,7 +44,12 @@
     if (F.heatmapCard) root.appendChild(F.heatmapCard());
     root.appendChild(h('button', { class: 'card link-card', onclick: function () { F.go('records'); } }, h('span', { class: 'me-ic' }, F.icon('trophy', 20)), h('div', { class: 'grow stack tight' }, h('strong', null, 'Personal records'), h('span', { class: 'muted small' }, 'Your best lifts and rep counts')), F.icon('next', 18)));
 
-    root.appendChild(h('div', { class: 'row gap wrap' }, RANGES.map(function (r) {
+    if (!st.sessions.length) {
+      root.appendChild(F.svEmpty('chart', 'No workouts logged yet',
+        'Finish your first workout and this page fills with your real numbers: sessions, sets, training time, strength trends and personal records.',
+        st.program ? 'Go to today\u2019s workout' : 'Build my plan', function () { F.go(st.program ? 'workouts' : 'generating', st.program ? undefined : { program: true }); }));
+    }
+    if (st.sessions.length) root.appendChild(h('div', { class: 'row gap wrap' }, RANGES.map(function (r) {
       return h('button', { class: 'chip' + (pv.range === r[0] ? ' on' : ''), 'aria-pressed': pv.range === r[0] ? 'true' : 'false', onclick: function () { pv.range = r[0]; F.go('progress'); } }, r[1]);
     })));
 
@@ -53,20 +58,19 @@
     var planned = st.program ? st.program.workouts.length : 0;
 
     /* summary */
-    root.appendChild(h('div', { class: 'tiles' },
+    if (st.sessions.length) root.appendChild(h('div', { class: 'tiles' },
       F.tile(String(sessions.length), 'Workouts'),
       F.tile(String(F.streakWeeks()), 'Week streak'),
       F.tile(String(sessions.reduce(function (t, s) { return t + F.sessionStats(s).sets; }, 0)), 'Sets'),
       F.tile(F.fmtDur(sessions.reduce(function (t, s) { return t + s.durationSec; }, 0)), 'Time training')));
-    root.appendChild(h('div', { class: 'card' }, h('p', null, feedback(sessions, planned))));
+    if (st.sessions.length) root.appendChild(h('div', { class: 'card' }, h('p', null, feedback(sessions, planned))));
     root.appendChild(F.reviewCard());
 
     /* consistency */
     var consistency = h('div', { class: 'card stack' }, h('h3', null, 'Training consistency'), h('p', { class: 'muted' }, 'Workouts completed each week.'));
     if (st.sessions.length) consistency.appendChild(F.barChart(weeklyBars(sessions).map(function (w, i, a) { return { label: w.label, value: w.count, highlight: i === a.length - 1 }; }), { target: planned || 0, label: 'Workouts per week' }));
     else consistency.appendChild(h('p', { class: 'muted' }, 'Nothing to chart yet.'));
-    root.appendChild(consistency);
-    root.appendChild(F.volumeCard('done'));
+    if (st.sessions.length) { root.appendChild(consistency); root.appendChild(F.volumeCard('done')); }
 
     /* lifting */
     var ids = [];

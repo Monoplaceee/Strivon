@@ -59,7 +59,7 @@
     var st = F.store.get(), p = st.profile, plan = st.mealPlan;
     var t = F.nutritionTargets(p);
     var root = h('div', { class: 'stack lg' });
-    root.appendChild(F.pageHead('Nutrition', 'Estimates to support your goal: ' + F.goalLabel(p.primaryGoal).toLowerCase()));
+    root.appendChild(F.pageHead('Nutrition', 'Daily targets are estimates from your profile' + (F.goalLabel(p.primaryGoal) ? ', set for ' + F.goalLabel(p.primaryGoal).toLowerCase() : '') + '.'));
     var pin = h('input', { id: 'pantry', type: 'text', maxlength: 200, placeholder: 'e.g. eggs, oats, milk, bananas, chicken, rice, yogurt', value: pantryText() });
 
     if (!plan) {
@@ -81,7 +81,7 @@
       h('div', { class: 'row gap center' },
         h('div', { class: 'kring' }, F.ring(Math.max(0.02, Math.min(1, kp)), Math.round(kp * 100) + '%')),
         h('div', { class: 'grow stack tight' },
-          h('p', { class: 'eyebrow' }, 'Today'),
+          h('div', { class: 'row gap center' }, h('p', { class: 'eyebrow' }, 'Today'), h('span', { class: 'pill', title: 'Worked out from your age, height, weight, activity and goal. Not a prescription.' }, 'Estimated target')),
           h('strong', { class: 'kbig' }, Math.round(ek).toLocaleString() + ' kcal'),
           h('span', { class: 'muted small' }, 'of about ' + t.kcal.toLocaleString() + '  ·  ' + eatenN + ' of ' + todayDay.length + ' meals eaten' + (xf.list.length ? ' + ' + xf.list.length + ' extra' : '')))),
       h('div', { class: 'macros' }, macroBar('Protein', ep, t.protein, 'mp'), macroBar('Carbs', ec, t.carbs, 'mc'), macroBar('Fat', ef, t.fat, 'mf'))));

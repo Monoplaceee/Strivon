@@ -64,29 +64,135 @@
       h('span', { class: 'stretch-go' }, F.icon('next', 18)));
   }
 
+  function dateLine() {
+    try { return new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ''; }
+  }
+  function nextAfter(todayIdx) {
+    for (var k = 1; k <= 7; k++) { var w = F.plannedWorkoutFor((todayIdx + k) % 7); if (w) return { w: w, add: k }; }
+    return null;
+  }
+  function meta(w) {
+    var sets = w.exercises.reduce(function (t, e) { return t + e.sets; }, 0);
+    return h('div', { class: 'sv-meta' },
+      h('span', null, h('b', null, '~' + F.estMinutes(w.exercises)), ' min'),
+      h('span', null, h('b', null, String(w.exercises.length)), ' exercises'),
+      h('span', null, h('b', null, String(sets)), ' sets'));
+  }
+  function muscles(w) { return h('div', { class: 'row gap wrap' }, (w.muscles || []).slice(0, 5).map(function (m) { return h('span', { class: 'tag' }, F.MUSCLE_LABEL[m]); })); }
+  var short = function (n) { return String(n || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim() || n; };
+  function when(nx) { return nx.add === 1 ? 'tomorrow' : F.DAY_NAMES[nx.w.dayIdx]; }
+
+  /* The one card that answers "what should I do next?" */
+  function nextCard(st, todayIdx, todayKey) {
+    var prog = st.program;
+    if (!prog) {
+      var step = function (n, t, done) { return h('li', { class: done ? 'done' : '' }, h('span', { class: 'sv-step' }, done ? F.icon('check', 14) : String(n)), h('span', null, t)); };
+      return h('section', { class: 'card sv-hero sv-hero-empty', 'aria-labelledby': 'sv-next-h' },
+        h('p', { class: 'eyebrow' }, 'Your training plan'),
+        h('h2', { id: 'sv-next-h' }, 'Let’s build your plan'),
+        h('p', { class: 'muted' }, 'STRIVON designs a program around your goal, your equipment and the days you can train. It takes about a minute.'),
+        h('ol', { class: 'sv-steps' }, step(1, 'Profile set up', true), step(2, 'Build your training plan', false), step(3, 'Start your first workout', false)),
+        h('div', null, h('button', { class: 'btn primary big', onclick: function () { regenerate(); } }, F.icon('bolt', 18), 'Build my plan')));
+    }
+    var todays = F.plannedWorkoutFor(todayIdx), nx = nextAfter(todayIdx);
+    var doneToday = F.sessionsOnDate(todayKey);
+    var card = h('section', { class: 'card sv-hero', 'aria-labelledby': 'sv-next-h' });
+    if (todays && !doneToday.some(function (s) { return s.workoutId === todays.id; })) {
+      card.appendChild(h('div', { class: 'row between center' }, h('p', { class: 'eyebrow is-accent' }, 'Today · ' + F.DAY_NAMES[todayIdx]), h('span', { class: 'pill' }, 'Up next')));
+      card.appendChild(h('h2', { id: 'sv-next-h' }, short(todays.name)));
+      if (todays.focus) card.appendChild(h('p', { class: 'muted' }, todays.focus));
+      card.appendChild(meta(todays)); card.appendChild(muscles(todays));
+      card.appendChild(h('div', { class: 'row gap wrap' },
+        h('button', { class: 'btn primary big', onclick: function () { F.startWorkout(todays.id); } }, F.icon('play', 18), 'Start workout'),
+        h('button', { class: 'btn ghost', onclick: function () { F.go('workout', { id: todays.id }); } }, 'View exercises')));
+    } else if (todays) {
+      card.classList.add('sv-hero-done');
+      card.appendChild(h('p', { class: 'eyebrow' }, 'Today · ' + F.DAY_NAMES[todayIdx]));
+      card.appendChild(h('div', { class: 'row gap center' }, h('span', { class: 'sv-done-ic' }, F.icon('check', 20)), h('h2', { id: 'sv-next-h' }, 'Workout complete')));
+      card.appendChild(h('p', { class: 'muted' }, 'You finished ' + short(todays.name) + ' today.' + (nx ? ' Next up: ' + short(nx.w.name) + ', ' + when(nx) + '.' : '')));
+      card.appendChild(h('div', { class: 'row gap wrap' },
+        h('button', { class: 'btn', onclick: function () { F.go('history'); } }, 'See workout history'),
+        h('button', { class: 'btn ghost', onclick: function () { F.startWorkout(todays.id); } }, 'Train again')));
+    } else {
+      card.appendChild(h('p', { class: 'eyebrow' }, 'Rest day · ' + F.DAY_NAMES[todayIdx]));
+      if (nx) {
+        card.appendChild(h('h2', { id: 'sv-next-h' }, short(nx.w.name)));
+        card.appendChild(h('p', { class: 'muted' }, 'Your next session is ' + when(nx) + '. Recovery today helps you train harder then.'));
+        card.appendChild(meta(nx.w)); card.appendChild(muscles(nx.w));
+        card.appendChild(h('div', { class: 'row gap wrap' },
+          h('button', { class: 'btn', onclick: function () { F.go('workout', { id: nx.w.id }); } }, 'Preview workout'),
+          h('button', { class: 'btn ghost', onclick: function () { F.startWorkout(nx.w.id); } }, 'Train it today')));
+      } else {
+        card.appendChild(h('h2', { id: 'sv-next-h' }, 'No sessions scheduled'));
+        card.appendChild(h('p', { class: 'muted' }, 'Your plan has no training days set. Choose the days you can train.'));
+        card.appendChild(h('div', null, h('button', { class: 'btn primary', onclick: function () { F.go('settings', { open: 'schedule' }); } }, 'Set training days')));
+      }
+    }
+    return card;
+  }
+
+  /* Week at a glance: streak, sessions done against plan, total workouts, and the 7 days. */
+  function weekCard(st, todayIdx) {
+    var prog = st.program, ws = weekSessions(), planned = prog ? prog.workouts.length : 0;
+    var doneSet = {}, plannedDays = {};
+    ws.forEach(function (s) { doneSet[F.sessionPlanDay(s)] = true; });
+    if (prog) prog.workouts.forEach(function (w) { plannedDays[w.dayIdx] = true; });
+    var streak = F.dayStreak ? F.dayStreak() : F.streakWeeks();
+    var m = function (v, label, accent) { var b = h('strong', { class: 'sv-num' + (accent ? ' is-accent' : '') }, v); countUp(b, String(v)); return h('div', { class: 'sv-metric' }, b, h('span', null, label)); };
+    var card = h('section', { class: 'card sv-week', 'aria-label': 'This week' },
+      h('div', { class: 'row between center' }, h('h3', null, 'This week'), h('button', { class: 'linkish small', onclick: function () { F.go('progress'); } }, 'Progress ', F.icon('next', 14))),
+      h('div', { class: 'sv-metrics' },
+        m(String(streak), F.dayStreak ? (streak === 1 ? 'day streak' : 'day streak') : 'week streak', streak > 0),
+        m(planned ? ws.length + '/' + planned : String(ws.length), 'sessions'),
+        m(String(st.sessions.length), 'workouts total')),
+      h('div', { class: 'sv-days' }, F.DAY_NAMES.map(function (n, i) {
+        var cls = 'sv-day' + (doneSet[i] ? ' done' : plannedDays[i] ? ' planned' : '') + (i === todayIdx ? ' today' : '');
+        var lab = n + (doneSet[i] ? ': done' : plannedDays[i] ? ': planned' : ': rest');
+        return h('div', { class: cls, title: lab, 'aria-label': lab }, h('span', { class: 'dn' }, n.charAt(0)), h('span', { class: 'dot' }, doneSet[i] ? F.icon('check', 13) : ''));
+      })));
+    if (st.sessions.length) {
+      var lastS = st.sessions.slice().sort(function (a, b) { return b.endedAt - a.endedAt; })[0];
+      card.appendChild(h('p', { class: 'muted small' }, 'Last workout: ' + short(lastS.name) + ', ' + F.fmtDate(lastS.endedAt) + '.'));
+    } else if (prog) {
+      card.appendChild(h('p', { class: 'muted small' }, 'Finish your first workout and your streak starts here.'));
+    }
+    return card;
+  }
+
+  function fuelCard(st, todayIdx, todayKey) {
+    var mp = st.mealPlan;
+    if (!mp) {
+      return h('button', { class: 'card sv-row', onclick: function () { F.go('nutrition'); } },
+        h('span', { class: 'sv-row-ic' }, F.icon('food', 22)),
+        h('span', { class: 'grow stack tight' }, h('strong', null, 'Nutrition'), h('span', { class: 'muted small' }, 'Log what you eat or build a meal plan from your preferences.')),
+        F.icon('next', 18));
+    }
+    var day = mp.days[todayIdx], eaten = (st.eaten && st.eaten[todayKey]) || {}, n = 0;
+    day.forEach(function (x, i) { if (eaten[i]) n++; });
+    var next = null; day.forEach(function (x, i) { if (!eaten[i] && !next) next = x; });
+    return h('button', { class: 'card sv-row', onclick: function () { F.go('nutrition'); } },
+      h('span', { class: 'sv-row-ic' }, F.icon('food', 22)),
+      h('span', { class: 'grow stack tight' }, h('strong', null, n + ' of ' + day.length + ' planned meals eaten'),
+        h('span', { class: 'muted small' }, next ? 'Next: ' + F.cap(next.slotType) + ', ' + F.MEAL[next.mealId].name : 'All of today’s meals are ticked off.')),
+      F.icon('next', 18));
+  }
+
   F.views.home = function () {
     if (F.fixPlanEquipment) F.fixPlanEquipment();
-    var st = F.store.get(), p = st.profile, prog = st.program;
-    var root = h('div', { class: 'stack lg' });
-    var todayIdx = F.todayIdx();
-    var todayKey = F.dateKey();
+    var st = F.store.get(), p = st.profile;
+    var root = h('div', { class: 'stack lg sv-home' });
+    var todayIdx = F.todayIdx(), todayKey = F.dateKey();
 
     /* header */
     var xi = F.xpInfo();
-    root.appendChild(h('div', { class: 'home-head' },
-      h('button', { class: 'avatar big-av', 'aria-label': 'Open your profile', onclick: function () { F.go('profile'); } }, (p.name || '?').charAt(0).toUpperCase()),
-      h('div', { class: 'grow' }, h('p', { class: 'eyebrow' }, greeting()), h('h1', null, p.name),
+    root.appendChild(h('header', { class: 'sv-hello' },
+      h('div', { class: 'grow' }, h('p', { class: 'sv-date' }, dateLine()), h('h1', null, greeting() + ', ' + (p.name || 'athlete')),
         h('p', { class: 'muted' }, MESSAGES[dayOfYear() % MESSAGES.length])),
-      h('button', { class: 'lvl-chip', 'aria-label': 'Level ' + xi.level + ', open achievements', onclick: function () { F.go('achievements'); } }, h('span', null, 'LVL'), h('strong', null, String(xi.level)))));
+      h('div', { class: 'row gap center' },
+        h('button', { class: 'lvl-chip', 'aria-label': 'Level ' + xi.level + ', ' + xi.xp + ' XP. Open achievements', onclick: function () { F.go('achievements'); } }, h('span', null, 'LVL'), h('strong', null, String(xi.level))),
+        h('button', { class: 'avatar big-av', 'aria-label': 'Open your profile', onclick: function () { F.go('profile'); } }, (p.name || '?').charAt(0).toUpperCase()))));
 
-    var wsAll = weekSessions(), plannedAll = prog ? prog.workouts.length : 0;
-    root.appendChild(h('div', { class: 'tiles stat-strip' },
-      tile(String(F.dayStreak ? F.dayStreak() : F.streakWeeks()), F.dayStreak ? 'Day streak' : 'Week streak'),
-      tile(wsAll.length + (plannedAll ? '/' + plannedAll : ''), 'This week'),
-      tile(String(xi.xp), 'Total XP'),
-      tile(String(Object.keys(st.badges || {}).length), 'Badges')));
-
-    /* unfinished workout */
+    /* unfinished things come first: they are the most useful next action */
     var chr = F.challengeRun && F.challengeRun();
     if (chr && !F.store.getDraft()) {
       var cp = F.PROGRAMS[chr.pid];
@@ -107,137 +213,38 @@
           } }, 'Discard'))));
     }
 
-    var short = function (n) { return String(n || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim() || n; };
-    root.appendChild(h('div', { class: 'sec-head' }, h('h2', null, 'Today')));
-    /* today's workout */
-    var todays = F.plannedWorkoutFor(todayIdx);
-    var doneToday = F.sessionsOnDate(todayKey);
-    var card = h('div', { class: 'card stack' });
-    card.appendChild(h('p', { class: 'eyebrow' }, "Today's workout"));
-    if (!prog) {
-      card.appendChild(h('h2', null, 'No workout plan yet'));
-      card.appendChild(h('p', { class: 'muted' }, 'Build a program from your profile.'));
-      card.appendChild(h('div', null, h('button', { class: 'btn primary', onclick: function () { regenerate(); } }, 'Create my plan')));
-    } else if (todays) {
-      var wasDone = doneToday.some(function (s) { return s.workoutId === todays.id; });
-      card.appendChild(h('div', { class: 'row between wrap gap' }, h('h2', null, short(todays.name)),
-        wasDone ? h('span', { class: 'pill good' }, 'Done today') : h('span', { class: 'pill' }, F.estMinutes(todays.exercises) + ' min')));
-      card.appendChild(h('div', { class: 'row gap wrap' }, todays.muscles.map(function (m) { return h('span', { class: 'tag' }, F.MUSCLE_LABEL[m]); })));
-      card.appendChild(h('div', { class: 'row gap wrap' },
-        h('button', { class: 'btn primary', onclick: function () { F.startWorkout(todays.id); } }, F.icon('play', 18), wasDone ? 'Train again' : 'Start workout'),
-        h('button', { class: 'btn ghost', onclick: function () { F.go('workout', { id: todays.id }); } }, 'View exercises')));
-    } else {
-      var nxt = null;
-      for (var k = 1; k <= 7 && !nxt; k++) { var w = F.plannedWorkoutFor((todayIdx + k) % 7); if (w) nxt = { w: w, add: k }; }
-      card.appendChild(h('h2', null, 'Rest day'));
-      card.appendChild(h('p', { class: 'muted' }, nxt ? 'Next up: ' + short(nxt.w.name) + ' on ' + F.DAY_NAMES[nxt.w.dayIdx] + '.' : 'No sessions are scheduled.'));
-      if (nxt && nxt.w.muscles) card.appendChild(h('div', { class: 'row gap wrap' }, nxt.w.muscles.map(function (m) { return h('span', { class: 'tag' }, F.MUSCLE_LABEL[m]); })));
-      card.appendChild(h('div', { class: 'row gap wrap' },
-        nxt ? h('button', { class: 'btn ghost', onclick: function () { F.startWorkout(nxt.w.id); } }, 'Train ' + short(nxt.w.name) + ' now') : null,
-        h('button', { class: 'btn ghost', onclick: function () { F.go('workouts'); } }, 'See my plan')));
-    }
-    root.appendChild(card);
-
+    root.appendChild(nextCard(st, todayIdx, todayKey));
     var sc = F.startCard && F.startCard(); if (sc) root.appendChild(sc);
+    root.appendChild(weekCard(st, todayIdx));
+
+    root.appendChild(h('div', { class: 'sec-head' }, h('h2', null, 'Today')));
+    if (F.todayRings) root.appendChild(F.todayRings());
+    root.appendChild(fuelCard(st, todayIdx, todayKey));
+    root.appendChild(F.waterCard());
+
+    root.appendChild(h('div', { class: 'sec-head' }, h('h2', null, 'For you')));
     root.appendChild(chCard());
     if (F.sleepHomeCard) root.appendChild(F.sleepHomeCard());
     if (F.weekHomeCard) root.appendChild(F.weekHomeCard());
     root.appendChild(F.questCard());
-    root.appendChild(h('div', { class: 'sec-head' }, h('h2', null, 'This week')));
-    /* weekly activity */
-    if (prog) {
-      var ws = weekSessions();
-      var start = F.startOfWeek();
-      var planned = prog.workouts.length;
-      var doneSet = {};
-      ws.forEach(function (s) { doneSet[F.sessionPlanDay(s)] = true; });
-      var plannedDays = {};
-      prog.workouts.forEach(function (w) { plannedDays[w.dayIdx] = true; });
-      var consistency = planned ? Math.min(1, ws.length / planned) : 0;
-      root.appendChild(h('div', { class: 'card stack' },
-        h('div', { class: 'row between' }, h('p', { class: 'eyebrow' }, 'This week'), h('span', { class: 'muted' }, ws.length + ' of ' + planned + ' sessions')),
-        h('div', { class: 'week' }, F.DAY_NAMES.map(function (n, i) {
-          var cls = 'day' + (doneSet[i] ? ' done' : plannedDays[i] ? ' planned' : '') + (i === todayIdx ? ' today' : '');
-          return h('div', { class: cls }, h('span', { class: 'dn' }, n), h('span', { class: 'dot' }, doneSet[i] ? F.icon('check', 14) : ''));
-        })),
-        h('div', { class: 'row gap center' }, F.ring(consistency, Math.round(consistency * 100) + '%'),
-          h('div', null, h('strong', null, 'Weekly consistency'), h('div', { class: 'muted' }, planned ? 'Completed sessions compared with the ' + planned + ' in your plan.' : 'Add training days to see this.')))));
-    }
 
-    root.appendChild(h('div', { class: 'sec-head' }, h('h2', null, 'Fuel')));
-    /* nutrition today */
-    var mp = st.mealPlan;
-    var ncard = h('div', { class: 'card stack' }, h('p', { class: 'eyebrow' }, "Today's nutrition"));
-    if (mp) {
-      var day = mp.days[todayIdx];
-      var eaten = (st.eaten && st.eaten[todayKey]) || {};
-      var eatenKcal = 0, eatenCount = 0;
-      day.forEach(function (x, i) { if (eaten[i]) { eatenCount++; var m = F.MEAL[x.mealId]; eatenKcal += m.kcal * x.mult; } });
-      var tot = F.dayTotals(day);
-      ncard.appendChild(h('div', { class: 'row between wrap gap' },
-        h('div', null, h('strong', null, eatenCount + ' of ' + day.length + ' meals eaten'), h('div', { class: 'muted' }, '~' + Math.round(eatenKcal) + ' of about ' + tot.kcal + ' kcal planned (estimates)')),
-        h('button', { class: 'btn small', onclick: function () { F.go('nutrition'); } }, "View today's meals")));
-      ncard.appendChild(h('div', { class: 'list' }, day.map(function (x, i) {
-        var m = F.MEAL[x.mealId];
-        return h('div', { class: 'li' + (eaten[i] ? ' struck' : '') }, h('span', { class: 'tag' }, F.cap(x.slotType)), h('span', { class: 'grow' }, m.name));
-      })));
-    } else {
-      ncard.appendChild(h('p', { class: 'muted' }, 'No meal plan yet. Build one from your food preferences.'));
-      ncard.appendChild(h('div', null, h('button', { class: 'btn primary', onclick: function () { F.go('nutrition'); } }, 'Open nutrition')));
-    }
-    root.appendChild(ncard);
-    root.appendChild(F.waterCard());
-
-    root.appendChild(h('div', { class: 'sec-head' }, h('h2', null, 'Progress')));
-    /* progress overview */
-    var sessions = st.sessions;
-    var pcard = h('div', { class: 'card stack' }, h('p', { class: 'eyebrow' }, 'Progress overview'));
-    if (!sessions.length && st.measurements.length < 2) {
-      pcard.appendChild(h('p', { class: 'muted' }, 'Finish your first workout and your progress will appear here.'));
-    } else {
-      var tiles = h('div', { class: 'tiles' });
-      tiles.appendChild(tile(String(sessions.length), 'Workouts logged'));
-      tiles.appendChild(tile(String(F.streakWeeks()), 'Week streak'));
-      var last30 = F.sessionsSince(Date.now() - 30 * 86400000).length;
-      tiles.appendChild(tile(String(last30), 'Last 30 days'));
-      var ms = st.measurements.filter(function (m) { return m.weightKg; }).sort(function (a, b) { return a.ts - b.ts; });
-      if (ms.length >= 2) {
-        var diff = ms[ms.length - 1].weightKg - ms[0].weightKg;
-        tiles.appendChild(tile((diff > 0 ? '+' : '') + F.units.kgToDisp(diff, p.units.w) + ' ' + p.units.w, 'Body weight since first entry'));
-      }
-      pcard.appendChild(tiles);
-      if (sessions.length) {
-        var lastS = sessions.slice().sort(function (a, b) { return b.endedAt - a.endedAt; })[0];
-        pcard.appendChild(h('p', { class: 'muted' }, 'Last workout: ' + lastS.name + ', ' + F.fmtDate(lastS.endedAt) + '.'));
-      }
-      pcard.appendChild(h('div', null, h('button', { class: 'btn small', onclick: function () { F.go('progress'); } }, 'See full progress')));
-    }
-    root.appendChild(pcard);
-
-    root.appendChild(h('div', { class: 'sec-head' }, h('h2', null, 'All tools')));
-    function qa(icon, label, fn) { return h('button', { class: 'qa', onclick: fn }, F.icon(icon, 24), h('span', null, label)); }
-    function group(title, items) { return h('div', { class: 'qa-group' }, h('p', { class: 'eyebrow' }, title), h('div', { class: 'qa-grid' }, items)); }
-    root.appendChild(h('div', { class: 'stack' },
-      group('Train', [
-        qa('list', 'Training plan', function () { F.go('workouts'); }),
-        qa('play', 'Quick workout', function () { F.go('quick'); }),
-        qa('flame', 'Challenges', function () { F.go('challenges'); }),
-        qa('reset', 'Warm-up and stretch', function () { F.go('stretch'); }),
-        qa('moon', 'Sleep and recovery', function () { F.go('sleep'); }),
-        qa('search', 'Exercise library', function () { F.go('library'); }),
-        qa('tool', 'Gym tools', function () { F.go('tools'); })]),
-      group('Eat', [
-        qa('food', "Today's meals", function () { F.go('nutrition'); }),
-        qa('drop', 'Water', function () { F.go('nutrition'); })]),
-      group('Track', [
-        qa('ruler', 'Measurements', function () { F.go('progress', { focus: 'measure' }); }),
-        qa('chart', 'Progress', function () { F.go('progress'); }),
-        qa('target', 'Weekly review', function () { F.go('week'); }),
-        qa('clock', 'Workout history', function () { F.go('history'); }),
-        qa('trophy', 'Achievements', function () { F.go('achievements'); })]),
-      group('Help', [
-        qa('chat', 'Ask the coach', function () { F.go('coach'); }),
-        qa('star', 'How STRIVON works', function () { F.go('intro', { after: 'back' }); })])));
+    root.appendChild(h('div', { class: 'sec-head' }, h('h2', null, 'Quick access')));
+    function qa(icon, label, fn) { return h('button', { class: 'qa', onclick: fn }, F.icon(icon, 22), h('span', null, label)); }
+    root.appendChild(h('div', { class: 'qa-grid sv-tools' },
+      qa('list', 'Training plan', function () { F.go('workouts'); }),
+      qa('play', 'Quick workout', function () { F.go('quick'); }),
+      qa('flame', 'Challenges', function () { F.go('challenges'); }),
+      qa('reset', 'Warm-up & stretch', function () { F.go('stretch'); }),
+      qa('search', 'Exercise library', function () { F.go('library'); }),
+      qa('tool', 'Gym tools', function () { F.go('tools'); }),
+      qa('food', "Today's meals", function () { F.go('nutrition'); }),
+      qa('moon', 'Sleep & recovery', function () { F.go('sleep'); }),
+      qa('ruler', 'Measurements', function () { F.go('progress', { focus: 'measure' }); }),
+      qa('target', 'Weekly review', function () { F.go('week'); }),
+      qa('clock', 'Workout history', function () { F.go('history'); }),
+      qa('trophy', 'Achievements', function () { F.go('achievements'); }),
+      qa('chat', 'Ask the coach', function () { F.go('coach'); }),
+      qa('star', 'How STRIVON works', function () { F.go('intro', { after: 'back' }); })));
     return root;
   };
 
