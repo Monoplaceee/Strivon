@@ -218,33 +218,6 @@ body.focus .fab, body.focus .fab-menu { display: none; }
   .nav-item.on svg { transform: none; }
 }
 
-/* Home keeps its original look: condensed uppercase headings, flat cards, the original colours */
-body[data-section="home"]::before { display: none; }
-body[data-section="home"] #view {
-  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
-  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --surface: #171A20; --raised: #1D2129; --line: #292D36; --radius: 16px; --radius-sm: 10px;
-  font-family: var(--font-body); font-size: 16px; line-height: 1.45; letter-spacing: 0;
-}
-:root[data-theme="light"] body[data-section="home"] #view { --surface: #ffffff; --raised: #eceef2; --line: #d9dde3; }
-body[data-section="home"] #view > .stack > * { animation: none; }
-body[data-section="home"] #view h1 { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
-body[data-section="home"] #view h2 { font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
-body[data-section="home"] #view h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; letter-spacing: 0.01em; }
-body[data-section="home"] #view .sec-head h2 { font-size: 1.55rem; letter-spacing: 0.01em; }
-body[data-section="home"] #view .home-head h1 { font-size: 2.2rem; }
-body[data-section="home"] #view .eyebrow { font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 0.12em; font-weight: 600; }
-body[data-section="home"] #view .tile .big { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; letter-spacing: 0; }
-body[data-section="home"] #view .card { border-radius: 16px; border-color: var(--line); background: var(--surface); box-shadow: none; transition: none; }
-:root[data-theme="light"] body[data-section="home"] #view .card { background: linear-gradient(180deg, #ffffff, #fbfbfc); box-shadow: 0 1px 2px rgba(20, 23, 26, 0.06), 0 10px 26px -18px rgba(20, 23, 26, 0.25); }
-body[data-section="home"] #view button.card:hover { transform: none; box-shadow: none; }
-body[data-section="home"] #view .tile { border: 0; border-radius: 10px; background: var(--raised); }
-body[data-section="home"] #view .btn { border-radius: 12px; font-weight: 600; background: var(--raised); border-color: var(--line); box-shadow: none; }
-body[data-section="home"] #view .btn.primary { background: var(--accent); border-color: var(--accent); background-image: none; box-shadow: none; }
-body[data-section="home"] #view .chip, body[data-section="home"] #view .pill { border-color: var(--line); }
-body[data-section="home"] #view .bar i { background: var(--accent); }
-body[data-section="home"] #view .avatar { background: var(--accent); box-shadow: none; }
-
 /* ===== Workout: full-screen rest timer, next-set highlight ===== */
 body.rov-open { overflow: hidden; }
 .rest-ov { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgb(8 9 12 / 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: rovIn 0.28s var(--ease, ease) both; }

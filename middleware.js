@@ -10,7 +10,7 @@
 // The decision is made by Supabase itself: we call the database function is_admin() with the VISITOR'S OWN token.
 // PostgREST validates the token's signature and expiry, and the function checks the single row in admin_users.
 // Nothing here trusts anything the browser can edit (no localStorage flags, no user_metadata, no query strings).
-import { next, rewrite } from '@vercel/functions';
+import { next } from '@vercel/functions';
 import { EA_COOKIE, EA_MAX_AGE, eaToken, sameStr } from './api/_lib/early.js';
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
@@ -95,21 +95,9 @@ export async function earlyAccess(req) {
   return jres(200, { ok: true }, { 'set-cookie': `${EA_COOKIE}=${await eaToken(secret)}; Path=/; Max-Age=${EA_MAX_AGE}; HttpOnly; Secure; SameSite=Lax` });
 }
 
-// The OLD FORGE AI addresses no longer serve the app: every page shows /ended.html ("coming soon, contact the owner").
-// Only assets that page needs, plus the e-mail unsubscribe link, still work. Other hosts (new domain, previews) are untouched.
-const LEGACY_HOSTS = new Set(['forgeai.us.mw', 'www.forgeai.us.mw', 'forge-ai.us.mw']);
-const LEGACY_OK = /^\/(ended\.html|css\/|img\/|app\/icons\/|api\/unsubscribe|favicon|robots\.txt)/;
-export function legacy(req, url) {
-  if (!LEGACY_HOSTS.has(url.hostname) || LEGACY_OK.test(url.pathname)) return null;
-  if (url.pathname.startsWith('/api/')) return jres(410, { error: 'This app has ended. Contact the owner.' });
-  return rewrite(new URL('/ended.html', req.url), { headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
-}
-
 export default async function middleware(req) {
   const url = new URL(req.url);
   const path = url.pathname;
-  const old = legacy(req, url);
-  if (old) return old;
   const token = cookie(req, COOKIE);
 
   if (path === '/api/early-access') return earlyAccess(req);
@@ -140,5 +128,5 @@ export default async function middleware(req) {
 }
 
 export const config = {
-  matcher: ['/api/early-access', '/app/:path*', '/login.html', '/signup.html', '/forgot.html', '/reset.html', '/api/ai', '/api/food-photo', '/admin', '/admin/:path*', '/api/admin/:path*', '/account', '/account/:path*', '/account.html', '/app', '/app/', '/app/index.html', '/((?!_vercel/).*)']  // last entry: every path, so the old host can be switched to the ended page
+  matcher: ['/api/early-access', '/app/:path*', '/login.html', '/signup.html', '/forgot.html', '/reset.html', '/api/ai', '/api/food-photo', '/admin', '/admin/:path*', '/api/admin/:path*', '/account', '/account/:path*', '/account.html', '/app', '/app/', '/app/index.html']
 };

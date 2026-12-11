@@ -22,17 +22,19 @@
     var nav = document.getElementById('nav');
     nav.innerHTML = '';
     nav.appendChild(h('div', { class: 'brand' }, F.logoMark(), F.wordmark()));
+    /* phones: a slim STRIVON bar above every main screen (the sidebar carries the brand on desktop) */
+    var bar = document.getElementById('topbar');
+    if (!bar) { bar = h('header', { id: 'topbar', class: 'sv-topbar' }); document.getElementById('app').insertBefore(bar, document.getElementById('view')); }
+    bar.innerHTML = '';
+    bar.appendChild(h('button', { class: 'brand', 'aria-label': 'STRIVON home', onclick: function () { smoothGo('home'); } }, F.logoMark(), F.wordmark()));
     NAV.forEach(function (n) {
       nav.appendChild(h('button', { class: 'nav-item', 'data-tab': n[0], 'aria-label': n[1], onclick: function () { smoothGo(n[0]); } },
         F.icon(n[2], 24), h('span', null, n[1])));
     });
   }
 
-  /* Tab taps crossfade between screens where the browser supports View Transitions. */
+  /* Screens animate themselves (staggered entrance in strivon.css); a second browser crossfade made them flicker. */
   function smoothGo(name) {
-    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      try { document.startViewTransition(function () { F.go(name); }); return; } catch (e) { /* fall through */ }
-    }
     F.go(name);
   }
   function reveal(view) {
@@ -91,6 +93,11 @@
       h('div', { class: 'grow' }, h('h1', null, title), sub ? h('p', { class: 'muted' }, sub) : null));
   };
 
+  /* honest empty state: says what will appear and how, never shows a chart with no data */
+  F.svEmpty = function (icon, title, body, label, onClick) {
+    return h('div', { class: 'card sv-empty' }, h('span', { class: 'sv-empty-ic' }, F.icon(icon, 22)), h('h3', null, title), h('p', { class: 'muted' }, body),
+      label ? h('div', null, h('button', { class: 'btn primary', onclick: onClick }, label)) : null);
+  };
   F.emptyState = function (title, body, label, onClick) {
     return h('div', { class: 'card empty stack' }, h('h3', null, title), h('p', { class: 'muted' }, body),
       label ? h('div', null, h('button', { class: 'btn primary', onclick: onClick }, label)) : null);

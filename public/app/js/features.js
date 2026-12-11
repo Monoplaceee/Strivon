@@ -218,7 +218,7 @@
     try { mode = (st.settings && st.settings.theme) || localStorage.getItem('forge-ai.theme') || 'dark'; } catch (e) { mode = 'dark'; }
     var light = mode === 'light' || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
     document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
-    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', light ? '#f5f6f8' : '#090A0C');
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', light ? '#f5f6f8' : '#080808');
   };
   F.modePicker = function () {
     var row = h('div', { class: 'tabs mode-tabs', role: 'group', 'aria-label': 'Appearance' });
