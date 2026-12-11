@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>STRIVON Muscle Explorer</title>
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="/app/css/anatomy-lab.css">
+</head>
+<body>
+<div id="lab" class="lab">
+  <div class="stage" id="stage"><div class="load" id="load" role="status">Loading anatomy model...</div></div>
+  <aside class="panel" id="panel" aria-label="Anatomy controls">
+    <a class="back" href="/app/" id="back">Back to STRIVON</a>
+    <div class="row" role="group" aria-label="Display mode" id="modes"></div>
+    <div class="row" role="group" aria-label="Camera view" id="views"></div>
+    <div class="row small" role="group" aria-label="Layers" id="layers"></div>
+    <div id="animpick" class="animpick" hidden><button class="chip animopen" data-ex="pushup" type="button">Watch a push-up (3D animation)</button> <button class="chip animopen" data-ex="squat" type="button">Watch a squat (3D animation)</button>
+      <label class="fine" for="animsel">More exercises (<span id="animcount">0</span>):</label> <select id="animsel" class="chip"><option value="">Choose an exercise</option></select></div>
+    <p class="fine" id="animmsg" role="status"></p>
+    <div class="anim" id="animbox" hidden></div>
+    <div class="ex" id="exbox" hidden>
+      <label for="exin">Show the muscles an exercise works</label>
+      <input id="exin" list="exlist" placeholder="Type an exercise, for example Squat" autocomplete="off">
+      <datalist id="exlist"></datalist>
+      <div class="row small" id="quick"></div>
+      <p class="fine" id="exnote"></p>
+      <div class="legend"><span class="r">Primary</span><span class="o">Secondary</span><span class="y">Stabilizer</span></div>
+    </div>
+    <div class="card" id="card"><p class="fine">Tap a muscle on the model, or choose one from the list.</p></div>
+    <div class="list" id="mlist" role="list" aria-label="Muscles"></div>
+    <p class="credit" id="credit"></p>
+  </aside>
+</div>
+<script src="/app/js/data.js"></script>
+<script src="/app/js/x3d-data.js"></script>
+<script type="module" src="/app/js/anatomy-lab/lab.js?v=17"></script>
+</body>
+</html>

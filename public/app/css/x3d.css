@@ -1,0 +1,101 @@
+/* STRIVON 3D exercise screen */
+html.x3d-open, html.x3d-open body { overflow: hidden; }
+.x3d-boot { position: fixed; inset: 0; z-index: 900; display: grid; place-content: center; justify-items: center; gap: 12px; background: rgb(8 9 12 / 0.82); color: #fff; font-weight: 600; }
+.x3d .spin, .x3d-boot .spin { width: 28px; height: 28px; border: 3px solid rgb(255 255 255 / 0.2); border-top-color: var(--accent, #E43B4F); border-radius: 50%; animation: x3dspin 0.8s linear infinite; }
+@keyframes x3dspin { to { transform: rotate(360deg); } }
+.x3d { --x-stage-h: clamp(230px, 38vh, 420px); --x-bg: #0b0d11; --x-card: #14171d; --x-line: #262b34; --x-mut: #a3abb7; --x-acc: var(--accent, #E43B4F); position: fixed; inset: 0; z-index: 800; display: flex; flex-direction: column; background: var(--x-bg); color: #f2f4f7; font-family: var(--font-body, system-ui, sans-serif); }
+.x3d svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.x3d button { font: inherit; color: inherit; cursor: pointer; }
+.x3d-head { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px; border-bottom: 1px solid var(--x-line); background: var(--x-bg); }
+.x3d-head .ttl { min-width: 0; display: flex; flex-direction: column; }
+.x3d-head h2 { margin: 0; font-size: 1.05rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x3d-status { font-size: 0.74rem; color: var(--x-mut); }
+.x3d-status.ok { color: #7fd6a3; }
+.x3d-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--x-line); border-radius: 12px; background: var(--x-card); font-weight: 600; font-size: 0.86rem; }
+.x3d-btn:hover { border-color: rgb(255 255 255 / 0.25); }
+.x3d-btn.on, .x3d-btn[aria-pressed="true"] { background: rgb(var(--accent-rgb, 228 59 79) / 0.18); border-color: rgb(var(--accent-rgb, 228 59 79) / 0.7); }
+.x3d-btn.play { background: var(--x-acc); border-color: var(--x-acc); color: #130800; min-width: 104px; }
+.x3d-close { padding: 0 12px 0 6px; flex: none; }
+.x3d button:focus-visible, .x3d select:focus-visible, .x3d input:focus-visible, .x3d [tabindex]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.x3d-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: block; }
+.x3d-left { display: contents; }
+.x3d-stage { position: sticky; top: 0; z-index: 5; height: var(--x-stage-h); min-height: 0; max-height: none; background: radial-gradient(120% 90% at 50% 15%, #1b2029, #0b0d11); overflow: hidden; }
+.x3d-canvas { position: absolute; inset: 0; }
+.x3d-canvas canvas { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+.x3d-loading, .x3d-notice { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px; color: var(--x-mut); background: rgb(11 13 17 / 0.7); font-size: 0.9rem; pointer-events: none; }
+.x3d-loading[hidden], .x3d-notice[hidden], .x3d-pick[hidden] { display: none; }
+.x3d-notice { background: transparent; color: #f2f4f7; }
+.x3d-phase { padding: 8px 12px; background: var(--x-card); border-bottom: 1px solid var(--x-line); min-height: 76px; }
+.x3d-phase .row { display: flex; gap: 10px; align-items: baseline; }
+.x3d-phase small { color: var(--x-acc); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.04em; }
+.x3d-phase .rep { color: var(--x-mut); font-size: 0.72rem; margin-left: auto; }
+.x3d-phase b { display: block; font-size: 0.95rem; }
+.x3d-phase p { margin: 2px 0 0; font-size: 0.78rem; color: var(--x-mut); line-height: 1.35; }
+.x3d-cams { position: absolute; right: 8px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.x3d-modes { position: absolute; left: 10px; bottom: 34px; display: flex; gap: 6px; }
+.x3d-chipbtn { min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--x-line); background: rgb(11 13 17 / 0.78); font-size: 0.78rem; font-weight: 600; }
+.x3d-chipbtn.on { background: #fff; color: #0b0d11; border-color: #fff; }
+.x3d-legend { position: absolute; left: 10px; bottom: 8px; right: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.7rem; color: var(--x-mut); pointer-events: none; }
+.x3d-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.x3d-legend i, .x3d-chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.x3d-pick { position: absolute; right: 8px; bottom: 30px; max-width: min(200px, 46%); padding: 10px 28px 10px 12px; border-radius: 12px; background: rgb(11 13 17 / 0.92); border: 1px solid var(--x-line); font-size: 0.8rem; }
+.x3d-pick small { display: block; color: var(--x-mut); }
+.x3d-pick p { margin: 4px 0; line-height: 1.35; }
+.x3d-pick .x { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; border: 0; background: none; font-size: 1.2rem; }
+.x3d-pick .more { border: 0; background: none; color: var(--x-acc); font-weight: 700; padding: 4px 0; min-height: 32px; }
+.x3d-controls { padding: 8px 10px 10px; background: var(--x-card); border-bottom: 1px solid var(--x-line); }
+.x3d-scrubwrap { position: relative; padding: 2px 0 10px; }
+.x3d-scrub { width: 100%; accent-color: var(--x-acc); height: 28px; margin: 0; }
+.x3d-ticks { position: absolute; left: 0; right: 0; bottom: 4px; height: 6px; pointer-events: none; }
+.x3d-ticks i { position: absolute; top: 0; width: 2px; height: 6px; background: var(--x-mut); opacity: 0.6; }
+.x3d-btnrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.x3d-btnrow .x3d-btn { min-height: 44px; padding: 0 10px; }
+.x3d-speedl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--x-mut); margin-left: auto; }
+.x3d-speed { min-height: 44px; border-radius: 12px; border: 1px solid var(--x-line); background: var(--x-bg); color: #fff; padding: 0 8px; }
+.x3d-panel { background: var(--x-bg); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); }
+.x3d-nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; scrollbar-width: none; position: relative; background: var(--x-bg); border-bottom: 1px solid var(--x-line); }
+.x3d-nav .x3d-chipbtn { flex: none; min-height: 40px; background: var(--x-card); }
+.x3d-secs { padding: 4px 14px 0; }
+.x3d-sec { scroll-margin-top: calc(var(--x-stage-h) + 10px); padding-top: 6px; }
+.x3d-sec h4 { margin: 12px 0 4px; font-size: 0.82rem; color: var(--x-mut); font-weight: 700; }
+.x3d-float { position: absolute; left: 10px; top: 10px; min-height: 48px; min-width: 48px; width: 48px; padding: 0; border-radius: 50%; background: rgb(11 13 17 / 0.78); }
+.x3d-float[hidden] { display: none; }
+.x3d-notice.low { align-items: flex-end; padding-bottom: 54px; background: transparent; font-size: 0.82rem; color: #ffd9a8; }
+.x3d-inline { position: static; inset: auto; display: block; background: transparent; z-index: auto; border-radius: 16px; overflow: hidden; border: 1px solid var(--x-line); }
+.x3d-stage.inline { position: relative; top: auto; height: 300px; min-height: 0; max-height: none; border-radius: 0; }
+.x3d-inline .x3d-phase { min-height: 0; }
+.x3d-inline .x3d-btnrow { padding: 8px 10px 10px; background: var(--x-card); }
+.x3d-cams.row { flex-direction: column; }
+.x3d-boot.inline { position: relative; inset: auto; min-height: 220px; z-index: auto; border-radius: 16px; background: #0f1217; }
+.x3d-lead { font-size: 1rem; line-height: 1.5; margin: 0 0 12px; }
+.x3d-sec { margin: 16px 0 0; }
+.x3d-sec h3, .x3d-card h3 { margin: 0 0 6px; font-size: 0.95rem; }
+.x3d-list { margin: 0; padding-left: 20px; line-height: 1.5; font-size: 0.92rem; }
+.x3d-list li + li { margin-top: 4px; }
+.x3d-kvs { display: grid; gap: 8px; margin: 10px 0; }
+.x3d-kv { display: grid; gap: 1px; font-size: 0.9rem; line-height: 1.45; }
+.x3d-kv b { font-size: 0.76rem; color: var(--x-mut); font-weight: 600; }
+.x3d-grp { margin: 10px 0; }
+.x3d-grp small, .x3d-rel small { display: block; color: var(--x-mut); font-weight: 600; margin-bottom: 4px; }
+.x3d-chips, .x3d-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.x3d-chip, .x3d-link { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--x-line); background: var(--x-card); font-size: 0.84rem; font-weight: 600; }
+.x3d-chip.on { border-color: #fff; background: #20242c; }
+.x3d-link em { font-style: normal; font-size: 0.66rem; font-weight: 800; color: #130800; background: var(--x-acc); border-radius: 6px; padding: 1px 5px; }
+.x3d-card { margin: 10px 0; padding: 12px; border: 1px solid var(--x-line); border-radius: 14px; background: var(--x-card); display: grid; gap: 6px; }
+.x3d-card > small { color: var(--x-mut); }
+.x3d-fine { font-size: 0.8rem; color: var(--x-mut); line-height: 1.45; margin: 8px 0; }
+.x3d-warn { margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid #6b4a12; background: #2a2010; font-size: 0.86rem; line-height: 1.45; }
+.x3d-row { display: grid; gap: 4px; }
+.x3d-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.88rem; }
+.x3d-check input { width: 20px; height: 20px; accent-color: var(--x-acc); }
+@media (min-width: 900px) {
+  .x3d-body { display: flex; overflow: hidden; }
+  .x3d-left { display: flex; flex-direction: column; flex: 1 1 58%; min-width: 0; }
+  .x3d-stage { position: relative; height: auto; max-height: none; flex: 1; min-height: 0; }
+  .x3d-panel { flex: 0 0 42%; max-width: 560px; border-left: 1px solid var(--x-line); overflow-y: auto; }
+  .x3d-nav { position: sticky; top: 0; z-index: 3; }
+  .x3d-sec { scroll-margin-top: 66px; }
+}
+@media (max-height: 560px) and (orientation: landscape) { .x3d-body { display: flex; overflow: hidden; } .x3d-left { display: flex; flex-direction: column; flex: 1 1 56%; min-width: 0; } .x3d-stage { position: relative; height: auto; max-height: none; flex: 1; min-height: 0; } .x3d-panel { flex: 0 0 44%; overflow-y: auto; } .x3d-btn .lb { display: none; } }
+@media (prefers-reduced-motion: reduce) { .x3d .spin, .x3d-boot .spin { animation-duration: 2.4s; } }
+@media (max-width: 899px) { .x3d-pick p { display: none; } .x3d-pick { padding: 8px 28px 6px 10px; } }

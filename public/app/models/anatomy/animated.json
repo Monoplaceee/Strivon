@@ -1,0 +1,341 @@
+[
+{
+"id": "incline_pushup",
+"name": "Incline Push-Up",
+"timed": false
+},
+{
+"id": "diamond_pushup",
+"name": "Diamond Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "reverse_lunge",
+"name": "Reverse Lunge",
+"timed": false,
+"app": true
+},
+{
+"id": "wall_sit",
+"name": "Wall Sit",
+"timed": true
+},
+{
+"id": "mountain_climber","app":true,
+"name": "Mountain Climber",
+"timed": false
+},
+{
+"id": "sumo_squat",
+"name": "Sumo Squat",
+"timed": false,
+"app": true
+},
+{
+"id": "pause_squat",
+"name": "Pause Squat",
+"timed": false,
+"app": true
+},
+{
+"id": "split_squat",
+"name": "Split Squat",
+"timed": false,
+"app": true
+},
+{
+"id": "forward_lunge",
+"name": "Forward Lunge",
+"timed": false,
+"app": true
+},
+{
+"id": "walking_lunge",
+"name": "Walking Lunge",
+"timed": false
+},
+{
+"id": "lateral_lunge",
+"name": "Lateral Lunge",
+"timed": false
+},
+{
+"id": "pistol_squat",
+"name": "Assisted Pistol Squat",
+"timed": false
+},
+{
+"id": "good_morning_bw",
+"name": "Bodyweight Good Morning",
+"timed": false
+},
+{
+"id": "donkey_kick",
+"name": "Donkey Kick",
+"timed": false
+},
+{
+"id": "fire_hydrant",
+"name": "Fire Hydrant",
+"timed": false
+},
+{
+"id": "high_knees",
+"name": "High Knees",
+"timed": true
+},
+{
+"id": "plank_shoulder_tap","app":true,
+"name": "Plank Shoulder Taps",
+"timed": false
+},
+{
+"id": "squat_hold",
+"name": "Squat Hold",
+"timed": true,
+"app": true
+},
+{
+"id": "shrimp_squat",
+"name": "Shrimp Squat",
+"timed": false
+},
+{
+"id": "plank_jack","app":true,
+"name": "Plank Jacks",
+"timed": true
+},
+{
+"id": "butt_kicks",
+"name": "Butt Kicks",
+"timed": true
+},
+{
+"id": "tempo_squat",
+"name": "Tempo Squat",
+"timed": false,
+"app": true
+},
+{
+"id": "deep_squat_hold",
+"name": "Deep Squat Hold",
+"timed": true,
+"app": true
+},
+{
+"id": "cross_body_mountain_climber","app":true,
+"name": "Cross-Body Mountain Climber",
+"timed": true
+},
+{
+"id": "seal_jack",
+"name": "Seal Jack",
+"timed": true
+},
+{
+"id": "close_grip_pushup",
+"name": "Close-Grip Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "seated_calf_raise_bw",
+"name": "Seated Calf Raise",
+"timed": false
+},
+{
+"id": "sit_to_stand",
+"name": "Chair Sit-to-Stand",
+"timed": false
+},
+{
+"id": "box_squat_chair",
+"name": "Box Squat to Chair",
+"timed": false
+},
+{
+"id": "march_in_place",
+"name": "March in Place",
+"timed": true
+},
+{
+"id": "sprint_in_place",
+"name": "Sprint in Place",
+"timed": true
+},
+{
+"id": "skater_squat_bw",
+"name": "Skater Squat",
+"timed": false
+},
+{
+"id": "wide_incline_pushup",
+"name": "Wide Incline Push-Up",
+"timed": false
+},
+{
+"id": "incline_diamond_pushup",
+"name": "Incline Diamond Push-Up",
+"timed": false
+},
+{
+"id": "narrow_squat","app":true,
+"name": "Narrow Squat",
+"timed": false
+},
+{
+"id": "side_lunge_balance",
+"name": "Side Lunge to Balance",
+"timed": false
+},
+{
+"id": "tempo_lunge","app":true,
+"name": "Slow-Tempo Reverse Lunge",
+"timed": false
+},
+{
+"id": "mountain_climber_slow","app":true,
+"name": "Slow Mountain Climber",
+"timed": true
+},
+{
+"id": "fast_feet",
+"name": "Fast Feet",
+"timed": true
+},
+{
+"id": "pistol_squat_assisted",
+"name": "Assisted Pistol Squat",
+"timed": false
+},
+{
+"id": "skater_squat",
+"name": "Skater Squat",
+"timed": false
+},
+{
+"id": "prisoner_squat",
+"name": "Prisoner Squat",
+"timed": false
+},
+{
+"id": "bird_dog_hold",
+"name": "Bird Dog Hold",
+"timed": true
+},
+{
+"id": "quadruped_leg_lift",
+"name": "Quadruped Leg Lift",
+"timed": false
+},
+{
+"id": "running_man",
+"name": "Running Man",
+"timed": true
+},
+{
+"id": "twisting_mountain_climber","app":true,
+"name": "Twisting Mountain Climber",
+"timed": true
+},
+{
+"id": "mountain_climber_sprint","app":true,
+"name": "Fast Mountain Climbers",
+"timed": false
+},
+{
+"id": "dragon_squat",
+"name": "Dragon Squat",
+"timed": false
+},
+{
+"id": "wide_pushup",
+"name": "Wide Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "seated_march",
+"name": "Seated March",
+"timed": false
+},
+{
+"id": "arm_circles",
+"name": "Arm Circles",
+"timed": true,
+"app": true
+},
+{
+"id": "hindu_pushup",
+"name": "Hindu Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "plank",
+"name": "Plank",
+"timed": true,
+"app": true
+},
+{
+"id": "plank_reach",
+"name": "Plank Reach",
+"timed": false,
+"app": true
+},
+{
+"id": "plank_leg_lift",
+"name": "Plank Leg Lift",
+"timed": false,
+"app": true
+},
+{
+"id": "self_resisted_curl",
+"name": "Self-Resisted Curl",
+"timed": false,
+"app": true
+},
+{
+"id": "self_resisted_hammer_curl",
+"name": "Self-Resisted Hammer Curl",
+"timed": false,
+"app": true
+},
+{
+"id": "self_resisted_triceps",
+"name": "Self-Resisted Triceps Extension",
+"timed": false,
+"app": true
+},
+{
+"id": "doorframe_curl",
+"name": "Doorframe Isometric Curl",
+"timed": true,
+"app": true
+},
+{
+"id": "isometric_curl",
+"name": "Towel Isometric Curl",
+"timed": true,
+"app": true
+},
+{
+"id": "towel_wring",
+"name": "Towel Wring",
+"timed": true,
+"app": true
+},
+{
+"id": "towel_lat_pull",
+"name": "Towel Lat Pull",
+"timed": true,
+"app": true
+},
+{
+"id": "doorframe_row",
+"name": "Doorframe Row",
+"timed": false,
+"app": true
+}
+]

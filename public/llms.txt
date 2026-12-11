@@ -1,0 +1,10 @@
+# STRIVON
+
+> AI workout planner and fitness coach web app. A workout and meal plan built around your body, your equipment and your week.
+
+- Website: https://forgeai.us.mw/
+- Features: AI workout plans, meal ideas, food log, meal photo scan, progress tracking, streaks, AI coach
+- Price: free to start, no credit card needed
+- Equipment: works with anything from no equipment to a full gym
+- Age: users must be at least 15
+- Plans are general fitness guidance created by AI, not medical advice
