@@ -16,13 +16,13 @@
     var wait = UI.left('signup');
     if (wait) { UI.say($('msg'), 'Please wait ' + wait + ' seconds before trying again.'); return; }
     UI.hold('signup', 60);
-    UI.busy($('go'), true, 'Creating account...');
+    UI.busy($('go'), true, 'Creating account (can take up to a minute)...');
     try {
       await sb.signUp(email, pw, { birth_date: $('dob').value, terms_accepted: 'true', policies_accepted: 'true', health_ack: 'true', health_consent: 'true', marketing_opt_in: $('mk').checked ? 'true' : 'false', display_name: $('name').value.trim().slice(0, 20), legal_version: C.legalVersion });
       $('f').innerHTML = '<h2>Check your email</h2><p>We sent a confirmation link to <strong></strong>. Press the button in that email to confirm you accept our Terms, Privacy, Cookie and Refund policies and to open STRIVON.</p>';
       $('f').querySelector('strong').textContent = email;
     } catch (err) {
-      UI.say($('msg'), err.status === 429 ? (UI.hold('signup', err.retryAfter || 3600), err.message) : /email.*(invalid|valid)|invalid.*email/i.test(err.message || '') ? 'That email address was not accepted. Please use a real, working email address.' : /already|registered/i.test(err.message || '') ? 'This email already has an account. Try signing in.' : /age|old|birth|terms|Privacy/i.test(err.message) ? err.message : /password/i.test(err.message) ? err.message : 'We could not create the account. If you already have one, try signing in.');
+      UI.say($('msg'), err.status >= 500 ? (UI.hold('signup', 120), (err.message && /slow/i.test(err.message) ? err.message : 'Something went wrong on our side. Your account may already exist: check your inbox and spam, wait two minutes, then try again or sign in.')) : err.status === 429 ? (UI.hold('signup', err.retryAfter || 3600), err.message) : /email.*(invalid|valid)|invalid.*email/i.test(err.message || '') ? 'That email address was not accepted. Please use a real, working email address.' : /already|registered/i.test(err.message || '') ? 'This email already has an account. Try signing in.' : /age|old|birth|terms|Privacy/i.test(err.message) ? err.message : /password/i.test(err.message) ? err.message : 'We could not create the account. If you already have one, try signing in.');
     } finally { UI.busy($('go'), false); }
   });
 })();

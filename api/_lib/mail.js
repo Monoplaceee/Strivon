@@ -47,11 +47,12 @@ export async function mailHandler(req, res) {
       url = `${base}/auth/v1/recover?redirect_to=${encodeURIComponent(origin + '/reset.html')}`;
       payload = { email };
     }
-    const r = await fetch(url, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000) });
+    const r = await fetch(url, { method: 'POST', headers: { apikey: anon, 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(50000) });
     if (r.ok) return send(res, 200, { ok: true });
     if (r.status === 429) return send(res, 429, { error: 'Too many emails were sent just now. Please try again in about an hour.', retryAfter: 3600 });
     if (action === 'recover') return send(res, 200, { ok: true });                  // same answer whether or not the account exists
     let m = ''; try { const j = await r.json(); m = String(j.msg || j.error_description || j.message || ''); } catch { /* empty */ }
-    return send(res, r.status >= 500 ? 502 : 400, { error: m.slice(0, 200) || 'Something went wrong.' });
-  } catch (e) { logError('auth/mail', e); return send(res, 502, { error: 'Something went wrong. Please try again.' }); }
+    if (r.status >= 500) { logError('auth/mail-upstream', new Error('supabase ' + r.status + ' ' + m.slice(0, 120))); return send(res, 502, { error: 'Our email service is slow right now, so your confirmation email may be late. Please wait two minutes, then try again.', slow: true }); }
+    return send(res, 400, { error: m.slice(0, 200) || 'Something went wrong.' });
+  } catch (e) { logError('auth/mail', e); if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) return send(res, 504, { error: 'Our email service is slow right now, so your confirmation email may be late. Please wait two minutes, then try again.', slow: true }); return send(res, 502, { error: 'Something went wrong. Please try again.' }); }
 }
