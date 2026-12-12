@@ -30,14 +30,14 @@ const SHOW = [
 ];
 
 export function buildLanding({ SITE, MARK, outFile = 'public/index.html' }) {
-  const LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'STRIVON', url: `${SITE}/`, description: DESC, applicationCategory: 'HealthApplication', operatingSystem: 'Web', image: `${SITE}/img/og-image.png` });
+  const LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'STRIVON', url: `${SITE}/`, description: DESC, applicationCategory: 'HealthApplication', operatingSystem: 'Web', image: `${SITE}/img/og-strivon.jpg` });
   const brand = `<a class="brand" href="/" aria-label="STRIVON home"><span class="mark">${MARK.replace(/^<span[^>]*>|<\/span>$/g, '')}</span><span class="word">STRIVON</span></a>`;
 
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${TITLE}</title><meta name="description" content="${DESC}"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#080808">
-<meta property="og:type" content="website"><meta property="og:site_name" content="STRIVON"><meta property="og:title" content="${TITLE}"><meta property="og:description" content="${DESC}"><meta property="og:url" content="${SITE}/"><meta property="og:image" content="${SITE}/img/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="STRIVON logo and the words Train smarter. Build stronger.">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${TITLE}"><meta name="twitter:description" content="${DESC}"><meta name="twitter:image" content="${SITE}/img/og-image.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="STRIVON"><meta property="og:title" content="${TITLE}"><meta property="og:description" content="${DESC}"><meta property="og:url" content="${SITE}/"><meta property="og:image" content="${SITE}/img/og-strivon.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="STRIVON: Build your stronger self. Training, progress and performance in one app.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${TITLE}"><meta name="twitter:description" content="${DESC}"><meta name="twitter:image" content="${SITE}/img/og-strivon.jpg">
 <meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${SITE}/">
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg"><link rel="icon" type="image/png" sizes="192x192" href="/app/icons/icon-192.png"><link rel="apple-touch-icon" href="/app/icons/icon-180.png"><link rel="manifest" href="/app/manifest.webmanifest">
 <meta name="msvalidate.01" content="DEBAE18C74FBC8481CC6AFD438D0DFDB">
