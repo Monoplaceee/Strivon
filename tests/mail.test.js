@@ -6,7 +6,7 @@ delete process.env.UPSTASH_REDIS_REST_URL;
 const handler = (await import('../api/auth/session.js')).default;
 const post = (body, h = {}) => fakeReq({ method: 'POST', headers: { origin: 'https://app.test', 'x-forwarded-for': '9.9.9.9', ...h }, body });
 const sent = (calls) => calls.filter((c) => /auth\/v1\/(signup|recover)/.test(c.url));
-const DATA = { birth_date: '2000-01-01', terms_accepted: 'true', marketing_opt_in: 'false', display_name: 'Ann', legal_version: '1' };
+const DATA = { birth_date: '2000-01-01', terms_accepted: 'true', policies_accepted: 'true', health_ack: 'true', health_consent: 'true', marketing_opt_in: 'false', display_name: 'Ann', legal_version: '1' };
 
 test('mail: a reset e-mail is sent and the answer never says whether the account exists', async () => {
   const calls = mockFetch([(u) => u.includes('/auth/v1/recover') ? json({ msg: 'User not found' }, 400) : undefined]);
@@ -42,7 +42,7 @@ test('mail: sign-up forwards only the allowed profile fields', async () => {
   const res = fakeRes(); await handler(post({ action: 'signup', email: 'n@e.co', password: 'Str0ng-Passw0rd!', data: { ...DATA, role: 'admin', is_admin: true } }), res);
   assert.equal(res.statusCode, 200);
   const b = JSON.parse(sent(calls)[0].init.body);
-  assert.deepEqual(Object.keys(b.data).sort(), ['birth_date', 'display_name', 'legal_version', 'marketing_opt_in', 'terms_accepted']);
+  assert.deepEqual(Object.keys(b.data).sort(), ['birth_date', 'display_name', 'health_ack', 'health_consent', 'legal_version', 'marketing_opt_in', 'policies_accepted', 'terms_accepted']);
 });
 test('mail: sign-up without accepting the terms or with a short password is refused', async () => {
   mockFetch([() => json({})]);

@@ -5,7 +5,7 @@ import { limit } from '../_lib/ratelimit.js';
 import { getUser, rpcService } from '../_lib/supa.js';
 import { allowedEndpoint, sendPush } from '../_lib/webpush.js';
 
-const vapid = () => ({ publicKey: process.env.VAPID_PUBLIC_KEY || '', privateKey: process.env.VAPID_PRIVATE_KEY || '', subject: process.env.VAPID_SUBJECT || 'mailto:Monoplaceee@gmail.com' });
+const vapid = () => ({ publicKey: process.env.VAPID_PUBLIC_KEY || '', privateKey: process.env.VAPID_PRIVATE_KEY || '', subject: process.env.VAPID_SUBJECT || 'mailto:contact@strivon.site' });
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 /** Whitelists the notification choices; returns null for anything malformed so nothing odd reaches the database. */
 function cleanPrefs(p) {

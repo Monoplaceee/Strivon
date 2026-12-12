@@ -137,7 +137,7 @@ for (const p of pages) for (const w of [390, 320]) {
 // ---------- sign-up rules ----------
 { const { page, log, ctx } = await newPage(); await page.goto(base + '/signup.html');
   ok('password fields are masked and use new-password autocomplete', await page.evaluate(() => ['pw', 'pw2'].every(i => { const e = document.getElementById(i); return e.type === 'password' && e.autocomplete === 'new-password'; })));
-  ok('terms and marketing boxes start UNCHECKED', !(await page.locator('#terms').isChecked()) && !(await page.locator('#mk').isChecked()));
+  ok('terms and marketing boxes start UNCHECKED', !(await page.locator('#terms').isChecked()) && !(await page.locator('#health').isChecked()) && !(await page.locator('#hdata').isChecked()) && !(await page.locator('#mk').isChecked()));
   const age = (y) => `${new Date().getFullYear() - y}-01-01`;
   await page.fill('#email', 'me@x.com'); await page.fill('#dob', age(10)); await page.fill('#pw', 'Str0ng-Passw0rd!'); await page.fill('#pw2', 'Str0ng-Passw0rd!'); await page.check('#terms'); await page.click('#go');
   ok('under-age is refused with a clear message', /at least 15/.test(await page.locator('#msg').innerText()) && !log.reqs.some(r => r.u.includes('/api/auth/session') && /"action":"signup"/.test(r.b || '')));
@@ -146,10 +146,14 @@ for (const p of pages) for (const w of [390, 320]) {
   await page.fill('#pw', 'password-Password1!'); await page.fill('#pw2', 'password-Password1!'); await page.click('#go');
   ok('common word refused', !log.reqs.some(r => r.u.includes('/api/auth/session') && /"action":"signup"/.test(r.b || '')));
   await page.fill('#pw', 'Str0ng-Passw0rd!'); await page.fill('#pw2', 'Str0ng-Passw0rd!'); await page.uncheck('#terms'); await page.click('#go');
-  ok('unticked terms refused', /accept the Terms/.test(await page.locator('#msg').innerText()));
-  await page.check('#terms'); await page.click('#go'); await page.waitForSelector('text=Check your email', { timeout: 4000 }).catch(async () => { console.log('DBG', JSON.stringify(log.console), JSON.stringify(log.err), JSON.stringify(log.reqs.slice(-3)), await page.locator('#msg').innerText()); });
+  ok('unticked terms refused', /must accept the Terms/.test(await page.locator('#msg').innerText()));
+  await page.check('#terms'); await page.click('#go');
+  ok('unticked health disclaimer refused', /health and fitness disclaimer/.test(await page.locator('#msg').innerText()));
+  await page.check('#health'); await page.click('#go');
+  ok('unticked health-data consent refused', /explicit consent/.test(await page.locator('#msg').innerText()));
+  await page.check('#hdata'); await page.click('#go'); await page.waitForSelector('text=Check your email', { timeout: 4000 }).catch(async () => { console.log('DBG', JSON.stringify(log.console), JSON.stringify(log.err), JSON.stringify(log.reqs.slice(-3)), await page.locator('#msg').innerText()); });
   const body = JSON.parse(log.reqs.find(r => r.u.includes('/api/auth/session') && /"action":"signup"/.test(r.b || '')).b);
-  ok('sign-up sends consent flags; marketing false unless ticked', body.data.terms_accepted === 'true' && body.data.marketing_opt_in === 'false' && body.data.birth_date);
+  ok('sign-up sends consent flags; marketing false unless ticked', body.data.terms_accepted === 'true' && body.data.policies_accepted === 'true' && body.data.health_ack === 'true' && body.data.health_consent === 'true' && body.data.marketing_opt_in === 'false' && body.data.birth_date);
   ok('password never printed to console or URL', !log.console.join('\n').includes('Str0ng-Passw0rd') && !log.reqs.some(r => r.u.includes('Str0ng')));
   await ctx.close(); }
 

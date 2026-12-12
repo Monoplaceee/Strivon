@@ -15,7 +15,7 @@ The branded templates are in `supabase/email-templates/` (dark STRIVON look, no 
 Dashboard -> Authentication -> **Emails -> Templates**. For each one paste the matching file's HTML and set the subject:
 | Template | File | Subject |
 |---|---|---|
-| Confirm sign up | `confirm-signup.html` | Confirm your STRIVON account |
+| Confirm sign up | `confirm-signup.html` | Confirm your STRIVON account and accept our terms |
 | Reset password | `reset-password.html` | Reset your STRIVON password |
 | Magic link | `magic-link.html` | Your STRIVON sign-in link |
 | Change email address | `change-email.html` | Confirm your new STRIVON email |

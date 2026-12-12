@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   if (!allow(req, res, ['POST'])) return;
   const secret = process.env.CRON_SECRET || '';
   if (secret.length < 24 || !same(req.headers['x-cron-secret'] || '', secret)) return send(res, 401, { error: 'Unauthorized' });
-  const v = { publicKey: process.env.VAPID_PUBLIC_KEY || '', privateKey: process.env.VAPID_PRIVATE_KEY || '', subject: process.env.VAPID_SUBJECT || 'mailto:Monoplaceee@gmail.com' };
+  const v = { publicKey: process.env.VAPID_PUBLIC_KEY || '', privateKey: process.env.VAPID_PRIVATE_KEY || '', subject: process.env.VAPID_SUBJECT || 'mailto:contact@strivon.site' };
   if (!v.publicKey || !v.privateKey) return send(res, 503, { error: 'Not configured' });
   try {
     const due = await rpcService('push_claim_due');

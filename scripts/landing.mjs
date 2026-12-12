@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 
 const TITLE = 'STRIVON | Build Your Stronger Self';
 const DESC = 'Discover STRIVON, your fitness and performance platform for structured training, progress tracking and better consistency.';
-const CONTACT = 'mailto:Monoplaceee@gmail.com';
+const CONTACT = 'mailto:contact@strivon.site';
 
 const ico = (d) => `<svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ARROW = '<svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg>';

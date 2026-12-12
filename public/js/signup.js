@@ -10,14 +10,16 @@
     if (!ageOk($('dob').value)) { UI.say($('msg'), 'You must be at least ' + C.minAge + ' years old to create an account.'); UI.flag($('dob'), true); return; }
     if (!PasswordRules.check(pw, email).ok) { UI.say($('msg'), 'Your password does not meet all the requirements yet.'); UI.flag($('pw'), true); return; }
     if (pw !== $('pw2').value) { UI.say($('msg'), 'The two passwords do not match.'); UI.flag($('pw2'), true); return; }
-    if (!$('terms').checked) { UI.say($('msg'), 'Please tick the box to accept the Terms and Privacy Policy.'); UI.flag($('terms'), true); return; }
+    if (!$('terms').checked) { UI.say($('msg'), 'You must accept the Terms of Service, Privacy Policy, Cookie Policy and Refund Policy to create an account.'); UI.flag($('terms'), true); return; }
+    if (!$('health').checked) { UI.say($('msg'), 'You must confirm the health and fitness disclaimer to create an account.'); UI.flag($('health'), true); return; }
+    if (!$('hdata').checked) { UI.say($('msg'), 'You must give your explicit consent to process the health and fitness data you enter, or the app cannot work.'); UI.flag($('hdata'), true); return; }
     var wait = UI.left('signup');
     if (wait) { UI.say($('msg'), 'Please wait ' + wait + ' seconds before trying again.'); return; }
     UI.hold('signup', 60);
     UI.busy($('go'), true, 'Creating account...');
     try {
-      await sb.signUp(email, pw, { birth_date: $('dob').value, terms_accepted: 'true', marketing_opt_in: $('mk').checked ? 'true' : 'false', display_name: $('name').value.trim().slice(0, 20), legal_version: C.legalVersion });
-      $('f').innerHTML = '<h2>Check your email</h2><p>We sent a confirmation link to <strong></strong>. Click it to finish creating your account.</p>';
+      await sb.signUp(email, pw, { birth_date: $('dob').value, terms_accepted: 'true', policies_accepted: 'true', health_ack: 'true', health_consent: 'true', marketing_opt_in: $('mk').checked ? 'true' : 'false', display_name: $('name').value.trim().slice(0, 20), legal_version: C.legalVersion });
+      $('f').innerHTML = '<h2>Check your email</h2><p>We sent a confirmation link to <strong></strong>. Press the button in that email to confirm you accept our Terms, Privacy, Cookie and Refund policies and to open STRIVON.</p>';
       $('f').querySelector('strong').textContent = email;
     } catch (err) {
       UI.say($('msg'), err.status === 429 ? (UI.hold('signup', err.retryAfter || 3600), err.message) : /email.*(invalid|valid)|invalid.*email/i.test(err.message || '') ? 'That email address was not accepted. Please use a real, working email address.' : /already|registered/i.test(err.message || '') ? 'This email already has an account. Try signing in.' : /age|old|birth|terms|Privacy/i.test(err.message) ? err.message : /password/i.test(err.message) ? err.message : 'We could not create the account. If you already have one, try signing in.');
