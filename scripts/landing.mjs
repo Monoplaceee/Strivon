@@ -18,7 +18,7 @@ const IC = {
 };
 
 const img = (name, alt, cls = '', lazy = true) =>
-  `<img class="${cls}" src="/img/app/${name}.webp" width="600" height="1298" alt="${alt}"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">`;
+  `<img class="${cls}" src="/img/app/${name}.webp?v=2" width="600" height="1298" alt="${alt}"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">`;
 const phone = (name, alt, cls = '', lazy = true) => `<div class="ph ${cls}">${img(name, alt, '', lazy)}</div>`;
 
 const SHOW = [
@@ -83,7 +83,7 @@ export function buildLanding({ SITE, MARK, outFile = 'public/index.html' }) {
 <div class="tabs" role="tablist" aria-label="App screens">
 ${SHOW.map((s, i) => `<button class="tab${i === 0 ? ' on' : ''}" type="button" role="tab" id="tab-${s[0]}" aria-selected="${i === 0}" aria-controls="shot-${s[0]}" data-i="${i}"><span class="tab-n">0${i + 1}</span><span class="tab-b"><strong>${s[1]}</strong><em>${s[2]}</em><span class="tab-d">${s[3]}</span></span><span class="tab-bar" aria-hidden="true"></span></button>`).join('\n')}
 </div></div>
-<div class="show-vis rv"><div class="show-ph ph" role="tabpanel" aria-live="polite">${SHOW.map((s, i) => `<img class="${i === 0 ? 'on' : ''}" id="shot-${s[0]}" src="/img/app/${s[0]}.webp" width="600" height="1298" alt="${s[4]}" loading="lazy" decoding="async">`).join('')}</div></div>
+<div class="show-vis rv"><div class="show-ph ph" role="tabpanel" aria-live="polite">${SHOW.map((s, i) => `<img class="${i === 0 ? 'on' : ''}" id="shot-${s[0]}" src="/img/app/${s[0]}.webp?v=2" width="600" height="1298" alt="${s[4]}" loading="lazy" decoding="async">`).join('')}</div></div>
 </div></section>
 
 <section class="how" id="how" aria-labelledby="h-how"><div class="wrap">

@@ -1,29 +1,26 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Confirm your STRIVON account</title></head>
-<body style="margin:0;padding:0;background:#080808">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#080808"><tr><td align="center" style="padding:32px 16px">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>Confirm your STRIVON account</title></head>
+<body style="margin:0;padding:0;background:#050505;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#050505">One last step: confirm your email and accept our terms to open STRIVON.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#050505" style="background:#050505"><tr><td align="center" style="padding:36px 16px 40px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:0 4px 20px"><img src="{{ .SiteURL }}/app/icons/logo-email.png" width="44" height="44" alt="STRIVON" style="display:inline-block;vertical-align:middle;border-radius:11px;border:0"><span style="display:inline-block;vertical-align:middle;margin-left:12px;font:700 18px/1 Helvetica,Arial,sans-serif;letter-spacing:4px;color:#FFFFFF">STRIVON</span></td></tr>
-<tr><td style="background:#151515;border:1px solid #2A2A2A;border-radius:18px;padding:32px 28px;font-family:Helvetica,Arial,sans-serif;color:#FFFFFF">
-<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;font-weight:750;color:#FFFFFF">Welcome to STRIVON</h1>
-<p style="margin:0 0 22px;font-size:16px;line-height:1.55;color:#C9C9C9">One last step. Read what you agreed to when you created your account, then press the button to confirm your email and open the app.</p>
-
-<p style="margin:0 0 10px;font-size:13px;letter-spacing:2px;font-weight:700;color:#FFFFFF">WHAT YOU ACCEPTED</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0F0F0F;border:1px solid #292929;border-radius:12px"><tr><td style="padding:16px 18px;font-size:14px;line-height:1.65;color:#D8D8D8">
-&#10003; <a href="{{ .SiteURL }}/legal/terms-of-service.html" style="color:#FFFFFF">Terms of Service</a><br>
-&#10003; <a href="{{ .SiteURL }}/legal/privacy-policy.html" style="color:#FFFFFF">Privacy Policy</a><br>
-&#10003; <a href="{{ .SiteURL }}/legal/cookie-policy.html" style="color:#FFFFFF">Cookie Policy</a><br>
-&#10003; <a href="{{ .SiteURL }}/legal/refund-policy.html" style="color:#FFFFFF">Refund Policy</a><br>
-&#10003; Health and fitness disclaimer: STRIVON is general information, not medical advice, and you exercise and eat at your own risk<br>
-&#10003; Explicit consent to process the health and fitness data you enter, so the app can work for you<br>
-&#10003; You are at least 15 years old and the information you gave is true
-</td></tr></table>
-
-<p style="margin:20px 0 26px;font-size:14px;line-height:1.6;color:#C9C9C9">By pressing the button below you confirm that you have read and understood these documents and that you accept all of them fully and without reservation, including the limits of our responsibility and your own responsibility for your training and nutrition choices. Your acceptance is recorded with its date and version ({{ .Data.legal_version }}). Your legal rights as a consumer are not affected.</p>
-
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#F2F2F2;color:#0A0A0A;text-decoration:none;font-weight:700;font-size:16px;padding:15px 28px;border-radius:12px">I accept and open STRIVON</a>
-<p style="margin:22px 0 0;font-size:12px;line-height:1.5;color:#6B6B6B">Button not working? Paste this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#9C9C9C;word-break:break-all">{{ .ConfirmationURL }}</a></p>
-<p style="margin:18px 0 0;font-size:12px;line-height:1.5;color:#6B6B6B">If you do not agree with any of these documents, do not press the button. Your account will not be activated.</p>
+<tr><td style="padding:0 6px 22px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="middle"><img src="{{ .SiteURL }}/app/icons/logo-email.png" width="44" height="44" alt="STRIVON" style="display:block;border:0;border-radius:11px"></td><td valign="middle" style="padding-left:14px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:17px;font-weight:700;letter-spacing:.32em;color:#FFFFFF">STRIVON</td></tr></table></td></tr>
+<tr><td bgcolor="#101010" style="background:#101010;border:1px solid #262626;border-radius:20px;padding:36px 32px">
+<h1 style="margin:0 0 16px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:#FFFFFF">Welcome to STRIVON.</h1>
+<p style="margin:0 0 16px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#C7C7C7;">One last step. Check what you agreed to when you created your account, then press the button to confirm your email and open the app.</p><p style="margin:0 0 10px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:.16em;font-weight:700;color:#8A8A8A">WHAT YOU ACCEPTED</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px"><tr><td bgcolor="#0A0A0A" style="background:#0A0A0A;border:1px solid #2A2A2A;border-radius:14px;padding:18px 20px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.75;color:#D6D6D6">
+&#10003;&nbsp; <a href="{{ .SiteURL }}/legal/terms-of-service.html" style="color:#FFFFFF">Terms of Service</a><br>
+&#10003;&nbsp; <a href="{{ .SiteURL }}/legal/privacy-policy.html" style="color:#FFFFFF">Privacy Policy</a><br>
+&#10003;&nbsp; <a href="{{ .SiteURL }}/legal/cookie-policy.html" style="color:#FFFFFF">Cookie Policy</a><br>
+&#10003;&nbsp; <a href="{{ .SiteURL }}/legal/refund-policy.html" style="color:#FFFFFF">Refund Policy</a><br>
+&#10003;&nbsp; Health and fitness disclaimer: STRIVON gives general information, not medical advice, and you train and eat at your own risk<br>
+&#10003;&nbsp; Explicit consent to process the health and fitness data you enter, so the app can work for you<br>
+&#10003;&nbsp; You are at least 15 years old and what you told us is true
+</td></tr></table><p style="margin:0 0 16px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#C7C7C7;font-size:14px;color:#A8A8A8">By pressing the button you confirm that you have read and understood these documents and accept all of them fully, including the limits of our responsibility and your own responsibility for your training and nutrition choices. Your acceptance is recorded with its date and version ({{ .Data.legal_version }}). Your legal rights as a consumer are not affected.</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr><td bgcolor="#F2F2F2" style="border-radius:12px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:16px 32px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#0A0A0A;text-decoration:none;border-radius:12px">I accept and open STRIVON</a></td></tr></table><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 4px;border-top:1px solid #262626"><tr><td style="padding-top:18px"><p style="margin:0 0 10px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#8A8A8A">Button not working? Copy this link into your browser:</p><a href="{{ .ConfirmationURL }}" style="font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#A8A8A8;word-break:break-all">{{ .ConfirmationURL }}</a></td></tr></table><p style="margin:16px 0 0;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8A8A8A">If you do not agree with any of these documents, do not press the button. Your account will not be activated.</p>
 </td></tr>
-<tr><td style="padding:20px 8px 0;font:12px/1.6 Helvetica,Arial,sans-serif;color:#6B6B6B;text-align:center">If you didn't create a STRIVON account, you can ignore this email.<br>Questions? <a href="mailto:contact@strivon.site" style="color:#9C9C9C">contact@strivon.site</a> &middot; STRIVON &middot; Build your stronger self.</td></tr>
+<tr><td style="padding:22px 8px 0;text-align:center;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#6F6F6F">
+You received this because someone used this address to create a STRIVON account. If that was not you, ignore this email.<br>
+<a href="{{ .SiteURL }}/legal/terms-of-service.html" style="color:#9A9A9A">Terms</a> &middot; <a href="{{ .SiteURL }}/legal/privacy-policy.html" style="color:#9A9A9A">Privacy</a> &middot; <a href="{{ .SiteURL }}/legal/cookie-policy.html" style="color:#9A9A9A">Cookies</a> &middot; <a href="{{ .SiteURL }}/legal/refund-policy.html" style="color:#9A9A9A">Refunds</a><br>
+Questions? <a href="mailto:contact@strivon.site" style="color:#9A9A9A">contact@strivon.site</a><br>
+&copy; 2026 STRIVON. Build your stronger self.
+</td></tr>
 </table></td></tr></table></body></html>
