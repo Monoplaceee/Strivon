@@ -119,7 +119,7 @@ ${SHOW.map((s, i) => `<button class="tab${i === 0 ? ' on' : ''}" type="button" r
 <div class="foot-brand">${brand}<p>Your training, progress and performance in one place. Built to progress.</p></div>
 <nav class="foot-col" aria-label="Website"><h3>Website</h3><a href="#features">Features</a><a href="#how">How it works</a><a href="#about">About</a><a href="${CONTACT}">Contact</a></nav>
 <nav class="foot-col" aria-label="Account"><h3>Account</h3><a href="/login.html">Sign in</a><a href="/signup.html">Get started</a></nav>
-<nav class="foot-col" aria-label="Legal"><h3>Legal</h3><a href="/legal/privacy-policy.html">Privacy Policy</a><a href="/legal/terms-of-service.html">Terms of Service</a><a href="/legal/cookie-policy.html">Cookie Policy</a><button type="button" class="linkish" data-cookie-settings>Cookie settings</button></nav>
+<nav class="foot-col" aria-label="Legal"><h3>Legal</h3><a href="/legal/privacy-policy.html">Privacy Policy</a><a href="/legal/terms-of-service.html">Terms of Service</a><a href="/legal/cookie-policy.html">Cookie Policy</a><a href="/legal/refund-policy.html">Refund Policy</a><button type="button" class="linkish" data-cookie-settings>Cookie settings</button></nav>
 </div><div class="wrap foot-base"><p>&copy; ${new Date().getFullYear()} STRIVON. All rights reserved.</p><p class="sig">STRIVON. Built to progress.</p></div></footer>
 <script src="/js/config.js"></script><script src="/js/supabase-lite.js"></script><script src="/js/util.js"></script><script src="/js/cookie-consent.js" defer></script><script src="/js/home.js" defer></script><script src="/js/early-access.js" defer></script></body></html>`;
   writeFileSync(outFile, html);
