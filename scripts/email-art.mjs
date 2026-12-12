@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
 const img = (n) => 'data:image/webp;base64,' + readFileSync(`public/img/app/${n}.webp`).toString('base64');
-const LOGO = `<svg viewBox="0 0 48 48" width="56" height="56"><rect width="48" height="48" rx="11" fill="#111318"/><rect x=".5" y=".5" width="47" height="47" rx="10.5" fill="none" stroke="#2c3038"/><g transform="translate(-1.2 0) skewX(-12) translate(5.2 0)"><path d="M32.6 13.6H20.6a5 5 0 0 0 0 10h6.8a5 5 0 0 1 0 10H14.6" fill="none" stroke="#F5F5F7" stroke-width="5.4"/><path d="M34 10.9h4.6v5.4H34z" fill="#E43B4F"/></g></svg>`;
+const LOGO = `<svg viewBox="0 0 48 48" width="56" height="56"><rect width="48" height="48" rx="11" fill="#111318"/><rect x=".5" y=".5" width="47" height="47" rx="10.5" fill="none" stroke="#2c3038"/><g transform="translate(-1.2 0) skewX(-12) translate(5.2 0)"><path d="M32.6 13.6H20.6a5 5 0 0 0 0 10h6.8a5 5 0 0 1 0 10H14.6" fill="none" stroke="#F5F5F7" stroke-width="5.4"/><path d="M34 10.9h4.6v5.4H34z" fill="#F5F5F7"/></g></svg>`;
 const ICONS = {
   lock: '<rect x="14" y="30" width="36" height="26" rx="6"/><path d="M22 30v-8a10 10 0 0 1 20 0v8"/><circle cx="32" cy="43" r="3" fill="#F2F2F2"/>',
   mail: '<rect x="8" y="14" width="48" height="36" rx="6"/><path d="M10 18l22 18 22-18"/>',

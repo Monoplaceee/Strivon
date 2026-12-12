@@ -84,7 +84,7 @@ body.focus #nav { display: none; }
 .word { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; letter-spacing: 0.08em; white-space: nowrap; }
 /* STRIVON wordmark: spaced condensed capitals, crimson tab after the N (echoes the app icon) */
 .word.wm, #nav .word.wm { font-family: var(--font-display); letter-spacing: 0.2em; font-weight: 700; display: inline-flex; align-items: flex-start; margin-right: -0.2em; }
-.word.wm .wm-tab { display: inline-block; width: 0.3em; height: 0.16em; margin: 0.12em 0 0 -0.08em; background: #E43B4F; transform: skewX(-12deg); flex: none; }
+.word.wm .wm-tab { display: inline-block; width: 0.3em; height: 0.16em; margin: 0.12em 0 0 -0.08em; background: #F5F5F7; transform: skewX(-12deg); flex: none; }
 .word b { color: var(--accent); font-weight: 700; }
 .brand.big .mark { width: 46px; height: 46px; font-size: 2rem; border-radius: 12px; }
 .brand.big .word { font-size: 2rem; }

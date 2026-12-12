@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 const img = (n) => 'data:image/webp;base64,' + readFileSync(`public/img/app/${n}.webp`).toString('base64');
-const TAB = process.env.TAB || '#E43B4F';
+const TAB = process.env.TAB || '#F5F5F7';
 const logo = (s) => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><rect width="48" height="48" rx="11" fill="#111318"/><rect x=".5" y=".5" width="47" height="47" rx="10.5" fill="none" stroke="#2c3038"/><g transform="translate(-1.2 0) skewX(-12) translate(5.2 0)"><path d="M32.6 13.6H20.6a5 5 0 0 0 0 10h6.8a5 5 0 0 1 0 10H14.6" fill="none" stroke="#F5F5F7" stroke-width="5.4"/><path d="M34 10.9h4.6v5.4H34z" fill="${TAB}"/></g></svg>`;
 const html = `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box}body{margin:0;width:1200px;height:630px;background:#080808;font-family:Inter,system-ui,Arial,sans-serif;color:#fff;position:relative;overflow:hidden}

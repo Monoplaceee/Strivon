@@ -41,7 +41,7 @@
 
   /* The STRIVON mark: a forward-leaning S with a crimson tab (the "next step"). Original artwork, drawn as SVG.
      square=true draws the full-bleed version used for home-screen icons (iOS rounds the corners itself). */
-  var LOGO_S = '<path d="M32.6 13.6H20.6a5 5 0 0 0 0 10h6.8a5 5 0 0 1 0 10H14.6" fill="none" stroke="#F5F5F7" stroke-width="5.4"/><path d="M34 10.9h4.6v5.4H34z" fill="#E43B4F"/>';
+  var LOGO_S = '<path d="M32.6 13.6H20.6a5 5 0 0 0 0 10h6.8a5 5 0 0 1 0 10H14.6" fill="none" stroke="#F5F5F7" stroke-width="5.4"/><path d="M34 10.9h4.6v5.4H34z" fill="#F5F5F7"/>';
   function logoSvg(square) {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="100%" height="100%" role="img" aria-label="STRIVON logo">' +
       '<rect width="48" height="48" rx="' + (square ? 0 : 11) + '" fill="#111318"/>' + (square ? '' : '<rect x=".5" y=".5" width="47" height="47" rx="10.5" fill="none" stroke="#292D36"/>') +
