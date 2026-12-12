@@ -8,7 +8,7 @@ export function createEquipment(figure) {
   const G = (g) => { geos.push(g); return g; }, M = (m) => { mats.push(m); return m; };
   const steel = M(new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.35, metalness: 0.8 }));
   const black = M(new THREE.MeshStandardMaterial({ color: 0x1d1f24, roughness: 0.6, metalness: 0.3 }));
-  const accent = M(new THREE.MeshStandardMaterial({ color: 0xFF5B2E, roughness: 0.5, metalness: 0.2 }));
+  const accent = M(new THREE.MeshStandardMaterial({ color: 0xF2F2F2, roughness: 0.5, metalness: 0.2 }));
   const pad = M(new THREE.MeshStandardMaterial({ color: 0x2b2e35, roughness: 0.85 }));
 
   /* dumbbells: handle along the hand's local x, so the plates sit left and right of the fist */

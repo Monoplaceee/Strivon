@@ -104,7 +104,7 @@
     var dpr = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
     var g = cv.getContext('2d'); if (!g) { cv.remove(); return; } g.scale(dpr, dpr);
-    var colors = ['#FF5B2E', '#FF7A52', '#F5F5F7', '#4cd68f', '#f5b942', '#6aa8ff', '#c58bff'], n = opts.big ? 160 : 110, P = [], i;
+    var colors = ['#F2F2F2', '#FFFFFF', '#F5F5F7', '#4cd68f', '#f5b942', '#6aa8ff', '#c58bff'], n = opts.big ? 160 : 110, P = [], i;
     for (i = 0; i < n; i++) {
       var left = i % 2 === 0, a = (left ? -1 : 1) * (0.5 + Math.random() * 0.7), sp = 9 + Math.random() * 11;
       P.push({ x: left ? -10 : W + 10, y: H * (0.55 + Math.random() * 0.2), vx: -Math.sin(a) * sp * (left ? -1 : 1) * 0 + (left ? 1 : -1) * (3 + Math.random() * 7), vy: -sp * (0.9 + Math.random() * 0.7), w: 5 + Math.random() * 6, h: 3 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: colors[i % colors.length], circle: Math.random() < 0.25, tilt: Math.random() * 6 });

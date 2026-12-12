@@ -292,7 +292,7 @@
   F.confetti = function (host) {
     if (reduce() || !host) return;
     var box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
-    var colors = ['#FF5B2E', '#FF7A52', '#F5F5F7', '#4cd68f', '#f5b942'];
+    var colors = ['#F2F2F2', '#FFFFFF', '#F5F5F7', '#4cd68f', '#f5b942'];
     for (var i = 0; i < 28; i++) {
       var p = document.createElement('i');
       var a = (Math.PI * 2 * i) / 28, dist = 90 + Math.random() * 120;

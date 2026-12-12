@@ -201,9 +201,9 @@
   };
 
   /* ---------- accent colour ---------- */
-  /* 'orange' is the saved key of the default accent (STRIVON ember). Index 3/4 are a deeper tone used in light mode so text stays readable. */
-  var THEMES = { orange: ['#FF5B2E', '255 91 46', '#1A0A04', '#C93C0C', '201 60 12'], crimson: ['#E43B4F', '228 59 79', '#FFFFFF'], blue: ['#3b9cff', '59 156 255', '#031427'], green: ['#2fd27f', '47 210 127', '#03180e'], purple: ['#a078ff', '160 120 255', '#120626'], pink: ['#ff5fa2', '255 95 162', '#26091a'] };
-  var THEME_NAMES = { orange: 'Ember', crimson: 'Crimson', blue: 'Blue', green: 'Green', purple: 'Purple', pink: 'Pink' };
+  /* 'orange' is the saved key of the default accent (STRIVON white). Index 3/4 are a deeper tone used in light mode so text stays readable. */
+  var THEMES = { orange: ['#F2F2F2', '242 242 242', '#0A0A0A', '#0B0B0C', '11 11 12'], ember: ['#FF5B2E', '255 91 46', '#1A0A04', '#C93C0C', '201 60 12'], crimson: ['#E43B4F', '228 59 79', '#FFFFFF'], blue: ['#3b9cff', '59 156 255', '#031427'], green: ['#2fd27f', '47 210 127', '#03180e'], purple: ['#a078ff', '160 120 255', '#120626'], pink: ['#ff5fa2', '255 95 162', '#26091a'] };
+  var THEME_NAMES = { orange: 'White', ember: 'Ember', crimson: 'Crimson', blue: 'Blue', green: 'Green', purple: 'Purple', pink: 'Pink' };
   F.applyTheme = function () {
     var st = F.store.get(), key = null;
     try { key = st.profile && st.settings && st.settings.accent; } catch (e) { key = null; }
