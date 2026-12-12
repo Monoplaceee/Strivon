@@ -1,6 +1,6 @@
 /* STRIVON public website. Own class names so the app styles are untouched. No inline styles anywhere (strict CSP). */
 .lp {
-  --bg: #080808; --bg2: #151515; --red: #F32635; --red2: #FF593E; --fg: #FFFFFF; --mute: #A0A0A0; --line: #292929;
+  --bg: #080808; --bg2: #151515; --red: #FF5B2E; --red2: #FF7A52; --fg: #FFFFFF; --mute: #A0A0A0; --line: #292929;
   --ease: cubic-bezier(.2, .8, .2, 1);
   margin: 0; background: var(--bg); color: var(--fg);
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden;
@@ -25,9 +25,9 @@
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 26px; border-radius: 10px; border: 1px solid transparent; font: 700 .95rem/1 'Inter', sans-serif; letter-spacing: .01em; cursor: pointer; transition: transform .2s var(--ease), background .2s, border-color .2s, color .2s; position: relative; overflow: hidden; }
 .btn.sm { min-height: 40px; padding: 0 18px; font-size: .88rem; }
 .btn.big { min-height: 56px; padding: 0 32px; font-size: 1rem; }
-.btn.solid { background: var(--red); color: #fff; }
+.btn.solid { background: var(--red); color: #1A0A04; }
 .btn.solid::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .28), transparent); transform: translateX(-140%) skewX(-12deg); }
-.btn.solid:hover { background: #ff3a48; }
+.btn.solid:hover { background: #FF7A52; }
 .btn.solid:hover::after { transform: translateX(300%) skewX(-12deg); transition: transform .7s var(--ease); }
 .btn.line { border-color: #3a3a3a; color: #fff; background: transparent; }
 .btn.line:hover { border-color: #fff; }
@@ -58,7 +58,7 @@
 .burger[aria-expanded="true"] span:last-child { top: 21px; transform: rotate(-45deg); }
 
 /* hero */
-.hero { position: relative; padding: 148px 0 96px; min-height: 100svh; display: flex; align-items: center; background: radial-gradient(900px 520px at 78% 38%, rgb(243 38 53 / .13), transparent 62%), var(--bg); overflow: hidden; }
+.hero { position: relative; padding: 148px 0 96px; min-height: 100svh; display: flex; align-items: center; background: radial-gradient(900px 520px at 78% 38%, rgb(255 91 46 / .13), transparent 62%), var(--bg); overflow: hidden; }
 .hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 96px 96px; opacity: .22; mask-image: radial-gradient(70% 70% at 70% 40%, #000, transparent 75%); -webkit-mask-image: radial-gradient(70% 70% at 70% 40%, #000, transparent 75%); pointer-events: none; }
 .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; position: relative; }
 .hero h1 { font-size: clamp(2.9rem, 7.4vw, 6.2rem); line-height: .96; font-weight: 900; letter-spacing: -.035em; text-transform: uppercase; margin: 22px 0 24px; }
@@ -137,7 +137,7 @@
 .tab.on .tab-bar { transform: scaleX(1); }
 .js .tab.on.auto .tab-bar { animation: lpFill 6s linear both; }
 .show-vis { display: flex; justify-content: center; position: relative; }
-.show-vis::before { content: ''; position: absolute; inset: 8% -10%; background: radial-gradient(closest-side, rgb(243 38 53 / .16), transparent); pointer-events: none; }
+.show-vis::before { content: ''; position: absolute; inset: 8% -10%; background: radial-gradient(closest-side, rgb(255 91 46 / .16), transparent); pointer-events: none; }
 .show-ph { position: relative; width: min(340px, 100%); aspect-ratio: 600 / 1298; padding: 9px; }
 .show-ph img { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); object-fit: cover; opacity: 0; transform: scale(1.02); transition: opacity .5s var(--ease), transform .6s var(--ease); }
 .show-ph img.on { opacity: 1; transform: none; }
@@ -159,7 +159,7 @@
 .why { padding: 120px 0; }
 .why-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 72px; align-items: center; }
 .why-img { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
-.why-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(8 8 8 / .7)), linear-gradient(90deg, rgb(243 38 53 / .12), transparent 50%); }
+.why-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(8 8 8 / .7)), linear-gradient(90deg, rgb(255 91 46 / .12), transparent 50%); }
 .why-img img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 30% 50%; transition: transform 1.2s var(--ease); }
 .why-img:hover img { transform: scale(1.03); }
 .why h2 { font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1; font-weight: 900; letter-spacing: -.03em; text-transform: uppercase; margin: 16px 0 22px; }
@@ -171,7 +171,7 @@
 .why-list span { color: var(--mute); font-size: .96rem; }
 
 /* final */
-.final { position: relative; padding: 140px 0; text-align: center; border-top: 1px solid var(--line); background: radial-gradient(700px 380px at 50% 100%, rgb(243 38 53 / .18), transparent 70%), var(--bg); overflow: hidden; }
+.final { position: relative; padding: 140px 0; text-align: center; border-top: 1px solid var(--line); background: radial-gradient(700px 380px at 50% 100%, rgb(255 91 46 / .18), transparent 70%), var(--bg); overflow: hidden; }
 .final-in { display: grid; justify-items: center; gap: 24px; }
 .final h2 { font-size: clamp(2.6rem, 7vw, 5.6rem); line-height: .98; font-weight: 900; letter-spacing: -.035em; text-transform: uppercase; }
 .final p { color: var(--mute); font-size: 1.15rem; }
@@ -294,7 +294,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 .lp .cc a { text-decoration: underline; text-underline-offset: 3px; color: #ddd; }
 .lp .cc .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .lp .cc .btn, .lp dialog.cc-dialog .btn { flex: 1 1 130px; min-height: 44px; background: transparent; border: 1px solid #444; color: #fff; padding: 0 16px; }
-.lp .cc .btn.primary, .lp dialog.cc-dialog .btn.primary { background: var(--red); border-color: var(--red); }
+.lp .cc .btn.primary, .lp dialog.cc-dialog .btn.primary { background: var(--red); border-color: var(--red); color: #1A0A04; }
 .lp .cc .btn:hover { border-color: #fff; }
 .lp dialog.cc-dialog { background: var(--bg2); color: #fff; border: 1px solid #3a3a3a; border-radius: 16px; max-width: 520px; width: calc(100% - 24px); padding: 24px; }
 .lp dialog.cc-dialog::backdrop { background: rgb(0 0 0 / .7); }

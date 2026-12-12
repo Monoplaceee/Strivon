@@ -1,7 +1,7 @@
 /* STRIVON onboarding, plan generation and plan reveal. Dark and orange, to match the rest of the app.
    Motion language: screens slide 400 ms, content rises 350 ms with a 60 ms stagger, selections answer in 220 ms.
    Everything animates transform/opacity only (GPU friendly) and stops for people who ask for reduced motion. */
-.ob2 { --ob-bg: #080808; --ob-card: #151515; --ob-card2: #1b1b1b; --ob-line: #2a2a2a; --ob-mut: #a1a1a8; --ob-or: var(--accent, #E43B4F); --ob-or2: #FF596B; --ob-rgb: 228 59 79;
+.ob2 { --ob-bg: #080808; --ob-card: #151515; --ob-card2: #1b1b1b; --ob-line: #2a2a2a; --ob-mut: #a1a1a8; --ob-or: var(--accent, #FF5B2E); --ob-or2: #FF7A52; --ob-rgb: 255 91 46;
   --ease: cubic-bezier(.22, 1, .36, 1);
   position: relative; display: flex; flex-direction: column; min-height: calc(100vh - 8px); min-height: 100dvh; max-width: 640px; margin: 0 auto; color: #fff; isolation: isolate; overflow-x: clip; }
 .ob2-defs, .ob-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -163,7 +163,7 @@
 .gen2-steps li.warn .s { background: #f5b942; } .gen2-steps li.bad .s { background: #ff7070; } .gen2-steps li.wait { opacity: .55; } .gen2-steps li.wait .s { border: 2px solid #333; }
 .gen2-steps li .t { flex: 1; min-width: 0; } .gen2-steps li .t small { display: block; color: var(--ob-mut); margin-top: 2px; }
 .gen2-bar { width: min(100%, 420px); height: 8px; border-radius: 8px; background: #222; overflow: hidden; }
-.gen2-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(var(--p, .04)); background: linear-gradient(90deg, var(--ob-or), #FF596B); border-radius: 8px; transition: transform .6s var(--ease); box-shadow: 0 0 14px rgb(var(--ob-rgb) / .7); }
+.gen2-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(var(--p, .04)); background: linear-gradient(90deg, var(--ob-or), #FF7A52); border-radius: 8px; transition: transform .6s var(--ease); box-shadow: 0 0 14px rgb(var(--ob-rgb) / .7); }
 .gen2.ready .gen2-bell { animation: obBellUp 1.2s var(--ease) both; } @keyframes obBellUp { to { transform: translate3d(0, -26px, 0) scale(.92); } }
 .gen2-flash { position: fixed; inset: 0; background: radial-gradient(circle at 50% 40%, rgb(var(--ob-rgb) / .55), transparent 62%); opacity: 0; pointer-events: none; z-index: 5; }
 .gen2.ready .gen2-flash { animation: obFlash 1.2s ease-out; } @keyframes obFlash { 25% { opacity: 1; } }

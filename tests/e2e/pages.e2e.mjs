@@ -94,7 +94,7 @@ for (const p of pages) for (const w of [390, 320]) {
     imgNoAlt: [...document.images].filter(i => !i.hasAttribute('alt')).length,
     unlabeled: [...document.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(i => !(i.labels && i.labels.length) && !i.getAttribute('aria-label')).map(i => i.id),
     overflow: document.documentElement.scrollWidth > innerWidth + 1, title: document.title.length > 3,
-    inlineStyle: 0, inlineScript: [...document.scripts].filter(x => !x.src).length
+    inlineStyle: 0, inlineScript: [...document.scripts].filter(x => !x.src && x.type !== 'application/ld+json').length
   }));
   const raw = await (await fetch(base + p)).text(); s.inlineStyle = (raw.match(/\sstyle=|<style/g) || []).length;   // markup must carry no inline styles (CSP); JS may use the CSSOM
   const tag = `${p}@${w}`;

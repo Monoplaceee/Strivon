@@ -1,5 +1,5 @@
 /* STRIVON design system. Loaded last, after styles.css, pro.css and the feature sheets.
-   One calm visual language for every screen: neutral near-black surfaces, white type, one crimson accent used on purpose
+   One calm visual language for every screen: neutral near-black surfaces, white type, one ember accent used on purpose
    (primary actions, the active tab, progress, live states, key numbers). No decorative gradients, glows or glass. */
 
 :root {
@@ -15,9 +15,9 @@
   --fg: #FFFFFF;
   --muted: #9C9C9C;
   --muted-2: #6B6B6B;
-  /* accent (the established STRIVON crimson) */
-  --accent-2: #FF596B;
-  /* data rings: crimson leads, neutrals follow, so charts stay readable without a rainbow */
+  /* accent (STRIVON ember) */
+  --accent-2: #FF7A52;
+  /* data rings: ember leads, neutrals follow, so charts stay readable without a rainbow */
   --ring-2: #EDEDED;
   --ring-3: #9C9C9C;
   --ring-4: #555555;
@@ -302,8 +302,8 @@ input, select, textarea { background: var(--raised) !important; border-color: va
 .splash .brand.big { flex-direction: column; gap: 16px; }
 .coach-av .mark.logo { width: 100%; height: 100%; border-radius: inherit; }
 
-/* ================= nutrition data colours: crimson leads, neutrals follow ================= */
-:root { --c-protein: #E43B4F; --c-carbs: #E6E6E6; --c-fat: #8C8C8C; }
+/* ================= nutrition data colours: ember leads, neutrals follow ================= */
+:root { --c-protein: #FF5B2E; --c-carbs: #E6E6E6; --c-fat: #8C8C8C; }
 :root[data-theme="light"] { --c-carbs: #2A2A2A; --c-fat: #8A8A90; }
 .mchip { background: var(--raised) !important; border-color: var(--edge) !important; color: var(--muted) !important; }
 .mchip b, .mchip strong { color: var(--fg); }

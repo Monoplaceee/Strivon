@@ -201,22 +201,23 @@
   };
 
   /* ---------- accent colour ---------- */
-  /* 'orange' is the saved key of the default accent from before the STRIVON rebrand; it now shows STRIVON crimson. */
-  var THEMES = { orange: ['#E43B4F', '228 59 79', '#FFFFFF'], blue: ['#3b9cff', '59 156 255', '#031427'], green: ['#2fd27f', '47 210 127', '#03180e'], purple: ['#a078ff', '160 120 255', '#120626'], pink: ['#ff5fa2', '255 95 162', '#26091a'] };
-  var THEME_NAMES = { orange: 'Crimson', blue: 'Blue', green: 'Green', purple: 'Purple', pink: 'Pink' };
+  /* 'orange' is the saved key of the default accent (STRIVON ember). Index 3/4 are a deeper tone used in light mode so text stays readable. */
+  var THEMES = { orange: ['#FF5B2E', '255 91 46', '#1A0A04', '#C93C0C', '201 60 12'], crimson: ['#E43B4F', '228 59 79', '#FFFFFF'], blue: ['#3b9cff', '59 156 255', '#031427'], green: ['#2fd27f', '47 210 127', '#03180e'], purple: ['#a078ff', '160 120 255', '#120626'], pink: ['#ff5fa2', '255 95 162', '#26091a'] };
+  var THEME_NAMES = { orange: 'Ember', crimson: 'Crimson', blue: 'Blue', green: 'Green', purple: 'Purple', pink: 'Pink' };
   F.applyTheme = function () {
     var st = F.store.get(), key = null;
     try { key = st.profile && st.settings && st.settings.accent; } catch (e) { key = null; }
     if (!key) { try { key = localStorage.getItem('forge-ai.accent'); } catch (e) { key = null; } }
     var t = THEMES[key] || THEMES.orange;
-    /* Set through the CSSOM (not a <style> element), so a strict Content-Security-Policy can stay on. */
-    var rs = document.documentElement.style;
-    rs.setProperty('--accent', t[0], 'important'); rs.setProperty('--accent-rgb', t[1], 'important'); rs.setProperty('--accent-ink', t[2], 'important');
-    rs.setProperty('--accent-soft', 'rgb(' + t[1] + ' / 0.15)', 'important');
     /* light, dark or follow the phone */
     var mode = 'dark';
     try { mode = (st.settings && st.settings.theme) || localStorage.getItem('forge-ai.theme') || 'dark'; } catch (e) { mode = 'dark'; }
     var light = mode === 'light' || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    if (light && t[3]) t = [t[3], t[4], '#FFFFFF'];
+    /* Set through the CSSOM (not a <style> element), so a strict Content-Security-Policy can stay on. */
+    var rs = document.documentElement.style;
+    rs.setProperty('--accent', t[0], 'important'); rs.setProperty('--accent-rgb', t[1], 'important'); rs.setProperty('--accent-ink', t[2], 'important');
+    rs.setProperty('--accent-soft', 'rgb(' + t[1] + ' / 0.15)', 'important');
     document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
     var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', light ? '#f5f6f8' : '#080808');
   };

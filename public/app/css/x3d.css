@@ -1,9 +1,9 @@
 /* STRIVON 3D exercise screen */
 html.x3d-open, html.x3d-open body { overflow: hidden; }
 .x3d-boot { position: fixed; inset: 0; z-index: 900; display: grid; place-content: center; justify-items: center; gap: 12px; background: rgb(8 9 12 / 0.82); color: #fff; font-weight: 600; }
-.x3d .spin, .x3d-boot .spin { width: 28px; height: 28px; border: 3px solid rgb(255 255 255 / 0.2); border-top-color: var(--accent, #E43B4F); border-radius: 50%; animation: x3dspin 0.8s linear infinite; }
+.x3d .spin, .x3d-boot .spin { width: 28px; height: 28px; border: 3px solid rgb(255 255 255 / 0.2); border-top-color: var(--accent, #FF5B2E); border-radius: 50%; animation: x3dspin 0.8s linear infinite; }
 @keyframes x3dspin { to { transform: rotate(360deg); } }
-.x3d { --x-stage-h: clamp(230px, 38vh, 420px); --x-bg: #0b0d11; --x-card: #14171d; --x-line: #262b34; --x-mut: #a3abb7; --x-acc: var(--accent, #E43B4F); position: fixed; inset: 0; z-index: 800; display: flex; flex-direction: column; background: var(--x-bg); color: #f2f4f7; font-family: var(--font-body, system-ui, sans-serif); }
+.x3d { --x-stage-h: clamp(230px, 38vh, 420px); --x-bg: #0b0d11; --x-card: #14171d; --x-line: #262b34; --x-mut: #a3abb7; --x-acc: var(--accent, #FF5B2E); position: fixed; inset: 0; z-index: 800; display: flex; flex-direction: column; background: var(--x-bg); color: #f2f4f7; font-family: var(--font-body, system-ui, sans-serif); }
 .x3d svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
 .x3d button { font: inherit; color: inherit; cursor: pointer; }
 .x3d-head { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px; border-bottom: 1px solid var(--x-line); background: var(--x-bg); }
@@ -13,7 +13,7 @@ html.x3d-open, html.x3d-open body { overflow: hidden; }
 .x3d-status.ok { color: #7fd6a3; }
 .x3d-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--x-line); border-radius: 12px; background: var(--x-card); font-weight: 600; font-size: 0.86rem; }
 .x3d-btn:hover { border-color: rgb(255 255 255 / 0.25); }
-.x3d-btn.on, .x3d-btn[aria-pressed="true"] { background: rgb(var(--accent-rgb, 228 59 79) / 0.18); border-color: rgb(var(--accent-rgb, 228 59 79) / 0.7); }
+.x3d-btn.on, .x3d-btn[aria-pressed="true"] { background: rgb(var(--accent-rgb, 255 91 46) / 0.18); border-color: rgb(var(--accent-rgb, 255 91 46) / 0.7); }
 .x3d-btn.play { background: var(--x-acc); border-color: var(--x-acc); color: #130800; min-width: 104px; }
 .x3d-close { padding: 0 12px 0 6px; flex: none; }
 .x3d button:focus-visible, .x3d select:focus-visible, .x3d input:focus-visible, .x3d [tabindex]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

@@ -16,7 +16,7 @@ const LAYERS = [['skin', 'Skin'], ['muscles', 'Muscles'], ['skeleton', 'Skeleton
 const VIEWS = { front: [0, 0.08, 1], side: [1, 0.08, 0], back: [0, 0.08, -1], threeq: [0.7, 0.2, 0.9] };
 const VIEW_LABEL = { front: 'Front', side: 'Side', back: 'Back', threeq: '3/4' };
 const $ = (id) => document.getElementById(id);
-const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); Object.keys(attrs || {}).forEach((k) => { if (k === 'class') n.className = attrs[k]; else if (k.startsWith('on')) n.addEventListener(k.slice(2), attrs[k]); else n.setAttribute(k, attrs[k]); }); kids.forEach((c) => n.append(c)); return n; };
+const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); Object.keys(attrs || {}).forEach((k) => { if (k === 'class') n.className = attrs[k]; else if (k === 'style') n.style.cssText = attrs[k]; else if (k.startsWith('on')) n.addEventListener(k.slice(2), attrs[k]); else n.setAttribute(k, attrs[k]); }); kids.forEach((c) => n.append(c)); return n; };
 
 const S = { mode: 'body', layers: { skin: true, muscles: true, skeleton: false, organs: false, vessels: false, nerves: false }, selected: null, roles: {}, exId: null, view: 'front' };
 let renderer, scene, camera, controls, root, dirty = true, tween = null;

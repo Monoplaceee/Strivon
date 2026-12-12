@@ -4,7 +4,7 @@
 (function () {
   var F = (window.FORGE = window.FORGE || {});
   var h = F.h;
-  var OR = '#E43B4F', OR2 = '#FF596B';
+  var OR = '#FF5B2E', OR2 = '#FF7A52';
 
   F.obDefs = function () {
     return h('div', { class: 'ob-defs', 'aria-hidden': 'true', html:
@@ -12,9 +12,9 @@
       '<linearGradient id="obBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a707c"/><stop offset=".55" stop-color="#363a42"/><stop offset="1" stop-color="#1d2025"/></linearGradient>' +
       '<linearGradient id="obMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4d8df"/><stop offset=".35" stop-color="#7d838f"/><stop offset=".7" stop-color="#2d3036"/><stop offset="1" stop-color="#51565f"/></linearGradient>' +
       '<linearGradient id="obPlate" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a4f58"/><stop offset=".45" stop-color="#2a2d33"/><stop offset="1" stop-color="#16181b"/></linearGradient>' +
-      '<radialGradient id="obGlow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#E43B4F" stop-opacity=".42"/><stop offset="1" stop-color="#E43B4F" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="obFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E43B4F" stop-opacity=".35"/><stop offset="1" stop-color="#E43B4F" stop-opacity="0"/></linearGradient>' +
-      '<linearGradient id="obRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E43B4F"/><stop offset="1" stop-color="#FF596B"/></linearGradient>' +
+      '<radialGradient id="obGlow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#FF5B2E" stop-opacity=".42"/><stop offset="1" stop-color="#FF5B2E" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="obFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5B2E" stop-opacity=".35"/><stop offset="1" stop-color="#FF5B2E" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="obRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5B2E"/><stop offset="1" stop-color="#FF7A52"/></linearGradient>' +
       '</defs></svg>' });
   };
 

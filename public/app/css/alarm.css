@@ -1,13 +1,13 @@
 /* Wake-up alarm screen and the alarm card. Kept separate from styles.css on purpose. */
 .alarm-ring { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: calc(env(safe-area-inset-top, 0px) + 24px) 24px calc(env(safe-area-inset-bottom, 0px) + 24px); text-align: center; color: #fff; background: radial-gradient(120% 90% at 50% 0%, #2A0E15 0%, #111318 55%, #090A0C 100%); }
-.alarm-ring .ar-sun { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #E43B4F, #B92C40); box-shadow: 0 0 0 0 rgba(228, 59, 79, .55); animation: ar-pulse 1.6s ease-out infinite; }
+.alarm-ring .ar-sun { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #FF5B2E, #D9421A); box-shadow: 0 0 0 0 rgba(255, 91, 46, .55); animation: ar-pulse 1.6s ease-out infinite; }
 .alarm-ring .ar-time { font-family: 'Barlow Condensed', system-ui, sans-serif; font-weight: 700; font-size: clamp(72px, 24vw, 120px); line-height: 1; letter-spacing: .02em; }
 .alarm-ring .ar-title { font-size: 22px; font-weight: 600; margin: 0; }
 .alarm-ring .ar-sub { margin: 0; color: #c9c4bd; max-width: 28ch; }
 .alarm-ring .ar-actions { display: flex; flex-direction: column; gap: 12px; width: min(340px, 100%); margin-top: 12px; }
 .alarm-ring button { min-height: 56px; border-radius: 16px; border: 0; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
-.alarm-ring .ar-up { background: linear-gradient(135deg, #E43B4F, #B92C40); color: #fff; }
+.alarm-ring .ar-up { background: linear-gradient(135deg, #DE4A1E, #B2370F); color: #fff; }
 .alarm-ring .ar-snooze { background: #25201c; color: #fff; border: 1px solid #3b332d; }
-.alarm-ring button:focus-visible { outline: 3px solid #FF596B; outline-offset: 2px; }
-@keyframes ar-pulse { 0% { box-shadow: 0 0 0 0 rgba(228, 59, 79, .55); } 100% { box-shadow: 0 0 0 60px rgba(228, 59, 79, 0); } }
+.alarm-ring button:focus-visible { outline: 3px solid #FF7A52; outline-offset: 2px; }
+@keyframes ar-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 91, 46, .55); } 100% { box-shadow: 0 0 0 60px rgba(255, 91, 46, 0); } }
 @media (prefers-reduced-motion: reduce) { .alarm-ring .ar-sun { animation: none; } }
