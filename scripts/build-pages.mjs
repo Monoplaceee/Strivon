@@ -1,6 +1,6 @@
 // Generates the static HTML pages from small templates, so header/footer/skip-link stay identical everywhere.
 import { writeFileSync, mkdirSync } from 'node:fs';
-const SITE = 'https://forgeai.us.mw';
+const SITE = (process.env.SITE_URL || 'https://strivon.vercel.app').replace(/\/$/, '');
 const DESC = 'A workout and meal plan built around your body, your equipment and your week. AI workouts, nutrition, progress and a coach in one app.';
 const SOCIAL = `<meta name="description" content="${DESC}"><meta name="theme-color" content="#090A0C"><meta property="og:type" content="website"><meta property="og:site_name" content="STRIVON"><meta property="og:title" content="STRIVON: Train smarter. Build stronger."><meta property="og:description" content="${DESC}"><meta property="og:image" content="${SITE}/img/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="STRIVON logo and the words Train smarter. Build stronger."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="STRIVON: Train smarter. Build stronger."><meta name="twitter:description" content="${DESC}"><meta name="twitter:image" content="${SITE}/img/og-image.png">`;
 const head = (title, extra = '') => `<!doctype html>
@@ -16,50 +16,8 @@ const out = (p, html) => { mkdirSync(p.split('/').slice(0, -1).join('/') || '.',
 
 /* ---------- First page (before sign-in) ---------- */
 const MARK = head('x').match(/<span class="mark logo">[\s\S]*?<\/span>/)[0];
-const MARK2 = MARK;
-const ico = (d, extra = '') => `<svg class="lp-ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
-const I = {
-  dumbbell: ico('<path d="M3 15v10M8 11v18M32 11v18M37 15v10M8 20h24M13 14v12M27 14v12"/>'),
-  apple: ico('<path d="M20 12c-3-3-11-2-11 7 0 8 5 15 9 15 1 0 1.5-.5 2-.5s1 .5 2 .5c4 0 9-7 9-15 0-9-8-10-11-7z"/><path d="M20 12c0-3 1-6 4-8"/>'),
-  bars: ico('<path d="M5 34V24h6v10M17 34V16h6v18M29 34V6h6v28"/><path d="M3 34h34"/>'),
-  bolt: ico('<path d="M23 3L8 23h10l-2 14 15-21H21z"/>'),
-  shield: ico('<path d="M20 4l13 5v9c0 9-6 15-13 18-7-3-13-9-13-18V9z"/><path d="M14 20l4 4 8-8"/>'),
-  person: ico('<circle cx="20" cy="13" r="6.5"/><path d="M7 35c1-8 6-12 13-12s12 4 13 12z"/>')
-};
-const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg>';
-const card = (ic, t, d) => `<div class="lp-card">${I[ic]}<h3>${t}</h3><p>${d}</p></div>`;
-const faq = (q, a) => `<details><summary>${q}</summary><p>${a}</p></details>`;
-const LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'STRIVON', url: `${SITE}/`, description: DESC, applicationCategory: 'HealthApplication', operatingSystem: 'Web', image: `${SITE}/img/og-image.png`, featureList: ['AI workout plans', 'Meal ideas and food log', 'Meal photo scan', 'Progress tracking and streaks', 'AI coach'] });
-const lpHead = head('AI Workout Planner & Fitness Coach').split('<a class="skip"')[0].replace('</head>', `<meta name="msvalidate.01" content="DEBAE18C74FBC8481CC6AFD438D0DFDB"><link rel="canonical" href="${SITE}/"><script type="application/ld+json">${LD}</script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="/css/landing.css"></head>`).replace('<body>', '<body class="lp">');
-out('public/index.html', lpHead + `<a class="skip" href="#main">Skip to main content</a>
-<header class="lp-top"><div class="lp-wrap"><a class="lp-brand" href="/" aria-label="STRIVON home">${MARK}<span class="word wm">STRIVON<i class="wm-tab" aria-hidden="true"></i></span></a>
-<nav class="lp-nav" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
-<div class="lp-cta"><a class="lp-btn is-primary" href="#early-access">Early access</a></div></div></header>
-<main id="main">
-<section class="lp-hero"><img class="lp-hero-img" src="/img/hero.jpg" alt="Athlete in a black tank top in a gym, beside a wall sign reading Discipline builds freedom" width="1272" height="1020" fetchpriority="high"><div class="lp-wrap">
-<span class="lp-pill"><b>New name.</b> Coming soon</span>
-<h1><span>Train smarter.</span><span class="is-orange">Build stronger.</span></h1>
-<p class="lp-lead">FORGE AI is now <b>STRIVON</b>. The new app is coming soon: personalized AI workout plans, exercise education, 3D anatomy and performance tracking in one platform.</p>
-<p class="lp-saved">${I.shield}<span><b>Already have an account?</b> Your profile, workouts, progress and food log are saved. Everything will be waiting for you in the new app.</span></p>
-<form class="lp-access" id="early-access" action="/api/early-access" method="post" novalidate><label for="ea-code">Early access</label><div class="lp-access-row"><input id="ea-code" name="code" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter your access code" required maxlength="64"><button class="lp-btn is-primary is-big" type="submit">Unlock ${ARROW}</button></div><p class="lp-access-msg" id="ea-msg" role="status" aria-live="polite"></p></form>
-<div class="lp-feats" id="features">${card('dumbbell', 'AI-Powered Workouts', 'Custom plans built around your goal, equipment and week.')}${card('apple', 'Nutrition Guidance', 'Meal ideas, a food log and a photo scan for your meals.')}${card('bars', 'Track Your Progress', 'Records, streaks and clear charts of what you did.')}${card('bolt', 'Reach Your Goals', 'A coach that knows your plan and helps you stay on it.')}</div>
-</div></section>
-<section class="lp-how" id="how"><div class="lp-wrap"><div><span class="lp-kick">How it works</span><h2>Get started in <span class="is-orange is-nowrap">3 simple steps.</span></h2><p class="lp-sub">Your journey to a healthier, stronger you is just a few clicks away.</p></div>
-<ol class="lp-steps"><li class="lp-step" data-n="1">${I.person}<h3>Tell us about yourself</h3><p>Share your goals, fitness level and preferences.</p></li><li class="lp-step" data-n="2">${I.bolt}<h3>Get your personalized plan</h3><p>Our AI builds a plan around you, not a template.</p></li><li class="lp-step" data-n="3">${I.bars}<h3>Train, track and improve</h3><p>Follow your plan and watch your progress grow.</p></li></ol></div></section>
-<section class="lp-faq" id="faq"><div class="lp-wrap"><span class="lp-kick">Questions</span><h2>Good to know</h2>
-${faq('What happened to FORGE AI?', 'FORGE AI is now called STRIVON. Same app and same team, with a new name and a new look. The new app opens soon.')}
-${faq('Is my data still there?', 'Yes. Every account, profile, workout, progress entry and food log is saved and carries over to STRIVON. You will not need to sign up again.')}
-${faq('When can I use STRIVON?', 'Very soon. Right now only people with an early-access code can open the app.')}
-${faq('Do I need a gym or equipment?', 'No. You choose what you have, from nothing at all to a full gym, and your plan is built from that.')}
-${faq('Is the plan written by a person?', 'Your plan is created by AI from your answers. It is general fitness guidance and not medical advice, so check with a doctor first if you have a health condition or an injury.')}
-${faq('What happens to my data?', 'Your account data is stored securely and is only visible to you. You can export it or delete your account whenever you like. See the Privacy Policy for details.')}
-${faq('How old do I have to be?', 'You must be at least 15 years old to create an account.')}</div></section>
-<div class="lp-wrap"><section class="lp-banner"><img src="/img/cta.jpg" alt="Dumbbell and black shaker bottle on a gym floor" width="1016" height="376" loading="lazy"><div><h2>STRIVON is <span class="is-orange">coming soon.</span></h2><p>Train smarter. Build stronger. Your data is saved and ready for the new app.</p><a class="lp-btn is-primary is-big" href="#early-access">I have an access code ${ARROW}</a></div></section></div>
-</main>
-<footer class="lp-foot"><div class="lp-wrap"><a class="lp-brand" href="/" aria-label="STRIVON home">${MARK2}<span class="word wm">STRIVON<i class="wm-tab" aria-hidden="true"></i></span></a>
-<nav aria-label="Footer"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="/legal/privacy-policy.html">Privacy</a><a href="/legal/terms-of-service.html">Terms</a><a href="/legal/cookie-policy.html">Cookies</a></nav>
-<button type="button" data-cookie-settings>Cookie settings</button></div></footer>
-<script src="/js/config.js"></script><script src="/js/supabase-lite.js"></script><script src="/js/util.js"></script><script src="/js/cookie-consent.js" defer></script><script src="/js/home.js" defer></script><script src="/js/early-access.js" defer></script></body></html>`);
+import { buildLanding } from './landing.mjs';
+buildLanding({ SITE, MARK });
 
 out('public/404.html', head('Page not found') + `
 <main id="main" class="notfound"><p class="code" aria-hidden="true">404</p><h1>This page could not be found</h1>

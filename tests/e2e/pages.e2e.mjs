@@ -179,11 +179,12 @@ for (const p of pages) for (const w of [390, 320]) {
 // first page: guests see Login / Create Account; a signed-in visitor sees Open STRIVON instead
 { const { page, ctx } = await newPage(390); await page.goto(base + '/'); await page.waitForTimeout(300);
   const vis = (sel) => page.locator(sel).evaluateAll(els => els.some(e => e.offsetParent !== null));
-  ok('first page (coming soon): early-access form shown, no sign-up links', (await vis('#early-access input')) && !(await vis('a[href="/signup.html"]')) && /coming soon/i.test(await page.locator('body').innerText()));
+  ok('first page: headline, Get started -> sign-up, Sign in -> login, early-access form, no old brand', /build your\s+stronger\s+self/i.test(await page.locator('h1').innerText()) && (await vis('.hero a[href="/signup.html"]')) && (await page.locator('a[href="/login.html"]').count()) > 0 && (await page.locator('#early-access input').count()) === 1 && !/forge/i.test(await page.content()));
+  ok('first page: nav links point at real sections', await page.evaluate(() => ['features', 'how', 'about'].every(id => document.getElementById(id))));
   ok('first page: no made-up numbers or reviews', !/100K|\d+\s*(reviews|users|members)/i.test(await page.locator('body').innerText())); await ctx.close(); }
 { const { page, ctx } = await newPage(390); await page.addInitScript(t => localStorage.setItem('fa_session', t), JSON.stringify({ access_token: 'a.b.c', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 3000, user: { id: 'u1', email: 'me@x.com' } }));
   await page.goto(base + '/'); await page.waitForTimeout(400);
   const vis = (sel) => page.locator(sel).evaluateAll(els => els.some(e => e.offsetParent !== null));
-  ok('first page (signed in): still the early-access page, no sign-up links', (await vis('#early-access input')) && !(await vis('a[href="/signup.html"]'))); await ctx.close(); }
+  ok('first page (signed in): shows Open STRIVON instead of Get started', (await vis('.hero a[href="/app/"]')) && !(await vis('.hero a[href="/signup.html"]'))); await ctx.close(); }
 
 console.log(`\n${pass} passed, ${fail} failed`); await browser.close(); server.close(); process.exit(fail ? 1 : 0);
