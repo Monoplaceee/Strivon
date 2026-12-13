@@ -41,8 +41,10 @@ export async function mailHandler(req, res) {
       if (typeof pw !== 'string' || pw.length < 8 || pw.length > 128) return send(res, 400, { error: 'Your password does not meet all the requirements yet.' });
       if (!DOB.test(String(d.birth_date || '')) || d.terms_accepted !== 'true') return send(res, 400, { error: 'Please complete every field and accept the Terms.' });
       if (d.policies_accepted !== 'true' || d.health_ack !== 'true' || d.health_consent !== 'true') return send(res, 400, { error: 'You must accept every required policy and consent to create an account.' });
+      const gate = process.env.SIGNUP_GATE || '';
+      if (!gate) return send(res, 503, { error: 'Sign-up is not available right now.' });
       url = `${base}/auth/v1/signup?redirect_to=${encodeURIComponent(origin + '/login.html')}`;
-      payload = { email, password: pw, data: { birth_date: d.birth_date, terms_accepted: 'true', policies_accepted: 'true', health_ack: 'true', health_consent: 'true', marketing_opt_in: d.marketing_opt_in === 'true' ? 'true' : 'false', display_name: String(d.display_name || '').slice(0, 20), legal_version: String(d.legal_version || '').slice(0, 20) } };
+      payload = { email, password: pw, data: { birth_date: d.birth_date, terms_accepted: 'true', policies_accepted: 'true', health_ack: 'true', health_consent: 'true', marketing_opt_in: d.marketing_opt_in === 'true' ? 'true' : 'false', display_name: String(d.display_name || '').slice(0, 20), legal_version: String(d.legal_version || '').slice(0, 20), gate } };
     } else {
       url = `${base}/auth/v1/recover?redirect_to=${encodeURIComponent(origin + '/reset.html')}`;
       payload = { email };

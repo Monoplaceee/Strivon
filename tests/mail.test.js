@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeReq, fakeRes, mockFetch, json } from './helpers.js';
-Object.assign(process.env, { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'svc', AUDIT_PEPPER: 'p', SITE_URL: 'https://app.test' });
+Object.assign(process.env, { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'svc', AUDIT_PEPPER: 'p', SIGNUP_GATE: 'g', SITE_URL: 'https://app.test' });
 delete process.env.UPSTASH_REDIS_REST_URL;
 const handler = (await import('../api/auth/session.js')).default;
 const post = (body, h = {}) => fakeReq({ method: 'POST', headers: { origin: 'https://app.test', 'x-forwarded-for': '9.9.9.9', ...h }, body });
@@ -42,7 +42,7 @@ test('mail: sign-up forwards only the allowed profile fields', async () => {
   const res = fakeRes(); await handler(post({ action: 'signup', email: 'n@e.co', password: 'Str0ng-Passw0rd!', data: { ...DATA, role: 'admin', is_admin: true } }), res);
   assert.equal(res.statusCode, 200);
   const b = JSON.parse(sent(calls)[0].init.body);
-  assert.deepEqual(Object.keys(b.data).sort(), ['birth_date', 'display_name', 'health_ack', 'health_consent', 'legal_version', 'marketing_opt_in', 'policies_accepted', 'terms_accepted']);
+  assert.deepEqual(Object.keys(b.data).sort(), ['birth_date','display_name','gate','health_ack','health_consent','legal_version','marketing_opt_in','policies_accepted','terms_accepted']);
 });
 test('mail: sign-up without accepting the terms or with a short password is refused', async () => {
   mockFetch([() => json({})]);

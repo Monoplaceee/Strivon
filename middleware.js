@@ -56,7 +56,7 @@ async function notFound(req) {
 }
 
 const EA_PAGES = /^\/(app(\/(?!icons\/).*)?|login\.html|signup\.html|forgot\.html|reset\.html|account(\.html|\/.*)?)$/;
-const EA_API = /^\/api\/(ai|food-photo)(\.js)?$/;
+const EA_API = /^\/api\/(ai|food-photo|auth\/session)(\.js)?$/;
 
 export async function hasEarlyAccess(req) {
   const secret = process.env.EARLY_ACCESS_CODE || '';
@@ -128,5 +128,5 @@ export default async function middleware(req) {
 }
 
 export const config = {
-  matcher: ['/api/early-access', '/app/:path*', '/login.html', '/signup.html', '/forgot.html', '/reset.html', '/api/ai', '/api/food-photo', '/admin', '/admin/:path*', '/api/admin/:path*', '/account', '/account/:path*', '/account.html', '/app', '/app/', '/app/index.html']
+  matcher: ['/api/early-access', '/app/:path*', '/login.html', '/signup.html', '/forgot.html', '/reset.html', '/api/ai', '/api/food-photo', '/api/auth/session', '/admin', '/admin/:path*', '/api/admin/:path*', '/account', '/account/:path*', '/account.html', '/app', '/app/', '/app/index.html']
 };
