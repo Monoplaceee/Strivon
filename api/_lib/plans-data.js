@@ -1,0 +1,56 @@
+// The three STRIVON starter plans. Same plan for everyone. General fitness guidance, not medical advice.
+export const PLANS = [
+  {
+    slug: 'calisthenics', key: 'calisthenics', name: 'Calisthenics Plan', short: 'Calisthenics',
+    tag: 'Bodyweight strength', days: '4 days a week', time: '40 to 50 minutes', level: 'Beginner to intermediate', gear: 'A pull-up bar or sturdy table (for rows), a floor and a wall',
+    title: 'Calisthenics Workout Plan: Free 4-Day Bodyweight Program | STRIVON',
+    desc: 'A free 4-day calisthenics plan with push, pull, legs and core sessions, clear sets and reps, and a simple rule for getting stronger every week.',
+    intro: 'Get strong with nothing but your body weight. This plan trains pushing, pulling, legs and core in a repeating week, and tells you exactly when to move to a harder version of each exercise.',
+    who: ['You want to build strength and muscle at home, outside or in a park.', 'You are new to training, or you can do a few push-ups but not many pull-ups yet.', 'You like progress you can see: more reps, then a harder variation.'],
+    schedule: [
+      { day: 'Day 1: Push', rows: [['Push-up (or incline push-up)', '3', '6 to 12'], ['Pike push-up', '3', '5 to 10'], ['Bench or chair dip', '3', '8 to 15'], ['Diamond push-up (or knee version)', '2', '6 to 12'], ['Plank', '3', '30 to 60 sec']] },
+      { day: 'Day 2: Pull', rows: [['Pull-up (or band-assisted, or negative)', '4', '3 to 8'], ['Inverted row under a sturdy table or bar', '3', '8 to 12'], ['Superman hold', '3', '20 to 30 sec'], ['Scapular pull (hang and pull shoulders down)', '2', '8 to 12'], ['Hanging knee raise (or lying leg raise)', '3', '8 to 12']] },
+      { day: 'Day 3: Legs and core', rows: [['Bodyweight squat (then pistol-squat progressions)', '4', '12 to 20'], ['Reverse lunge', '3', '8 to 12 each leg'], ['Glute bridge (single-leg when easy)', '3', '12 to 15'], ['Calf raise', '3', '15 to 25'], ['Hollow-body hold', '3', '20 to 40 sec']] },
+      { day: 'Day 4: Full body', rows: [['Push-up', '3', 'as many clean reps as you can, then stop 1 short of failure'], ['Inverted row', '3', '8 to 12'], ['Jump squat or fast squat', '3', '10 to 15'], ['Bench dip', '2', '10 to 15'], ['Side plank', '2', '20 to 40 sec each side']] }
+    ],
+    rules: ['Rest 60 to 90 seconds between sets. Rest 2 minutes after your hardest exercise.', 'Stop each set with 1 or 2 clean reps left in the tank. Form beats extra reps.', 'Spread the 4 days across the week, for example Monday, Tuesday, Thursday, Saturday.', 'Warm up for 5 minutes: arm circles, easy squats, cat-cow, a few slow push-ups.'],
+    progress: ['Pick the version of each exercise where you reach the low end of the rep range with good form.', 'Each week, add 1 rep to a set. When every set reaches the top of the range, move to a harder version (incline push-up to push-up to feet-raised push-up, band pull-up to full pull-up).', 'If you cannot reach the lowest rep number, move to an easier version. That is normal and it is how everyone starts.', 'Run the plan for 8 weeks, then repeat it with the harder variations.'],
+    faq: [['Do I need equipment?', 'Not much. A pull-up bar helps, but you can start with inverted rows under a sturdy table. A resistance band makes pull-ups easier.'], ['How long until I see results?', 'Most people feel stronger within 2 to 3 weeks and see changes in 6 to 8 weeks, if they train consistently and eat and sleep well.'], ['Can I do this plan at home?', 'Yes. Everything works indoors with a bit of floor space.'], ['Can beginners do it?', 'Yes. Every exercise has an easier version, listed in the plan. Start with the easiest one you can do cleanly.']]
+  },
+  {
+    slug: 'gym', key: 'gym', name: 'Gym Plan', short: 'Gym',
+    tag: 'Muscle and strength', days: '4 days a week', time: '55 to 70 minutes', level: 'Beginner to intermediate', gear: 'A gym with barbells, dumbbells, a cable machine and a leg press',
+    title: 'Gym Workout Plan: Free 4-Day Upper/Lower Split | STRIVON',
+    desc: 'A free 4-day upper/lower gym plan built on the main lifts, with sets, reps, rest times and a simple weekly progression rule.',
+    intro: 'A proven upper/lower split: every muscle is trained twice a week, built around the main lifts, with a simple rule for when to add weight.',
+    who: ['You train in a gym and want a clear plan to follow.', 'You want to build muscle and strength, not just move around.', 'You can train 4 days a week for about an hour.'],
+    schedule: [
+      { day: 'Day 1: Upper A', rows: [['Barbell bench press', '3', '6 to 8'], ['Barbell or cable row', '3', '8 to 10'], ['Dumbbell shoulder press', '3', '8 to 10'], ['Lat pulldown', '3', '10 to 12'], ['Lateral raise', '2', '12 to 15'], ['Triceps pushdown', '2', '10 to 12']] },
+      { day: 'Day 2: Lower A', rows: [['Barbell back squat (or leg press)', '3', '6 to 8'], ['Romanian deadlift', '3', '8 to 10'], ['Leg press', '2', '10 to 12'], ['Lying or seated leg curl', '2', '10 to 12'], ['Standing calf raise', '3', '12 to 15'], ['Plank', '3', '30 to 60 sec']] },
+      { day: 'Day 3: Upper B', rows: [['Incline dumbbell press', '3', '8 to 10'], ['Pull-up or assisted pull-up', '3', '6 to 10'], ['Seated cable row', '3', '10 to 12'], ['Overhead press (barbell or dumbbell)', '2', '8 to 10'], ['Dumbbell curl', '2', '10 to 12'], ['Overhead triceps extension', '2', '10 to 12']] },
+      { day: 'Day 4: Lower B', rows: [['Deadlift (or trap-bar deadlift)', '3', '5 to 6'], ['Front squat or goblet squat', '3', '8 to 10'], ['Walking lunge', '2', '10 each leg'], ['Hip thrust', '3', '8 to 12'], ['Seated calf raise', '3', '12 to 15'], ['Hanging knee raise', '3', '8 to 12']] }
+    ],
+    rules: ['Rest 2 to 3 minutes after the big lifts and 60 to 90 seconds after the rest.', 'Do 1 or 2 light warm-up sets before the first big lift of each day.', 'Stop each set 1 or 2 reps before you would fail. Leave failure for the last set of small exercises.', 'Spread the days, for example Monday, Tuesday, Thursday, Friday.'],
+    progress: ['Use double progression: pick a weight, work up to the top of the rep range on every set, then add the smallest weight jump (about 2.5 kg or 5 lb) and start at the low end again.', 'Write your weights down. Beating last week by one rep or a little weight is the whole plan.', 'If you stall for 3 weeks on a lift, drop the weight by about 10% and build back up.', 'Every 8 weeks, take an easier week with about 60% of your normal weights, then start again.'],
+    faq: [['Is this plan good for beginners?', 'Yes. Start lighter than you think and learn the movements. The sets and reps are the same for everyone.'], ['Can I train 3 days instead of 4?', 'Yes. Do Upper A, Lower A and Upper B in week one, then Lower B, Upper A and Lower A in week two, and keep rotating.'], ['What if my gym has no barbell squat rack?', 'Use the leg press, a hack squat or a goblet squat instead. Keep the sets and reps the same.'], ['How much should I eat?', 'To build muscle, eat about as many calories as you burn or slightly more, and aim for roughly 1.6 to 2.2 grams of protein per kilogram of body weight each day.']]
+  },
+  {
+    slug: 'weight-loss', key: 'weight_loss', name: 'Weight Loss Plan', short: 'Weight loss',
+    tag: 'Lose fat, keep muscle', days: '3 strength days and daily walking', time: '40 to 50 minutes plus walking', level: 'Beginner friendly', gear: 'Dumbbells or a gym, comfortable shoes',
+    title: 'Weight Loss Workout Plan: Free Strength and Walking Program | STRIVON',
+    desc: 'A free weight loss plan with 3 full-body strength days, a daily steps target and simple food habits, built to lose fat and keep your muscle.',
+    intro: 'Weight loss comes from a steady calorie deficit. Strength training protects your muscle while you lose fat, and walking adds easy daily burn. This plan combines both with simple habits you can keep.',
+    who: ['You want to lose body fat at a steady, sustainable pace.', 'You are new to exercise or coming back after a break.', 'You prefer a simple plan over a complicated one.'],
+    schedule: [
+      { day: 'Strength day A (Monday)', rows: [['Goblet squat', '3', '10 to 12'], ['Dumbbell bench or push-up', '3', '8 to 12'], ['One-arm dumbbell row', '3', '10 each side'], ['Romanian deadlift (dumbbells)', '3', '10 to 12'], ['Plank', '3', '30 to 45 sec']] },
+      { day: 'Strength day B (Wednesday)', rows: [['Reverse lunge', '3', '8 to 10 each leg'], ['Dumbbell shoulder press', '3', '8 to 12'], ['Lat pulldown or band pull-down', '3', '10 to 12'], ['Hip thrust or glute bridge', '3', '10 to 15'], ['Dead bug', '3', '8 each side']] },
+      { day: 'Strength day C (Friday)', rows: [['Leg press or bodyweight squat', '3', '12 to 15'], ['Incline push-up', '3', '8 to 12'], ['Seated cable or band row', '3', '10 to 12'], ['Step-up', '3', '8 to 10 each leg'], ['Side plank', '2', '20 to 30 sec each side']] },
+      { day: 'Walking (every day)', rows: [['Daily steps, a brisk walk of 20 to 40 minutes', '1', '7,000 to 10,000 steps'], ['Optional: one easy bike, swim or hike on a weekend', '1', '30 to 45 min']] }
+    ],
+    rules: ['Rest 60 to 90 seconds between strength sets.', 'Choose weights where the last 2 reps of each set feel hard but clean.', 'Build the steps up slowly. Add about 1,000 steps a day each week until you reach the target.', 'Sleep 7 to 9 hours. It is one of the biggest helpers for fat loss and cravings.'],
+    food: ['Eat in a moderate calorie deficit, roughly 10 to 20% below what you burn. Bigger cuts usually backfire.', 'Aim for about 1.6 to 2.2 grams of protein per kilogram of body weight each day, which keeps you full and protects muscle.', 'Build most meals from protein, vegetables or fruit, and a smaller portion of carbs and fats.', 'Expect to lose roughly 0.25 to 0.75 kg (about 0.5 to 1.5 lb) a week. Faster is not better.', 'Weigh yourself at the same time a few mornings a week and look at the weekly average, not single days.'],
+    progress: ['When you can do all sets at the top of the rep range with good form, add a small amount of weight next time.', 'Track your workouts and your weekly average weight. If your weight has not changed in 2 to 3 weeks, trim about 100 to 200 calories a day or add 1,000 steps a day.', 'Take photos or measurements every 4 weeks. The scale is only one measure.'],
+    care: 'This plan is general guidance. Check with a doctor before starting if you have a medical condition, are pregnant, or take medication. It is not suitable if you have a history of disordered eating, and it is not for anyone under 18 without a parent and a doctor. Stop and get advice if you feel dizzy, faint or unwell.',
+    faq: [['How fast should I lose weight?', 'About 0.25 to 0.75 kg a week is a healthy, sustainable pace for most adults. Faster loss usually costs muscle and is hard to keep up.'], ['Do I need to count calories?', 'It helps at the start, but it is optional. Plenty of protein, mostly whole foods, smaller portions of snacks and drinks, and daily walking work for many people.'], ['Is strength training really needed for weight loss?', 'It is the best way to lose fat and not muscle, so you look and feel stronger, not just lighter.'], ['Can I do this at home?', 'Yes. Use dumbbells or resistance bands, and swap machine exercises for bodyweight versions.']]
+  }
+];

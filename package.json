@@ -4,13 +4,16 @@
   "private": true,
   "type": "module",
   "description": "Security, compliance and accessibility layer for a static web app on Vercel + Supabase.",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "build": "node scripts/build-pages.mjs && node scripts/build-legal.mjs",
+    "build": "node scripts/build-pages.mjs && node scripts/build-legal.mjs && node scripts/build-plans.mjs",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
-    "@vercel/functions": "^2.0.0"
+    "@vercel/functions": "^2.0.0",
+    "nodemailer": "^6.9.16"
   },
   "devDependencies": {
     "marked": "^18.0.0"

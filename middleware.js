@@ -11,7 +11,7 @@
 // PostgREST validates the token's signature and expiry, and the function checks the single row in admin_users.
 // Nothing here trusts anything the browser can edit (no localStorage flags, no user_metadata, no query strings).
 import { next } from '@vercel/functions';
-import { EA_COOKIE, EA_MAX_AGE, eaToken, sameStr } from './api/_lib/early.js';
+import { EA_COOKIE, EA_MAX_AGE, eaToken, sameStr, accessLevel } from './api/_lib/early.js';
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const ANON = process.env.SUPABASE_ANON_KEY || '';
@@ -102,7 +102,9 @@ export default async function middleware(req) {
 
   if (path === '/api/early-access') return earlyAccess(req);
 
-  if ((EA_PAGES.test(path) || EA_API.test(path)) && !(await hasEarlyAccess(req))) {
+  const AI_API = /^\/api\/(ai|food-photo)(\.js)?$/;                  // the paid AI routes never open for a waitlist pass
+  const level = (EA_PAGES.test(path) || EA_API.test(path)) ? await accessLevel(req.headers.get('cookie') || '') : null;
+  if ((EA_PAGES.test(path) || EA_API.test(path)) && !(level === 'full' || (level === 'waitlist' && !AI_API.test(path)))) {
     if (EA_API.test(path)) return new Response(JSON.stringify({ error: 'Early access only' }), { status: 403, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
     return Response.redirect(new URL('/?access=1#early-access', req.url), 302);
   }

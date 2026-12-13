@@ -77,6 +77,7 @@ export default async function handler(req, res) {
   try {
     const user = await getUser(bearer(req));
     if (!user) return send(res, 401, { error: 'Please sign in again.' });
+    if (user.app_metadata && user.app_metadata.tier === 'waitlist') return send(res, 403, { error: 'The AI features are for full members. Your early-access account includes your chosen training plan.', code: 'ai_locked' });
     const ok = (await limit(req, 'photo-ip', 60, 3600, { who: clientIp(req) })) && (await limit(req, 'photo-burst', 3, 60, { who: user.id }))
       && (await limit(req, 'photo-hour', 12, 3600, { who: user.id })) && (await limit(req, 'photo-day', 30, 86400, { who: user.id })) && memLimit('photo', user.id, 12, 3600);
     if (!ok) return send(res, 429, { error: 'You have scanned a lot of photos. Please try again a little later.' });

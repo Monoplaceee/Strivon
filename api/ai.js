@@ -47,6 +47,7 @@ export default async function handler(req, res) {
     const token = bearer(req);
     const user = await getUser(token);
     if (!user) return send(res, 401, { error: 'Please sign in again.' });
+    if (user.app_metadata && user.app_metadata.tier === 'waitlist') return send(res, 403, { error: 'The AI features are for full members. Your early-access account includes your chosen training plan.', code: 'ai_locked' });
     const ipOk = await limit(req, 'ai-ip', 120, 3600, { who: clientIp(req) });
     const userOk = (await limit(req, 'ai-user', 60, 3600, { who: user.id })) && (await limit(req, 'ai-day', 250, 86400, { who: user.id })) && (await limit(req, 'ai-burst', 8, 60, { who: user.id }));
     const floor = memLimit('ai', user.id, 60, 3600);

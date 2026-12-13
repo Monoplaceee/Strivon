@@ -96,7 +96,7 @@
     catch (e) { if (e && e.name === 'AbortError') throw err('Stopped.', 'cancelled'); throw err('The AI service did not respond.', 'unavailable'); }
     if (!r.ok) {
       var j = null; try { j = await r.json(); } catch (e) { /* no body */ }
-      var code = r.status === 429 ? 'rate_limited' : r.status === 401 ? 'session_expired' : r.status === 400 ? 'prompt_too_large' : r.status === 503 ? 'not_configured' : 'unavailable';
+      var code = r.status === 429 ? 'rate_limited' : r.status === 403 ? 'ai_locked' : r.status === 401 ? 'session_expired' : r.status === 400 ? 'prompt_too_large' : r.status === 503 ? 'not_configured' : 'unavailable';
       if (code === 'session_expired') toLogin();
       throw err((j && j.error) || 'The AI service did not respond.', code);
     }

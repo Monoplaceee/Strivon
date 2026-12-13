@@ -300,3 +300,30 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 .lp dialog.cc-dialog::backdrop { background: rgb(0 0 0 / .7); }
 .lp dialog.cc-dialog p, .lp dialog.cc-dialog label { color: #cfcfcf; font-size: .92rem; }
 .lp dialog.cc-dialog .check { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; }
+
+/* early-access application */
+.apply { padding: 96px 0 40px; border-top: 1px solid var(--line); background: radial-gradient(900px 400px at 50% 0, #141414, transparent 70%); }
+.apply-in { max-width: 860px; }
+.apply h2 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.05; font-weight: 900; letter-spacing: -.02em; margin: 14px 0; }
+.apply-lead { color: #cfcfcf; max-width: 64ch; margin-bottom: 28px; }
+.apply-form { display: grid; gap: 18px; }
+.apply-plans { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+.apply-plans legend { font-weight: 700; margin-bottom: 10px; padding: 0; grid-column: 1 / -1; }
+.plan-opt { display: block; cursor: pointer; }
+.plan-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.plan-card { display: grid; gap: 4px; height: 100%; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); transition: border-color .2s, background .2s; }
+.plan-card b { font-size: 1.1rem; }
+.plan-card small { color: var(--mute); font-size: .86rem; }
+.plan-opt:hover .plan-card { border-color: #666; }
+.plan-opt input:checked + .plan-card { border-color: #fff; background: #1c1c1c; box-shadow: 0 0 0 1px #fff inset; }
+.plan-opt input:focus-visible + .plan-card { outline: 3px solid #fff; outline-offset: 3px; }
+.plan-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .88rem; color: var(--mute); }
+.plan-links a { text-decoration: underline; text-underline-offset: 3px; }
+.apply-row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+.fld label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+.fld input { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: #0f0f0f; color: #fff; font: 500 1rem 'Inter', system-ui, sans-serif; }
+.fld input:focus { outline: 3px solid #fff; outline-offset: 2px; }
+.apply-consent { display: flex; gap: 12px; align-items: flex-start; font-size: .9rem; color: #cfcfcf; }
+.apply-consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: #fff; flex: none; }
+.apply-consent a { text-decoration: underline; }
+@media (max-width: 720px) { .apply { padding-top: 64px; } .apply-plans { grid-template-columns: 1fr; } .apply-row { grid-template-columns: 1fr; } }

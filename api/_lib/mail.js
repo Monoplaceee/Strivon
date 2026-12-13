@@ -7,6 +7,8 @@
 import { createHash } from 'node:crypto';
 import { allow, send, sameOrigin, clientIp, logError } from './http.js';
 import { limit } from './ratelimit.js';
+import { accessLevel } from './early.js';
+import { restService } from './supa.js';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const DOB = /^\d{4}-\d{2}-\d{2}$/;
@@ -41,7 +43,13 @@ export async function mailHandler(req, res) {
       if (typeof pw !== 'string' || pw.length < 8 || pw.length > 128) return send(res, 400, { error: 'Your password does not meet all the requirements yet.' });
       if (!DOB.test(String(d.birth_date || '')) || d.terms_accepted !== 'true') return send(res, 400, { error: 'Please complete every field and accept the Terms.' });
       if (d.policies_accepted !== 'true' || d.health_ack !== 'true' || d.health_consent !== 'true') return send(res, 400, { error: 'You must accept every required policy and consent to create an account.' });
-      const gate = process.env.SIGNUP_GATE || '';
+      const level = await accessLevel(String(req.headers.cookie || ''));
+      let gate = level === 'full' ? (process.env.SIGNUP_GATE || '') : level === 'waitlist' ? (process.env.SIGNUP_GATE_WL || '') : '';
+      if (level === 'waitlist') {                      // a waitlist pass only works for the approved email address itself
+        const ok = await restService(`waitlist?email=eq.${encodeURIComponent(email)}&approved_at=not.is.null&select=id&limit=1`);
+        const rows = ok.ok ? await ok.json() : [];
+        if (!rows.length) return send(res, 403, { error: 'This email address has not been approved for early access. Use the email you applied with.' });
+      }
       if (!gate) return send(res, 503, { error: 'Sign-up is not available right now.' });
       url = `${base}/auth/v1/signup?redirect_to=${encodeURIComponent(origin + '/login.html')}`;
       payload = { email, password: pw, data: { birth_date: d.birth_date, terms_accepted: 'true', policies_accepted: 'true', health_ack: 'true', health_consent: 'true', marketing_opt_in: d.marketing_opt_in === 'true' ? 'true' : 'false', display_name: String(d.display_name || '').slice(0, 20), legal_version: String(d.legal_version || '').slice(0, 20), gate } };

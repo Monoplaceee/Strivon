@@ -46,7 +46,7 @@ export function buildLanding({ SITE, MARK, outFile = 'public/index.html' }) {
 <body class="lp">
 <a class="skip" href="#main">Skip to main content</a>
 <header class="top" id="top"><div class="wrap bar">${brand}
-<nav class="nav" id="nav" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#about">About</a><a class="nav-in" href="/login.html" data-auth="out">Sign in</a><a class="nav-in" href="/app/" data-auth="in" hidden>Open STRIVON</a></nav>
+<nav class="nav" id="nav" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#about">About</a><a href="/plans/">Plans</a><a class="nav-in" href="/login.html" data-auth="out">Sign in</a><a class="nav-in" href="/app/" data-auth="in" hidden>Open STRIVON</a></nav>
 <div class="acts"><a class="link-in" href="/login.html" data-auth="out">Sign in</a><a class="btn solid sm" href="/signup.html" data-auth="out">Get started</a><a class="btn solid sm" href="/app/" data-auth="in" hidden>Open STRIVON</a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button></div></div></header>
 
@@ -107,6 +107,24 @@ ${SHOW.map((s, i) => `<button class="tab${i === 0 ? ' on' : ''}" type="button" r
 </ul></div>
 </div></section>
 
+<section class="apply" id="apply" aria-labelledby="h-apply"><div class="wrap apply-in">
+<p class="kick rv">Early access</p>
+<h2 id="h-apply" class="rv">Get in early.<br><span class="hot">Pick your plan.</span></h2>
+<p class="apply-lead rv">Apply for early access, choose the plan that fits your goal, and confirm your email. Confirmed members get the full plan they chose, a founding-member discount when paid features launch, early access, and an email the moment STRIVON opens. Every plan is the same for everyone.</p>
+<form class="apply-form rv" id="apply-form" novalidate>
+<fieldset class="apply-plans"><legend>Choose your plan</legend>
+<label class="plan-opt"><input type="radio" name="plan" value="calisthenics"><span class="plan-card"><b>Calisthenics</b><small>Bodyweight strength, 4 days a week</small></span></label>
+<label class="plan-opt"><input type="radio" name="plan" value="gym"><span class="plan-card"><b>Gym</b><small>Upper/lower split, 4 days a week</small></span></label>
+<label class="plan-opt"><input type="radio" name="plan" value="weight_loss"><span class="plan-card"><b>Weight loss</b><small>Strength, walking and food basics</small></span></label>
+<p class="plan-links"><a href="/plans/calisthenics.html">About the Calisthenics plan</a><a href="/plans/gym.html">About the Gym plan</a><a href="/plans/weight-loss.html">About the Weight loss plan</a></p>
+</fieldset>
+<div class="apply-row"><div class="fld"><label for="ap-name">Your name</label><input id="ap-name" name="name" type="text" autocomplete="given-name" maxlength="60" required placeholder="First name"></div>
+<div class="fld"><label for="ap-email">Email</label><input id="ap-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></div></div>
+<label class="apply-consent"><input id="ap-consent" type="checkbox" name="consent" required><span>I agree to get emails about my STRIVON early access, including a launch notice. I can unsubscribe any time. See the <a href="/legal/privacy-policy.html">Privacy Policy</a>.</span></label>
+<button class="btn solid big" id="ap-go" type="submit">Apply for early access ${ARROW}</button>
+<p class="access-msg" id="ap-msg" role="status" aria-live="polite"></p>
+</form></div></section>
+
 <section class="final" id="start" aria-labelledby="h-final"><div class="wrap final-in">
 <h2 id="h-final" class="rv">Your progress<br><span class="hot">starts here.</span></h2>
 <p class="rv">Build your routine. Stay consistent. Keep moving forward.</p>
@@ -121,6 +139,6 @@ ${SHOW.map((s, i) => `<button class="tab${i === 0 ? ' on' : ''}" type="button" r
 <nav class="foot-col" aria-label="Account"><h3>Account</h3><a href="/login.html">Sign in</a><a href="/signup.html">Get started</a></nav>
 <nav class="foot-col" aria-label="Legal"><h3>Legal</h3><a href="/legal/privacy-policy.html">Privacy Policy</a><a href="/legal/terms-of-service.html">Terms of Service</a><a href="/legal/cookie-policy.html">Cookie Policy</a><a href="/legal/refund-policy.html">Refund Policy</a><button type="button" class="linkish" data-cookie-settings>Cookie settings</button></nav>
 </div><div class="wrap foot-base"><p>&copy; ${new Date().getFullYear()} STRIVON. All rights reserved.</p><p class="sig">STRIVON. Built to progress.</p></div></footer>
-<script src="/js/config.js"></script><script src="/js/supabase-lite.js"></script><script src="/js/util.js"></script><script src="/js/cookie-consent.js" defer></script><script src="/js/home.js" defer></script><script src="/js/early-access.js" defer></script></body></html>`;
+<script src="/js/config.js"></script><script src="/js/supabase-lite.js"></script><script src="/js/util.js"></script><script src="/js/cookie-consent.js" defer></script><script src="/js/home.js" defer></script><script src="/js/early-access.js" defer></script><script src="/js/waitlist.js" defer></script></body></html>`;
   writeFileSync(outFile, html);
 }

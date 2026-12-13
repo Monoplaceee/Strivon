@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeReq, fakeRes, mockFetch, json } from './helpers.js';
-Object.assign(process.env, { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'svc', AUDIT_PEPPER: 'p', SIGNUP_GATE: 'g', SITE_URL: 'https://app.test' });
+Object.assign(process.env, { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'svc', AUDIT_PEPPER: 'p', SIGNUP_GATE: 'g', SIGNUP_GATE_WL: 'w', EARLY_ACCESS_CODE: 'CODE', SITE_URL: 'https://app.test' });
 delete process.env.UPSTASH_REDIS_REST_URL;
 const handler = (await import('../api/auth/session.js')).default;
-const post = (body, h = {}) => fakeReq({ method: 'POST', headers: { origin: 'https://app.test', 'x-forwarded-for': '9.9.9.9', ...h }, body });
+const { eaToken, wlToken } = await import('../api/_lib/early.js');
+const EA = 'strivon_ea=' + await eaToken('CODE'), WL = 'strivon_wl=' + await wlToken('CODE');
+const post = (body, h = {}) => fakeReq({ method: 'POST', headers: { origin: 'https://app.test', 'x-forwarded-for': '9.9.9.9', cookie: EA, ...h }, body });
 const sent = (calls) => calls.filter((c) => /auth\/v1\/(signup|recover)/.test(c.url));
 const DATA = { birth_date: '2000-01-01', terms_accepted: 'true', policies_accepted: 'true', health_ack: 'true', health_consent: 'true', marketing_opt_in: 'false', display_name: 'Ann', legal_version: '1' };
 
@@ -60,4 +62,19 @@ test('mail: a sign-up with an address that already has an account says so', asyn
   mockFetch([(u) => u.includes('/auth/v1/signup') ? json({ id: 'x', identities: [] }) : undefined]);
   const res = fakeRes(); await handler(post({ action: 'signup', email: 'dupe@example.com', password: 'Correct-Horse-9!', data: DATA }), res);
   assert.equal(res.statusCode, 409); assert.equal(res.body.exists, true);
+});
+
+test('mail: a waitlist pass signs up only the approved email, with the limited key', async () => {
+  const calls = mockFetch([(u) => u.includes('waitlist?email=eq.ok%40example.com') ? json([{ id: '1' }]) : u.includes('waitlist?email=eq.') ? json([]) : undefined, (u) => u.includes('/auth/v1/signup') ? json({ id: 'u', identities: [{}] }) : undefined]);
+  let res = fakeRes(); await handler(post({ action: 'signup', email: 'nope@example.com', password: 'Correct-Horse-9!', data: DATA }, { cookie: WL }), res);
+  assert.equal(res.statusCode, 403);
+  res = fakeRes(); await handler(post({ action: 'signup', email: 'ok@example.com', password: 'Correct-Horse-9!', data: DATA }, { cookie: WL }), res);
+  assert.equal(res.statusCode, 200); assert.equal(JSON.parse(sent(calls)[0].init.body).data.gate, 'w');
+});
+test('mail: full early-access members get the full key and no cookie gets nothing', async () => {
+  const calls = mockFetch([(u) => u.includes('/auth/v1/signup') ? json({ id: 'u', identities: [{}] }) : undefined]);
+  let res = fakeRes(); await handler(post({ action: 'signup', email: 'f@example.com', password: 'Correct-Horse-9!', data: DATA }), res);
+  assert.equal(JSON.parse(sent(calls)[0].init.body).data.gate, 'g');
+  res = fakeRes(); await handler(post({ action: 'signup', email: 'g@example.com', password: 'Correct-Horse-9!', data: DATA }, { cookie: '' }), res);
+  assert.equal(res.statusCode, 503);
 });
