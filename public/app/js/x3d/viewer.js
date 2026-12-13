@@ -229,8 +229,8 @@ export function open(exId, opener) {
     stage.anim.timeline.forEach(function (ph, i) { if (!i) return; const t = h('i', null); t.style.setProperty('left', (phaseStart(stage.anim, i) * 100) + '%'); ticks.appendChild(t); });
     if (stage.glOK && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) stage.play(); else setPlayUI(false);
   } else {
-    status.textContent = 'No 3D animation yet'; controls.hidden = true; phase.el.hidden = true; floatPlay.hidden = true;
-    notice.hidden = false; notice.className = 'x3d-notice low'; notice.textContent = 'No animation for this exercise yet. The model shows where the muscles are. It is not a demonstration.';
+    status.textContent = 'Coming soon'; controls.hidden = true; phase.el.hidden = true; floatPlay.hidden = true;
+    notice.hidden = false; notice.className = 'x3d-notice low'; notice.textContent = 'Coming soon: the animation for this exercise is in the making. The model shows where the muscles are. Use Watch demo video to see how it is done.';
   }
   if (!stage.glOK) loading.hidden = true;
   sync();
@@ -269,7 +269,7 @@ export function mountInline(host, exId, opener) {
   });
   wrap.setAttribute('data-anim', stage.anim ? stage.anim.id : 'none');
   if (stage.anim) { if (stage.glOK && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) stage.play(); }
-  else { phase.el.hidden = true; playBtn.hidden = true; notice.hidden = false; notice.className = 'x3d-notice low'; notice.textContent = 'No animation for this exercise yet. Open the full guide to see which muscles it works.'; }
+  else { phase.el.hidden = true; playBtn.hidden = true; notice.hidden = false; notice.className = 'x3d-notice low'; notice.textContent = 'Coming soon: the animation for this exercise is in the making. Use Watch demo video below to see how it is done.'; }
   if (!stage.glOK) loading.hidden = true;
   sync();
   return { dispose: function () { if (stage) stage.dispose(); wrap.remove(); }, stage: stage };

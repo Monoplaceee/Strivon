@@ -225,6 +225,10 @@
         }
         card.appendChild(player.host);
       }
+      var animated = F.has3D ? F.has3D(ex.id) : false;
+      card.appendChild(h('div', { class: 'demo-row' },
+        h('span', { class: 'demo-badge ' + (animated ? 'is-ready' : 'is-soon') }, animated ? '3D animation' : 'Coming soon: animation in the making'),
+        h('a', { class: 'btn small demo-link', href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ex.name + ' exercise proper form'), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Watch a demo video of ' + ex.name + ' (opens YouTube in a new tab)' }, 'Watch demo video')));
       card.appendChild(h('div', { class: 'plan-chips' },
         h('span', { class: 'pc pc-sets' }, h('b', null, String(e.planned.sets)), 'sets'),
         h('span', { class: 'pc pc-reps' }, h('b', null, e.planned.reps), ex.timed ? '' : 'reps'),

@@ -99,3 +99,8 @@ html.x3d-open, html.x3d-open body { overflow: hidden; }
 @media (max-height: 560px) and (orientation: landscape) { .x3d-body { display: flex; overflow: hidden; } .x3d-left { display: flex; flex-direction: column; flex: 1 1 56%; min-width: 0; } .x3d-stage { position: relative; height: auto; max-height: none; flex: 1; min-height: 0; } .x3d-panel { flex: 0 0 44%; overflow-y: auto; } .x3d-btn .lb { display: none; } }
 @media (prefers-reduced-motion: reduce) { .x3d .spin, .x3d-boot .spin { animation-duration: 2.4s; } }
 @media (max-width: 899px) { .x3d-pick p { display: none; } .x3d-pick { padding: 8px 28px 6px 10px; } }
+
+.demo-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 4px; }
+.demo-badge { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line, #232834); color: var(--mut, #9aa0ab); }
+.demo-badge.is-ready { color: var(--ink-on, #f2f2f2); border-color: #f2f2f2; }
+.demo-link { text-decoration: none; }
