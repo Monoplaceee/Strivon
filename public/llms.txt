@@ -9,7 +9,7 @@ STRIVON is currently in early access, so the app itself is open to invited users
 - [Home page](https://strivon.site/): what STRIVON does, screenshots and how it works
 - [Contact](mailto:contact@strivon.site): questions, support and privacy requests
 
-## Free training plans
+## Training plans
 
 - [Calisthenics plan](https://strivon.site/plans/calisthenics.html): 4-day bodyweight program overview
 - [Gym plan](https://strivon.site/plans/gym.html): 4-day upper/lower split overview

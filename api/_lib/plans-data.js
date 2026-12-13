@@ -3,8 +3,8 @@ export const PLANS = [
   {
     slug: 'calisthenics', key: 'calisthenics', name: 'Calisthenics Plan', short: 'Calisthenics',
     tag: 'Bodyweight strength', days: '4 days a week', time: '40 to 50 minutes', level: 'Beginner to intermediate', gear: 'A pull-up bar or sturdy table (for rows), a floor and a wall',
-    title: 'Calisthenics Workout Plan: Free 4-Day Bodyweight Program | STRIVON',
-    desc: 'A free 4-day calisthenics plan with push, pull, legs and core sessions, clear sets and reps, and a simple rule for getting stronger every week.',
+    title: 'Calisthenics Workout Plan: 4-Day Bodyweight Program | STRIVON',
+    desc: 'A 4-day calisthenics plan with push, pull, legs and core sessions and a simple rule for getting stronger every week. Apply for early access to get the full plan.',
     intro: 'Get strong with nothing but your body weight. This plan trains pushing, pulling, legs and core in a repeating week, and tells you exactly when to move to a harder version of each exercise.',
     who: ['You want to build strength and muscle at home, outside or in a park.', 'You are new to training, or you can do a few push-ups but not many pull-ups yet.', 'You like progress you can see: more reps, then a harder variation.'],
     schedule: [
@@ -20,8 +20,8 @@ export const PLANS = [
   {
     slug: 'gym', key: 'gym', name: 'Gym Plan', short: 'Gym',
     tag: 'Muscle and strength', days: '4 days a week', time: '55 to 70 minutes', level: 'Beginner to intermediate', gear: 'A gym with barbells, dumbbells, a cable machine and a leg press',
-    title: 'Gym Workout Plan: Free 4-Day Upper/Lower Split | STRIVON',
-    desc: 'A free 4-day upper/lower gym plan built on the main lifts, with sets, reps, rest times and a simple weekly progression rule.',
+    title: 'Gym Workout Plan: 4-Day Upper/Lower Split | STRIVON',
+    desc: 'A 4-day upper/lower gym plan built on the main lifts, with a simple weekly progression rule. Apply for early access to get the full plan.',
     intro: 'A proven upper/lower split: every muscle is trained twice a week, built around the main lifts, with a simple rule for when to add weight.',
     who: ['You train in a gym and want a clear plan to follow.', 'You want to build muscle and strength, not just move around.', 'You can train 4 days a week for about an hour.'],
     schedule: [
@@ -37,8 +37,8 @@ export const PLANS = [
   {
     slug: 'weight-loss', key: 'weight_loss', name: 'Weight Loss Plan', short: 'Weight loss',
     tag: 'Lose fat, keep muscle', days: '3 strength days and daily walking', time: '40 to 50 minutes plus walking', level: 'Beginner friendly', gear: 'Dumbbells or a gym, comfortable shoes',
-    title: 'Weight Loss Workout Plan: Free Strength and Walking Program | STRIVON',
-    desc: 'A free weight loss plan with 3 full-body strength days, a daily steps target and simple food habits, built to lose fat and keep your muscle.',
+    title: 'Weight Loss Workout Plan: Strength and Walking Program | STRIVON',
+    desc: 'A weight loss plan with 3 full-body strength days, a daily steps target and simple food habits. Apply for early access to get the full plan.',
     intro: 'Weight loss comes from a steady calorie deficit. Strength training protects your muscle while you lose fat, and walking adds easy daily burn. This plan combines both with simple habits you can keep.',
     who: ['You want to lose body fat at a steady, sustainable pace.', 'You are new to exercise or coming back after a break.', 'You prefer a simple plan over a complicated one.'],
     schedule: [
