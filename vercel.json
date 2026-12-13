@@ -197,5 +197,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/waitlist",
+      "destination": "/api/unsubscribe?wl=1"
+    }
   ]
 }

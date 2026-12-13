@@ -1,4 +1,5 @@
-// Early-access waitlist (public, no login).
+// Early-access waitlist (public, no login). Served at /api/waitlist (vercel.json rewrites it to api/unsubscribe.js, which hands over here:
+// Vercel Hobby allows only 12 functions, so this shares one).
 //   POST /api/waitlist {action:'apply', name, email, plan, consent:true}  -> saves the application and emails a confirm link
 //   GET  /api/waitlist?token=...   -> page with one button (so mail scanners cannot confirm by accident)
 //   POST /api/waitlist?token=...   -> confirms the email address
@@ -6,12 +7,12 @@
 //   POST /api/waitlist {action:'launch'} with "Authorization: Bearer CRON_SECRET" -> sends the launch email to confirmed people (max 40 per call)
 // Applications live in public.waitlist, which only this server can reach (RLS on, no policies).
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { allow, send, sameOrigin, clientIp, logError } from './_lib/http.js';
-import { limit } from './_lib/ratelimit.js';
-import { restService } from './_lib/supa.js';
-import { PLANS, smtpReady, siteUrl, confirmEmail, launchEmail, welcomeEmail, approvedEmail, sendMail } from './_lib/waitlist-mail.js';
-import { planPage } from './_lib/plan-page.js';
-import { WL_COOKIE, wlToken } from './_lib/early.js';
+import { allow, send, sameOrigin, clientIp, logError } from './http.js';
+import { limit } from './ratelimit.js';
+import { restService } from './supa.js';
+import { PLANS, smtpReady, siteUrl, confirmEmail, launchEmail, welcomeEmail, approvedEmail, sendMail } from './waitlist-mail.js';
+import { planPage } from './plan-page.js';
+import { WL_COOKIE, wlToken } from './early.js';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -133,7 +134,7 @@ async function launch(req, res) {
   return send(res, 200, { ok: true, sent, failed, more: rows.length === 40 });
 }
 
-export default async function handler(req, res) {
+export async function waitlistHandler(req, res) {
   if (!allow(req, res, ['GET', 'POST'])) return;
   const q = req.query || {};
   try {

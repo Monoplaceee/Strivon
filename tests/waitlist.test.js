@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { fakeReq, fakeRes, mockFetch, json } from './helpers.js';
 Object.assign(process.env, { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'svc', AUDIT_PEPPER: 'p', SITE_URL: 'https://app.test', SMTP_HOST: 'smtp.test', SMTP_USER: 'u@test', SMTP_PASS: 'x', CRON_SECRET: 'cron-secret', EARLY_ACCESS_CODE: 'CODE' });
 delete process.env.UPSTASH_REDIS_REST_URL;
-const handler = (await import('../api/waitlist.js')).default;
+const inner = (await import('../api/unsubscribe.js')).default;
+const handler = (req, res) => { req.query = { wl: '1', ...(req.query || {}) }; return inner(req, res); };   // same path the rewrite takes
 const { setTransport } = await import('../api/_lib/waitlist-mail.js');
 const outbox = []; setTransport({ sendMail: async (m) => { outbox.push(m); } });
 const post = (body, h = {}, query = {}) => fakeReq({ method: 'POST', headers: { origin: 'https://app.test', 'x-forwarded-for': '7.7.7.7', ...h }, body, query });
