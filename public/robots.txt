@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /app/
+Disallow: /api/
+Disallow: /admin
+Disallow: /account
+Disallow: /login.html
+Disallow: /signup.html
+Disallow: /forgot.html
+Disallow: /reset.html
 
 Sitemap: https://strivon.site/sitemap.xml

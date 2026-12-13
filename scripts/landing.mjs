@@ -2,8 +2,8 @@
 // Styles: public/css/landing.css. Behaviour: public/js/landing.js (nav, scroll reveal, product showcase) and early-access.js.
 import { writeFileSync } from 'node:fs';
 
-const TITLE = 'STRIVON | Build Your Stronger Self';
-const DESC = 'Discover STRIVON, your fitness and performance platform for structured training, progress tracking and better consistency.';
+const TITLE = 'STRIVON | AI Workout Planner & Fitness Coach App';
+const DESC = 'STRIVON builds a workout and meal plan around your body, equipment and week. Track progress, log food and train with an AI coach. Free to start.';
 const CONTACT = 'mailto:contact@strivon.site';
 
 const ico = (d) => `<svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
