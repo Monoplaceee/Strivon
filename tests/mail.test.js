@@ -55,3 +55,9 @@ test('mail: the per-address window is a minute, then an hour, then a day', async
   const w = seen.map((s) => [s.p_max, s.p_window]);
   assert.deepEqual(w.slice(0, 3), [[1, 60], [3, 3600], [6, 86400]]);
 });
+
+test('mail: a sign-up with an address that already has an account says so', async () => {
+  mockFetch([(u) => u.includes('/auth/v1/signup') ? json({ id: 'x', identities: [] }) : undefined]);
+  const res = fakeRes(); await handler(post({ action: 'signup', email: 'dupe@example.com', password: 'Correct-Horse-9!', data: DATA }), res);
+  assert.equal(res.statusCode, 409); assert.equal(res.body.exists, true);
+});
