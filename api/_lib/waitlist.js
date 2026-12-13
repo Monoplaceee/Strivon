@@ -7,9 +7,9 @@
 //   POST /api/waitlist {action:'launch'} with "Authorization: Bearer CRON_SECRET" -> sends the launch email to confirmed people (max 40 per call)
 // Applications live in public.waitlist, which only this server can reach (RLS on, no policies).
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { allow, send, sameOrigin, clientIp, logError } from './http.js';
+import { allow, send, sameOrigin, clientIp, logError, bearer } from './http.js';
 import { limit } from './ratelimit.js';
-import { restService } from './supa.js';
+import { restService, rpcService, getUser, isAdmin } from './supa.js';
 import { PLANS, smtpReady, siteUrl, confirmEmail, launchEmail, welcomeEmail, approvedEmail, sendMail } from './waitlist-mail.js';
 import { planPage } from './plan-page.js';
 import { WL_COOKIE, wlToken } from './early.js';
@@ -102,9 +102,38 @@ function secretOk(req) {
   return !!secret && timingSafeEqual(Buffer.from(sha(got)), Buffer.from(sha(secret)));
 }
 
+// The owner may use either the CRON_SECRET or their own signed-in admin session (the admin panel does the latter).
+async function ownerOk(req) {
+  if (secretOk(req)) return true;
+  const t = bearer(req); if (!t) return false;
+  return !!(await getUser(t)) && (await isAdmin(t));
+}
+
+// GET /api/waitlist?list=1 (owner): every application with its status, plus the early-access accounts and when their week ends.
+async function list(req, res) {
+  if (!(await limit(req, 'wl-admin', 120, 60))) return send(res, 429, { error: 'Too many requests' });
+  if (!(await ownerOk(req))) return send(res, 404, { error: 'Not found' });
+  const r = await restService('waitlist?select=id,email,name,plan,consent_launch_email,confirmed_at,approved_at,launch_notified_at,created_at&order=created_at.desc&limit=500');
+  if (!r.ok) throw new Error('list ' + r.status);
+  const apps = await r.json(); const t = await rpcService('admin_trials');
+  const trials = {}; for (const x of (t.ok && Array.isArray(t.data) ? t.data : [])) trials[String(x.email).toLowerCase()] = x;
+  return send(res, 200, { applications: apps.map((a) => ({ id: a.id, email: a.email, name: a.name, plan: a.plan, consent: !!a.consent_launch_email, at: Date.parse(a.created_at), confirmedAt: a.confirmed_at ? Date.parse(a.confirmed_at) : null, approvedAt: a.approved_at ? Date.parse(a.approved_at) : null, notifiedAt: a.launch_notified_at ? Date.parse(a.launch_notified_at) : null, account: trials[String(a.email).toLowerCase()] ? { endsAt: Date.parse(trials[String(a.email).toLowerCase()].trial_ends_at), blocked: !!trials[String(a.email).toLowerCase()].blocked, joinedAt: Date.parse(trials[String(a.email).toLowerCase()].created_at) } : null })), smtp: smtpReady() });
+}
+
+// POST {action:'activate'|'extend'|'end', email, days?} (owner): activate = paid, full member; extend = more days; end = block now.
+async function trial(req, res, b) {
+  if (!(await limit(req, 'wl-admin', 120, 60))) return send(res, 429, { error: 'Too many requests' });
+  if (!(await ownerOk(req))) return send(res, 404, { error: 'Not found' });
+  const email = String(b.email || '').trim().toLowerCase(); if (!EMAIL.test(email)) return send(res, 400, { error: 'That email is not valid.' });
+  const r = await rpcService('set_trial', { p_email: email, p_mode: b.action, p_days: Math.min(Math.max(parseInt(b.days, 10) || 7, 1), 60) });
+  if (!r.ok) throw new Error('set_trial');
+  if (!r.data) return send(res, 404, { error: 'No early-access account with that email.' });
+  return send(res, 200, { ok: true });
+}
+
 // POST {action:'approve', count?: n (default 20), emails?: [..]} with the secret: approves the oldest confirmed applications and emails their access link.
 async function approve(req, res, b) {
-  if (!secretOk(req)) return send(res, 401, { error: 'Unauthorized' });
+  if (!(await ownerOk(req))) return send(res, 401, { error: 'Unauthorized' });
   if (!smtpReady()) return send(res, 503, { error: 'Email is not set up.' });
   const n = Math.min(Math.max(parseInt(b.count, 10) || 20, 1), 40);
   const only = Array.isArray(b.emails) ? b.emails.slice(0, 40).map((e) => String(e).toLowerCase()).filter((e) => EMAIL.test(e)) : null;
@@ -142,11 +171,13 @@ export async function waitlistHandler(req, res) {
     if (q.unsub) return await unsub(req, res, String(q.unsub));
     if (q.myplan) return await myplan(req, res, String(q.myplan));
     if (q.access) return await access(req, res, String(q.access));
+    if (q.list && req.method === 'GET') return await list(req, res);
     if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
     let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = null; } }
     if (!b || typeof b !== 'object') return send(res, 400, { error: 'Bad request.' });
     if (b.action === 'launch') return await launch(req, res);
     if (b.action === 'approve') return await approve(req, res, b);
+    if (['activate', 'extend', 'end'].includes(b.action)) return await trial(req, res, b);
     if (!sameOrigin(req, res)) return;
     if (b.action === 'apply') return await apply(req, res, b);
     return send(res, 400, { error: 'Bad request.' });

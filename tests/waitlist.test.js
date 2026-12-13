@@ -89,3 +89,18 @@ test('waitlist: approving needs the secret and emails the access link', async ()
   res = fakeRes(); await handler(post({ action: 'approve', count: 5 }, { authorization: 'Bearer cron-secret' }), res);
   assert.equal(res.body.approved, 1); assert.match(outbox[0].html, /access=44444444/); assert.match(outbox[0].text, /AI features are for full members/);
 });
+
+test('waitlist: the owner list and the trial actions need the owner', async () => {
+  const get = (h = {}) => fakeReq({ method: 'GET', headers: { 'x-forwarded-for': '8.8.8.8', ...h }, query: { list: '1' } });
+  let res = fakeRes(); await handler(get(), res); assert.equal(res.statusCode, 404);
+  mockFetch([(u) => u.includes('/rest/v1/waitlist?select=') ? json([{ id: '1', email: 'a@example.com', name: 'Ana', plan: 'gym', consent_launch_email: true, confirmed_at: '2026-12-01T00:00:00Z', approved_at: '2026-12-02T00:00:00Z', launch_notified_at: null, created_at: '2026-12-01T00:00:00Z' }]) : undefined,
+    (u) => u.includes('rpc/admin_trials') ? json([{ email: 'a@example.com', trial_ends_at: '2026-12-20T00:00:00Z', blocked: false, created_at: '2026-12-13T00:00:00Z' }]) : undefined]);
+  res = fakeRes(); await handler(get({ authorization: 'Bearer cron-secret' }), res);
+  assert.equal(res.statusCode, 200); assert.equal(res.body.applications[0].account.blocked, false); assert.equal(res.body.applications[0].plan, 'gym');
+  res = fakeRes(); await handler(post({ action: 'activate', email: 'a@example.com' }), res); assert.equal(res.statusCode, 404);
+  let rpc = null; mockFetch([(u, i) => u.includes('rpc/set_trial') ? (rpc = JSON.parse(i.body), json(1)) : undefined]);
+  res = fakeRes(); await handler(post({ action: 'extend', email: 'A@Example.com', days: 99 }, { authorization: 'Bearer cron-secret' }), res);
+  assert.equal(res.statusCode, 200); assert.deepEqual(rpc, { p_email: 'a@example.com', p_mode: 'extend', p_days: 60 });
+  mockFetch([(u) => u.includes('rpc/set_trial') ? json(0) : undefined]);
+  res = fakeRes(); await handler(post({ action: 'end', email: 'nobody@example.com' }, { authorization: 'Bearer cron-secret' }), res); assert.equal(res.statusCode, 404);
+});

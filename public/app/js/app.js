@@ -195,6 +195,14 @@
     if (next === 'intro') F.go('intro', { after: 'onboarding' }); else F.go(next);
     /* Deep links: /app/?exercise=<id> (from the Muscle Explorer) and /app/?library=1. Only after the person is signed in and on Home. */
     try { if (next === 'home') { var dq = new URLSearchParams(window.location.search), dx = dq.get('exercise'); if (dx && F.EX[dx]) F.go('exercise', { id: dx }); else if (dq.get('library')) F.go('library'); if (dx || dq.get('library')) window.history.replaceState(null, '', '/app/'); } } catch (e) { /* optional */ }
+    try {
+      var sess = window.sb && window.sb.session && window.sb.session(), am = sess && sess.user && sess.user.app_metadata;
+      if (am && am.tier === 'waitlist' && am.trial_ends_at && !document.getElementById('trial-bar')) {
+        var left = Math.max(0, Math.ceil((Date.parse(am.trial_ends_at) - Date.now()) / 86400000));
+        var bar = h('div', { id: 'trial-bar', class: 'trial-bar', role: 'status' }, h('span', null, 'Early access: ' + (left > 1 ? left + ' days left' : left === 1 ? 'last day' : 'ending now') + '. To keep your account, choose a plan: '), h('a', { href: 'mailto:contact@strivon.site?subject=Choose%20a%20STRIVON%20plan' }, 'contact@strivon.site'), h('button', { type: 'button', class: 'trial-x', 'aria-label': 'Hide this message', onclick: function () { bar.remove(); } }, '×'));
+        document.body.appendChild(bar);
+      }
+    } catch (e) { /* the notice is optional */ }
     if (cur) F.admin.schedule(true);
     if (F.admin.isOwner()) F.admin.announce();
     if (canWrite === false) F.toast('Your account cannot save data right now.', 'error');

@@ -334,3 +334,8 @@ details.fold.inline > summary, .hint-fold > summary { font-size: 0.86rem; color:
 .me-ic { background: var(--raised) !important; color: var(--accent) !important; border: 1px solid var(--edge); box-shadow: none !important; }
 .link-card .me-ic svg { color: var(--accent); }
 @media (min-width: 600px) { .sv-hero .btn.big { width: auto; min-width: 220px; } }
+
+.trial-bar { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; padding: 10px 40px 10px 14px; border-radius: 14px; background: var(--surface); border: 1px solid rgb(var(--accent-rgb) / 0.4); font-size: 13px; text-align: center; }
+.trial-bar a { color: inherit; font-weight: 600; text-decoration: underline; }
+.trial-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; background: none; color: inherit; font-size: 20px; cursor: pointer; }
+@media (min-width: 900px) { .trial-bar { max-width: 560px; margin: 0 auto; bottom: 16px; } }

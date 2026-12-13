@@ -42,7 +42,7 @@ function layout({ preheader, banner, head, body, button, buttonUrl, foot }) {
 </td></tr></table></body></html>`;
 }
 
-const PERKS = `<ul style="margin:14px 0 0;padding:0 0 0 18px;color:#D9D9D9;"><li style="margin:6px 0;">A <strong style="color:#fff;">founding-member discount</strong> when paid features launch</li><li style="margin:6px 0;">Early access to the app on release day</li><li style="margin:6px 0;">Your chosen training plan, free, right now</li></ul>`;
+const PERKS = `<ul style="margin:14px 0 0;padding:0 0 0 18px;color:#D9D9D9;"><li style="margin:6px 0;">A <strong style="color:#fff;">founding-member discount</strong> when paid features launch</li><li style="margin:6px 0;">Early access to the app on release day</li><li style="margin:6px 0;">Your chosen training plan, right after you confirm your email</li><li style="margin:6px 0;">Early access lasts 7 days from sign-up. To keep your account after that you choose a paid plan</li></ul>`;
 
 export function confirmEmail({ name, plan, confirmUrl, unsubUrl }) {
   const p = PLANS[plan], S = siteUrl();
@@ -84,9 +84,9 @@ export function approvedEmail({ name, plan, accessUrl, planUrl, unsubUrl }) {
   const p = PLANS[plan];
   return {
     subject: 'You got early access to STRIVON',
-    text: `Hi ${name},\n\nYou have early access to STRIVON. Open the app here and create your account with this email address: ${accessUrl}\n\nEarly-access accounts include your chosen plan (${p.name}: ${planUrl}). The AI features are for full members and are not included.\n\nUnsubscribe: ${unsubUrl}\n`,
+    text: `Hi ${name},\n\nYou have early access to STRIVON. Open the app here and create your account with this email address: ${accessUrl}\n\nEarly-access accounts include your chosen plan (${p.name}: ${planUrl}). The AI features are for full members and are not included. Early access lasts 7 days from the day you create your account. After that your account is paused until you choose a paid plan.\n\nUnsubscribe: ${unsubUrl}\n`,
     html: layout({ preheader: 'Your early access is open.', banner: 'signin', head: `You got in,<br>${esc(name)}.`,
-      body: `<p style="margin:0 0 12px;">Your early access is open. Use the button to open STRIVON, then create your account with <strong style="color:#fff;">this email address</strong>.</p><p style="margin:0 0 12px;">Your account includes your chosen plan, the <strong style="color:#fff;">${esc(p.name)}</strong>. The AI features are for full members and are not part of early access.</p><p style="margin:0;"><a href="${esc(planUrl)}" style="color:#fff;">Open my plan</a></p>${PERKS}`,
+      body: `<p style="margin:0 0 12px;">Your early access is open. Use the button to open STRIVON, then create your account with <strong style="color:#fff;">this email address</strong>.</p><p style="margin:0 0 12px;">Your account includes your chosen plan, the <strong style="color:#fff;">${esc(p.name)}</strong>. The AI features are for full members and are not part of early access.</p><p style="margin:0 0 12px;">Early access lasts <strong style="color:#fff;">7 days</strong> from the day you create your account. After that your account is paused until you choose a paid plan.</p><p style="margin:0;"><a href="${esc(planUrl)}" style="color:#fff;">Open my plan</a></p>${PERKS}`,
       button: 'Open STRIVON', buttonUrl: accessUrl,
       foot: `This is your personal link, please do not share it.<br><a href="${unsubUrl}" style="color:#8A8A8A;">Unsubscribe</a>` })
   };

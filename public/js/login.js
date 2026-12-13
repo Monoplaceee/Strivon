@@ -21,7 +21,7 @@
     catch (err) {
       attempts++; if (err.status !== 429 && UI.fail('login', 5, 60 * Math.min(10, attempts - 4))) { UI.say($('msg'), 'Too many wrong attempts. Please wait a minute before trying again.'); $('pw').value = ''; return; }
       // One generic message: never reveal whether the email exists.
-      UI.say($('msg'), err.status === 429 ? 'Too many attempts. Please wait a minute and try again.' : /confirm/i.test(err.message) ? 'Please confirm your email first. Check your inbox.' : 'That email and password do not match.');
+      UI.say($('msg'), err.status === 429 ? 'Too many attempts. Please wait a minute and try again.' : /banned/i.test(err.message) ? 'Your 7-day early access has ended. Choose a plan to keep your account: contact@strivon.site' : /confirm/i.test(err.message) ? 'Please confirm your email first. Check your inbox.' : 'That email and password do not match.');
       $('pw').value = '';
     } finally { UI.busy($('go'), false); }
   });

@@ -153,6 +153,7 @@
     var body = h('div', { class: 'stack' });
     var state = { q: (params && params.q) || '', f: (params && params.f) || 'all', sort: (params && params.sort) || 'recent', tab: (params && params.tab) || 'accounts' };
     var photos = { list: null, err: '' };
+    var early = { list: null, err: '', smtp: true };
     root.appendChild(F.pageHead('Admin panel', 'Accounts, appeals, coach chats and bans', function () { F.go('settings'); }));
     root.appendChild(body);
 
@@ -167,7 +168,7 @@
         h('div', { class: 'card tile' }, h('strong', null, String(rows.length)), h('span', { class: 'muted small' }, 'Accounts')),
         h('div', { class: 'card tile' }, h('strong', null, String(banned)), h('span', { class: 'muted small' }, 'Banned')),
         h('div', { class: 'card tile' + (pend.length ? ' hot' : '') }, h('strong', null, String(pend.length)), h('span', { class: 'muted small' }, 'Appeals waiting'))));
-      var tabs = h('div', { class: 'tabs', role: 'tablist' }, [['accounts', 'Accounts'], ['appeals', 'Appeals' + (pend.length ? ' (' + pend.length + ')' : '')], ['chats', 'Coach chats'], ['photos', 'Photos' + (photoOpen() ? ' (' + photoOpen() + ')' : '')]].map(function (t) {
+      var tabs = h('div', { class: 'tabs', role: 'tablist' }, [['accounts', 'Accounts'], ['appeals', 'Appeals' + (pend.length ? ' (' + pend.length + ')' : '')], ['chats', 'Coach chats'], ['photos', 'Photos' + (photoOpen() ? ' (' + photoOpen() + ')' : '')], ['early', 'Early access' + (early.list ? ' (' + early.list.length + ')' : '')]].map(function (t) {
         return h('button', { type: 'button', role: 'tab', class: 'tab' + (state.tab === t[0] ? ' on' : ''), 'aria-selected': state.tab === t[0] ? 'true' : 'false', 'data-tab': t[0], onclick: function () { state.tab = t[0]; paint(cache() || c); } }, t[1]);
       }));
       body.appendChild(tabs);
@@ -176,6 +177,7 @@
       if (state.tab === 'accounts') accountsTab(panel, rows, fresh, week);
       else if (state.tab === 'appeals') appealsTab(panel, c, rows);
       else if (state.tab === 'photos') photosTab(panel);
+      else if (state.tab === 'early') earlyTab(panel);
       else chatsTab(panel, c, rows);
     }
 
@@ -320,6 +322,47 @@
         photoAct(rep, 'ban', { days: dur.value ? parseInt(dur.value, 10) : undefined, note: note.value }, function () { close(); F.toast('Banned.'); after(); }, function (m) { go.disabled = false; err.textContent = m; err.hidden = false; });
       } }, 'Ban');
       close = F.sheet('Ban ' + rep.email, h('div', { class: 'stack' }, h('p', { class: 'muted' }, 'Their data is kept. They can appeal once, and you can unban them from the Accounts tab.'), h('label', { class: 'field' }, h('span', { class: 'lbl' }, 'How long'), dur), h('label', { class: 'field' }, h('span', { class: 'lbl' }, 'Note (shown to them)'), note), err, go));
+    }
+    function earlyApi(method, body) {
+      return window.sb.api('/api/waitlist' + (method === 'GET' ? '?list=1' : ''), method, body);
+    }
+    function earlyTab(panel) {
+      if (early.list === null) {
+        panel.appendChild(h('div', { class: 'card' }, h('p', { class: 'muted' }, 'Loading applications...')));
+        earlyApi('GET').then(function (r) {
+          if (r.ok && r.data) { early.list = r.data.applications || []; early.smtp = r.data.smtp !== false; early.err = ''; } else early.err = 'Could not load the applications.';
+          if (state.tab === 'early') paint(cache());
+        }, function () { early.err = 'Could not load the applications.'; early.list = early.list || []; if (state.tab === 'early') paint(cache()); });
+        return;
+      }
+      var L = early.list, conf = L.filter(function (a) { return a.confirmedAt; }), wait = conf.filter(function (a) { return !a.approvedAt; });
+      var planName = { calisthenics: 'Calisthenics', gym: 'Gym', weight_loss: 'Weight loss' };
+      function reload() { early.list = null; paint(cache()); }
+      function act(body, msg) { earlyApi('POST', body).then(function (r) { if (r.ok) { F.toast(msg); reload(); } else F.toast((r.data && r.data.error) || 'That did not work. Nothing was changed.', 'error'); }, function () { F.toast('That did not work. Nothing was changed.', 'error'); }); }
+      panel.appendChild(h('div', { class: 'grid3 admin-stats' },
+        h('div', { class: 'card tile' }, h('strong', null, String(L.length)), h('span', { class: 'muted small' }, 'Applied')),
+        h('div', { class: 'card tile' }, h('strong', null, String(conf.length)), h('span', { class: 'muted small' }, 'Email confirmed')),
+        h('div', { class: 'card tile' + (wait.length ? ' hot' : '') }, h('strong', null, String(wait.length)), h('span', { class: 'muted small' }, 'Waiting for approval'))));
+      if (early.err) panel.appendChild(h('div', { class: 'error' }, early.err));
+      if (!early.smtp) panel.appendChild(h('div', { class: 'card' }, h('p', { class: 'muted small' }, 'Email sending is not set up yet (SMTP settings missing in Vercel). People cannot apply until it is.')));
+      panel.appendChild(h('div', { class: 'row gap wrap' },
+        h('button', { class: 'btn', type: 'button', id: 'ea-approve', disabled: !wait.length, onclick: function () { act({ action: 'approve', count: 20 }, 'Approved and emailed their access link.'); } }, 'Approve next ' + Math.min(20, wait.length)),
+        h('button', { class: 'btn ghost', type: 'button', onclick: reload }, 'Refresh')));
+      if (!L.length) { panel.appendChild(h('div', { class: 'card empty stack' }, h('h3', null, 'No applications yet'), h('p', { class: 'muted' }, 'Applications from the landing page appear here. People must confirm their email first. Approving sends their access link; their account then lasts 7 days.'))); return; }
+      L.forEach(function (a) {
+        var st = a.account ? (a.account.blocked ? 'Week ended, blocked' : 'Active, ' + Math.max(0, Math.ceil((a.account.endsAt - Date.now()) / 86400000)) + ' day(s) left') : a.approvedAt ? 'Approved, no account yet' : a.confirmedAt ? 'Confirmed' : 'Email not confirmed';
+        var btns = [];
+        if (a.confirmedAt && !a.approvedAt) btns.push(h('button', { class: 'btn small', type: 'button', onclick: function () { act({ action: 'approve', emails: [a.email] }, 'Approved.'); } }, 'Approve'));
+        if (a.account) {
+          btns.push(h('button', { class: 'btn small', type: 'button', onclick: function () { if (window.confirm('Mark ' + a.email + ' as paid and make them a full member?')) act({ action: 'activate', email: a.email }, 'Activated as a full member.'); } }, 'Mark paid'));
+          btns.push(h('button', { class: 'btn small ghost', type: 'button', onclick: function () { act({ action: 'extend', email: a.email, days: 7 }, '7 more days added.'); } }, '+7 days'));
+          if (!a.account.blocked) btns.push(h('button', { class: 'btn small danger', type: 'button', onclick: function () { if (window.confirm('Block ' + a.email + ' now?')) act({ action: 'end', email: a.email }, 'Blocked.'); } }, 'End now'));
+        }
+        panel.appendChild(h('div', { class: 'card stack' },
+          h('div', { class: 'row between wrap gap' }, h('strong', null, a.name + ' · ' + a.email), h('span', { class: 'pill ' + (a.account && a.account.blocked ? 'bad' : 'accent') }, st)),
+          h('p', { class: 'muted small' }, (planName[a.plan] || a.plan) + ' plan · applied ' + ago(a.at) + (a.consent ? ' · agreed to the launch email' : '')),
+          btns.length ? h('div', { class: 'row gap wrap' }, btns) : null));
+      });
     }
     function photosTab(panel) {
       if (photos.list === null) {
