@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 
 const TITLE = 'STRIVON | AI Workout Planner & Fitness Coach App';
-const DESC = 'STRIVON builds a workout and meal plan around your body, equipment and week. Track progress, log food and train with an AI coach. Free to start.';
+const DESC = 'STRIVON builds a workout and meal plan around your body, equipment and week. Track progress, log food and train with an AI coach. Apply for early access.';
 const CONTACT = 'mailto:contact@strivon.site';
 
 const ico = (d) => `<svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -29,8 +29,29 @@ const SHOW = [
   ['coach', 'Coach', 'Ask, with your plan in view.', 'The coach works from your goal, schedule, equipment and logged workouts, so questions about training, food or recovery start from your data.', 'The STRIVON coach screen with suggested questions']
 ];
 
+const FAQ = [
+  ['What is STRIVON?', 'STRIVON is a fitness web app that builds a personalized workout plan and meal plan around your goal, schedule and equipment, then tracks your training, food and progress in one place. It also includes an AI coach that answers using your plan and logged workouts.'],
+  ['Is STRIVON an AI workout planner?', 'Yes. Training plans are built by AI from your goal, experience level, available equipment and weekly schedule. You can swap an exercise or switch a session to a shorter version when time is tight.'],
+  ['Can I track nutrition and food with STRIVON?', 'Yes. STRIVON estimates daily calorie and macro targets from your profile and includes a searchable food log, water tracking and a meal photo scan to speed up logging.'],
+  ['Does STRIVON have an exercise library?', 'Yes. Exercises come with clear instructions, and selected movements have a rotatable 3D demonstration with the working muscles highlighted.'],
+  ['Is STRIVON available now?', 'STRIVON is in early access. Apply on this page, choose a plan and confirm your email. Early access lasts 7 days, then you choose a paid plan to keep your account.'],
+  ['Is STRIVON medical advice?', 'No. STRIVON gives general fitness guidance only. Talk to a doctor before starting a new training or nutrition programme, and stop if something hurts.']
+];
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const FAQ_HTML = `<section class="faq" id="faq" aria-labelledby="h-faq"><div class="wrap faq-in"><header class="sec-head rv"><p class="kick">Questions</p><h2 id="h-faq">About STRIVON.</h2></header><div class="faq-list rv">${FAQ.map(([q, a]) => `<details class="faq-q"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>
+`;
+
 export function buildLanding({ SITE, MARK, outFile = 'public/index.html' }) {
-  const LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'STRIVON', url: `${SITE}/`, description: DESC, applicationCategory: 'HealthApplication', operatingSystem: 'Web', image: `${SITE}/img/og-strivon.jpg` });
+  const LD = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'STRIVON', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/app/icons/icon-512.png`, width: 512, height: 512 }, image: `${SITE}/img/og-strivon.jpg`, description: 'STRIVON is a fitness platform with AI-built workout plans, nutrition tracking and progress tracking.', email: 'contact@strivon.site', contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'contact@strivon.site' } },
+      { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'STRIVON', description: DESC, inLanguage: 'en', publisher: { '@id': `${SITE}/#org` } },
+      { '@type': 'WebPage', '@id': `${SITE}/#webpage`, url: `${SITE}/`, name: TITLE, description: DESC, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#app` }, primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE}/img/og-strivon.jpg` }, inLanguage: 'en' },
+      { '@type': 'WebApplication', '@id': `${SITE}/#app`, name: 'STRIVON', url: `${SITE}/`, description: DESC, applicationCategory: 'HealthApplication', operatingSystem: 'Web', browserRequirements: 'Requires JavaScript and a modern browser', image: `${SITE}/img/og-strivon.jpg`, publisher: { '@id': `${SITE}/#org` }, featureList: ['AI-generated personalized workout plans', 'Custom training programs', 'Exercise library with instructions and 3D demonstrations', 'Nutrition tracking with calorie and macro targets', 'Meal photo scan for food logging', 'Fitness progress tracking, personal records and streaks', 'AI fitness coach that uses your plan and logged workouts'] },
+      { '@type': 'FAQPage', '@id': `${SITE}/#faq`, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
+    ]
+  });
   const brand = `<a class="brand" href="/" aria-label="STRIVON home"><span class="mark">${MARK.replace(/^<span[^>]*>|<\/span>$/g, '')}</span><span class="word">STRIVON</span></a>`;
 
   const html = `<!doctype html>
@@ -64,7 +85,7 @@ export function buildLanding({ SITE, MARK, outFile = 'public/index.html' }) {
 
 <section class="intro" aria-labelledby="h-intro"><div class="wrap intro-grid">
 <h2 id="h-intro" class="rv"><span>Your training.</span><span>Your progress.</span><span class="hot">Your STRIVON.</span></h2>
-<div class="intro-copy rv"><p>STRIVON turns scattered training into one clear routine. You set a goal, get a plan built around your week and your equipment, and log each session as you go.</p><p>Over time the numbers do the talking: how consistent you have been, what you have lifted and where you are improving. No noise, just what moves you forward.</p></div>
+<div class="intro-copy rv"><p>STRIVON is an AI workout planner and fitness coach that turns scattered training into one clear routine. You set a goal, get a personalized workout plan built around your week and your equipment, and log each session as you go.</p><p>Alongside training it handles nutrition tracking and body measurements, so fitness progress lives in one place: how consistent you have been, what you have lifted and where you are improving. No noise, just what moves you forward.</p></div>
 </div></section>
 
 <section class="feat" id="features" aria-labelledby="h-feat"><div class="wrap">
@@ -107,6 +128,7 @@ ${SHOW.map((s, i) => `<button class="tab${i === 0 ? ' on' : ''}" type="button" r
 </ul></div>
 </div></section>
 
+${FAQ_HTML}
 <section class="apply" id="apply" aria-labelledby="h-apply"><div class="wrap apply-in">
 <p class="kick rv">Early access</p>
 <h2 id="h-apply" class="rv">Get in early.<br><span class="hot">Pick your plan.</span></h2>

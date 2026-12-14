@@ -1,4 +1,44 @@
+# STRIVON robots.txt
+# Public pages (home, plans, legal) are open to all search and AI-search crawlers.
+# The signed-in app, the API and the admin area are private.
+
 User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /api/
+Disallow: /admin
+Disallow: /account
+Disallow: /login.html
+Disallow: /signup.html
+Disallow: /forgot.html
+Disallow: /reset.html
+
+# Search engines
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /app/
+Disallow: /api/
+Disallow: /admin
+Disallow: /account
+Disallow: /login.html
+Disallow: /signup.html
+Disallow: /forgot.html
+Disallow: /reset.html
+
+# AI search and assistant crawlers (ChatGPT Search, Perplexity, Claude, Gemini)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
 Allow: /
 Disallow: /app/
 Disallow: /api/

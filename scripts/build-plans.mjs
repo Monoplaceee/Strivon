@@ -19,7 +19,8 @@ const foot = `<footer class="pl-foot"><div class="pl-wrap"><p><strong>STRIVON</s
 for (const p of PLANS) {
   const path = `/plans/${p.slug}.html`;
   const ld = JSON.stringify([
-    { '@context': 'https://schema.org', '@type': 'Article', headline: p.title.replace(' | STRIVON', ''), description: p.desc, author: { '@type': 'Organization', name: 'STRIVON' }, publisher: { '@type': 'Organization', name: 'STRIVON', url: SITE + '/' }, mainEntityOfPage: SITE + path, image: SITE + '/img/og-strivon.jpg' },
+    { '@context': 'https://schema.org', '@type': 'Article', headline: p.title.replace(' | STRIVON', ''), description: p.desc, author: { '@type': 'Organization', name: 'STRIVON' }, publisher: { '@type': 'Organization', name: 'STRIVON', url: SITE + '/' }, mainEntityOfPage: SITE + path, image: SITE + '/img/og-strivon.jpg', datePublished: '2026-12-13', dateModified: '2026-12-14' },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Plans', '/plans/'], [p.short, path]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
   ]);
   const _days = p.schedule.map((d) => `<section class="pl-day"><h3>${esc(d.day)}</h3><div class="pl-tw"><table><thead><tr><th scope="col">Exercise</th><th scope="col">Sets</th><th scope="col">Reps or time</th></tr></thead><tbody>${d.rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div></section>`).join('');
@@ -45,9 +46,13 @@ ${p.care ? `<aside class="pl-care"><h2>Before you start</h2><p>${esc(p.care)}</p
 }
 
 const cards = PLANS.map((p) => `<a class="pl-card" href="/plans/${p.slug}.html"><span class="pl-kick">${esc(p.tag)}</span><h2>${esc(p.name)}</h2><p>${esc(p.intro)}</p><ul><li>${esc(p.days)}</li><li>${esc(p.time)}</li><li>${esc(p.level)}</li></ul><span class="pl-more">See the plan &rarr;</span></a>`).join('');
-const idxDesc = 'Three free training plans, the same for everyone: calisthenics, gym and weight loss. Pick the one that fits your goal and apply for early access.';
-writeFileSync('public/plans/index.html', `${head('Free Workout Plans: Calisthenics, Gym and Weight Loss | STRIVON', idxDesc, '/plans/')}
+const idxLd = JSON.stringify([
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'STRIVON workout plans', url: SITE + '/plans/', isPartOf: { '@type': 'WebSite', name: 'STRIVON', url: SITE + '/' }, mainEntity: { '@type': 'ItemList', itemListElement: PLANS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `${SITE}/plans/${p.slug}.html` })) } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Plans', '/plans/']].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }
+]);
+const idxDesc = 'Three structured workout plans, the same for everyone: calisthenics, gym and weight loss. See each week at a glance, then apply for early access to get the full plan.';
+writeFileSync('public/plans/index.html', `${head('Workout Plans: Calisthenics, Gym and Weight Loss | STRIVON', idxDesc, '/plans/')}
 ${top}
 <main id="main" class="pl-wrap pl-art"><p class="pl-kick">Choose your plan</p><h1>Three plans. Pick the one that fits you.</h1><p class="pl-lead">Every plan is the same for everyone. Choose one, apply for early access and confirm your email to get the full plan.</p><div class="pl-cards">${cards}</div>
-<aside class="pl-cta"><h2>Join the early-access list</h2><p>Confirmed members get a founding-member discount when paid features launch and an email on release day.</p><a class="pl-btn" href="/#apply">Apply for early access &rarr;</a></aside></main>${foot}`);
+<aside class="pl-cta"><h2>Join the early-access list</h2><p>Confirmed members get a founding-member discount when paid features launch and an email on release day.</p><a class="pl-btn" href="/#apply">Apply for early access &rarr;</a></aside></main>${foot.replace('</body></html>', `<script type="application/ld+json">${idxLd}</script></body></html>`)}`);
 console.log('plan pages built');

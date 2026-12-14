@@ -1,6 +1,6 @@
 # STRIVON
 
-> STRIVON is a free AI workout planner and fitness coach web app. It builds a workout and meal plan around your body, your equipment and your week, then tracks your progress.
+> STRIVON is an AI workout planner and fitness coach web app. It builds a workout and meal plan around your body, your equipment and your week, then tracks your progress.
 
 STRIVON is currently in early access, so the app itself is open to invited users only. General fitness guidance only, not medical advice.
 
@@ -34,6 +34,6 @@ STRIVON is currently in early access, so the app itself is open to invited users
 
 - Name: STRIVON (always written in capital letters)
 - Website: https://strivon.site/
-- Price: free to start, no credit card needed
+- Pricing: early access lasts 7 days, then a paid plan is needed to keep an account. Paid pricing has not been announced yet.
 - Minimum age: 15
 - Platform: web app that works in any modern browser and can be added to a phone home screen
