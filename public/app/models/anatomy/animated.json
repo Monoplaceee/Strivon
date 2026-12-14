@@ -372,12 +372,6 @@
 "app": true
 },
 {
-"id": "side_plank",
-"name": "Side Plank",
-"timed": false,
-"app": true
-},
-{
 "id": "bicycle_crunch",
 "name": "Bicycle Crunch",
 "timed": false,
@@ -492,12 +486,6 @@
 "app": true
 },
 {
-"id": "side_plank_hip_dip",
-"name": "Side Plank Hip Dip",
-"timed": false,
-"app": true
-},
-{
 "id": "scissor_kick",
 "name": "Scissor Kick",
 "timed": false,
@@ -524,12 +512,6 @@
 {
 "id": "floor_back_extension",
 "name": "Floor Back Extension",
-"timed": false,
-"app": true
-},
-{
-"id": "prone_leg_curl",
-"name": "Prone Leg Curl",
 "timed": false,
 "app": true
 },
@@ -576,12 +558,6 @@
 "app": true
 },
 {
-"id": "seated_leg_extension_bw",
-"name": "Seated Knee Extension",
-"timed": false,
-"app": true
-},
-{
 "id": "supported_calf_raise",
 "name": "Supported Calf Raise",
 "timed": false,
@@ -590,18 +566,6 @@
 {
 "id": "low_impact_jack",
 "name": "Low-Impact Jack",
-"timed": false,
-"app": true
-},
-{
-"id": "squat_punch",
-"name": "Squat and Punch",
-"timed": false,
-"app": true
-},
-{
-"id": "side_plank_leg_lift",
-"name": "Side Plank Leg Lift",
 "timed": false,
 "app": true
 },
@@ -684,12 +648,6 @@
 "app": true
 },
 {
-"id": "side_plank_knee",
-"name": "Side Plank on Knee",
-"timed": false,
-"app": true
-},
-{
 "id": "reverse_crunch_pulse",
 "name": "Reverse Crunch Pulse",
 "timed": false,
@@ -728,6 +686,42 @@
 {
 "id": "cross_jack",
 "name": "Cross Jack",
+"timed": false,
+"app": true
+},
+{
+"id": "db_curl",
+"name": "Dumbbell Curl",
+"timed": false,
+"app": true
+},
+{
+"id": "hammer_curl",
+"name": "Hammer Curl",
+"timed": false,
+"app": true
+},
+{
+"id": "db_shoulder_press",
+"name": "Dumbbell Shoulder Press",
+"timed": false,
+"app": true
+},
+{
+"id": "db_lateral_raise",
+"name": "Dumbbell Lateral Raise",
+"timed": false,
+"app": true
+},
+{
+"id": "db_front_raise",
+"name": "Dumbbell Front Raise",
+"timed": false,
+"app": true
+},
+{
+"id": "db_upright_row",
+"name": "Dumbbell Upright Row",
 "timed": false,
 "app": true
 }

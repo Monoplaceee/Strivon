@@ -64,6 +64,52 @@ VARIANTS.doorframe_row = (() => {
     blurb: 'Hold both sides of a solid door frame with your feet near the door and lean back with straight arms. Pull your chest toward the frame, squeeze your shoulder blades, then lean back and repeat. Make sure the frame is sturdy.' });
 })();
 
+/* Dumbbell exercises: both arms, a real dumbbell in each hand (handle and two plates), every position comes from the arm solver so the hands always hold the weight. */
+const GREY = 0x8d9097;
+const HAND = { l: null, r: null };
+const dumbbells = (axis) => ({ V }) => {
+  const boxes = [];
+  for (const s of ['l', 'r']) {
+    const h = HAND[s]; if (!h) continue;
+    if (axis === 'x') { boxes.push(BOX(h, [0.15, 0.032, 0.032], 0, GREY), BOX(V(h.x - 0.085, h.y, h.z), [0.05, 0.12, 0.12], 0, GREY), BOX(V(h.x + 0.085, h.y, h.z), [0.05, 0.12, 0.12], 0, GREY)); }
+    else { boxes.push(BOX(h, [0.032, 0.032, 0.15], 0, GREY), BOX(V(h.x, h.y, h.z - 0.085), [0.12, 0.12, 0.05], 0, GREY), BOX(V(h.x, h.y, h.z + 0.085), [0.12, 0.12, 0.05], 0, GREY)); }
+  }
+  return { boxes };
+};
+/* one smooth rep: ready, lift against the weight, squeeze, lower slowly */
+const repK = (c) => (c < 0.5 ? 0 : c < 1.8 ? sm((c - 0.5) / 1.3) : c < 2.4 ? 1 : c < 4.1 ? 1 - sm((c - 2.4) / 1.7) : 0);
+const dbScript = (T, labs, intro) => ({ T, intro, f: (c) => { const k = repK(c % T); const p = c % T; return { k, label: p < 0.5 ? labs[0] : p < 1.8 ? labs[1] : p < 2.4 ? labs[2] : labs[3] }; } });
+const lerp = (a, b, k) => a + (b - a) * k;
+const elbowArm = (V, S, U, F, m, th, pole, pal, curl, hand) => { const E = S.clone().add(V(m * 0.03, -U, 0.03)), T = E.clone().add(V(-m * 0.02, -F * Math.cos(th), F * Math.sin(th))); return { T, pole, pal, curl, dir: V(0, -Math.cos(th), Math.sin(th)), hand }; };
+const mkDb = (name, label, axis, T, labs, intro, blurb, armsFn, camOpt) => {
+  const v = mk({ name, label, script: dbScript(T, labs, intro), blurb, camera: camOpt,
+    arms2: (c) => { const out = {}; for (const s of ['l', 'r']) { const m = s === 'l' ? 1 : -1, a = armsFn(c, s, m); out[s] = { T: a.T, pole: a.pole, pal: a.pal, curl: a.curl }; HAND[s] = a.T.clone().add(a.dir.clone().multiplyScalar(0.055)); } return out; },
+    equip: dumbbells(axis) });
+  return v;
+};
+/* curl: elbows stay at the sides, palms turn up as the weights come to the shoulders */
+VARIANTS.db_curl = mkDb('Dumbbell Curl', 'Curl the dumbbells up', 'x', 5, ['Arms by your sides, palms forward', 'Curl up without swinging', 'Squeeze at the top', 'Lower slowly'], 'Stand tall, a dumbbell in each hand, palms facing forward',
+  'Stand tall with a dumbbell in each hand, palms forward and elbows tucked at your sides. Curl the weights up toward your shoulders without swinging, squeeze at the top, then lower slowly all the way down.',
+  ({ V, sp, S, U, F }, s, m) => { const th = lerp(6, 142, sp.k) * D2R; return elbowArm(V, S[s], U, F, m, th, V(m * 0.15, -1, -0.35), V(0, Math.sin(th), Math.cos(th)), 1.3); });
+VARIANTS.hammer_curl = mkDb('Hammer Curl', 'Curl with your thumbs up', 'z', 5, ['Arms by your sides, palms facing in', 'Curl up, thumbs to the ceiling', 'Squeeze at the top', 'Lower slowly'], 'Stand tall, dumbbells at your sides, palms facing your legs',
+  'Hold the dumbbells with your palms facing each other, like hammers. Keep your elbows at your sides and curl the weights up with your thumbs on top, squeeze, then lower slowly.',
+  ({ V, sp, S, U, F }, s, m) => { const th = lerp(6, 142, sp.k) * D2R; return elbowArm(V, S[s], U, F, m, th, V(m * 0.15, -1, -0.35), V(-m, 0, 0.05), 1.3); });
+/* shoulder press: from shoulder height with elbows out, press straight up, lower back to the shoulders */
+VARIANTS.db_shoulder_press = mkDb('Dumbbell Shoulder Press', 'Press the dumbbells overhead', 'x', 5, ['Dumbbells at shoulder height, palms forward', 'Press straight up', 'Lock out overhead', 'Lower under control'], 'Dumbbells at your shoulders, palms facing forward',
+  'Start with the dumbbells at shoulder height, palms facing forward and elbows slightly in front of you. Press straight up until your arms are almost straight, keep your ribs down, then lower the weights back to your shoulders.',
+  ({ V, sp, S, U, F }, s, m) => { const k = sp.k, L = U + F; const T = S[s].clone().add(V(m * lerp(0.2, 0.09, k), lerp(0.05, L * 0.97, k), lerp(0.07, 0.0, k))); return { T, pole: V(m * lerp(0.9, 0.25, k), lerp(-0.6, -0.9, k), lerp(-0.1, -0.45, k)), pal: V(0, 0, 1), curl: 1.3, dir: V(0, 1, 0) }; });
+/* lateral raise: arms out to the sides up to shoulder height, a soft bend in the elbows */
+VARIANTS.db_lateral_raise = mkDb('Dumbbell Lateral Raise', 'Raise your arms out to the sides', 'z', 5, ['Dumbbells at your sides', 'Raise out to the sides', 'Hold at shoulder height', 'Lower slowly'], 'Stand tall, dumbbells at your sides',
+  'Stand tall with a dumbbell in each hand and a soft bend in your elbows. Raise your arms out to the sides until they are level with your shoulders, as if pouring water from a jug, then lower slowly.',
+  ({ V, sp, S, U, F }, s, m) => { const a = lerp(4, 86, sp.k) * D2R, L = (U + F) * 0.93; const T = S[s].clone().add(V(m * (0.06 + L * Math.sin(a)), -L * Math.cos(a), 0.04)); return { T, pole: V(m * 0.3, -1, -0.5), pal: V(-m * (1 - sp.k * 0.8), -sp.k, 0).normalize(), curl: 1.3, dir: V(m * Math.sin(a), -Math.cos(a), 0) }; });
+VARIANTS.db_front_raise = mkDb('Dumbbell Front Raise', 'Raise the dumbbells to the front', 'x', 5, ['Dumbbells in front of your thighs', 'Raise to shoulder height', 'Hold at the top', 'Lower slowly'], 'Stand tall, dumbbells in front of your thighs',
+  'Hold the dumbbells in front of your thighs. With a soft bend in your elbows raise both arms straight in front of you to shoulder height, hold for a moment, then lower slowly without leaning back.',
+  ({ V, sp, S, U, F }, s, m) => { const a = lerp(4, 86, sp.k) * D2R, L = (U + F) * 0.93; const T = S[s].clone().add(V(m * 0.05, -L * Math.cos(a), 0.05 + L * Math.sin(a))); return { T, pole: V(m * 0.2, -1, -0.2), pal: V(0, -1, 0.1), curl: 1.3, dir: V(0, -Math.cos(a), Math.sin(a)) }; });
+/* upright row: weights slide up the body to chest height, elbows out and above the wrists */
+VARIANTS.db_upright_row = mkDb('Dumbbell Upright Row', 'Pull the dumbbells up to your chest', 'x', 5, ['Dumbbells in front of your thighs', 'Pull up, elbows lead', 'Pause at chest height', 'Lower slowly'], 'Stand tall, dumbbells in front of your thighs, palms facing you',
+  'Hold the dumbbells in front of your thighs, palms facing you. Pull them up close to your body to chest height, leading with your elbows and keeping them above your wrists. Pause, then lower slowly.',
+  ({ V, sp, S, U, F }, s, m) => { const k = sp.k, L = U + F; const T = S[s].clone().add(V(m * lerp(0.1, 0.08, k), -L * lerp(0.95, 0.38, k), lerp(0.1, 0.13, k))); return { T, pole: V(m * lerp(0.2, 1, k), lerp(-1, -0.15, k), -0.25), pal: V(0, 0, -1), curl: 1.3, dir: V(0, 0.2, 0) }; });
+
 export const CFG = Object.assign({}, SQUAT, { id: 'armwork' });
 export function makeExercise(THREE, rig, skin, opts = {}) {
   opts = Object.assign({}, opts);
