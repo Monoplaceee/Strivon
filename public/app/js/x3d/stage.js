@@ -26,15 +26,15 @@ export function createStage(host, exId, opt) {
     if (!renderer || !renderer.getContext()) { if (opt.onFail) opt.onFail('3D view is not available on this device or browser. The exercise information below still works.'); return; }
     S.glOK = true;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, /Mobi|iPhone|iPad|Android/i.test(navigator.userAgent) ? 1.75 : 2));
-    renderer.setClearColor(0x0c0e12, 1);
+    renderer.setClearColor(0x0a0a0a, 1);
     host.appendChild(renderer.domElement);
     renderer.domElement.setAttribute('role', 'img');
     renderer.domElement.setAttribute('aria-label', '3D anatomy model' + (anim ? ' doing ' : ' for ') + ex.name + '. Drag to rotate, pinch or scroll to zoom.');
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f4c, 1.0));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x3c3c3c, 1.0));
     const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(2.4, 4, 3); scene.add(key);
-    const rim = new THREE.DirectionalLight(0x9fb4ff, 0.55); rim.position.set(-3, 2.5, -3); scene.add(rim);
+    const rim = new THREE.DirectionalLight(0xe6e6e6, 0.55); rim.position.set(-3, 2.5, -3); scene.add(rim);
     fig = createFigure(); scene.add(fig.root);
     eq = createEquipment(fig); scene.add(eq.group);
     fig.setStates(states); fig.setMode(opt.mode || 'anatomy');

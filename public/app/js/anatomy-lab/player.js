@@ -36,9 +36,9 @@ export async function openExercise(LAB, host, status, id = 'pushup', meta = null
     status('Measuring floor contact on the model...'); await new Promise((r) => setTimeout(r, 40));
     LAB.skinForCal = skin;
     /* floor and shadows */
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(2.6, 64), new THREE.MeshStandardMaterial({ color: 0x161a22, roughness: 0.95, metalness: 0 }));
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(2.6, 64), new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.95, metalness: 0 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; floor.receiveShadow = true; floor.visible = false; scene.add(floor); LAB.floor = floor;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.215, 96), new THREE.MeshBasicMaterial({ color: 0x2a303c })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0; ring.visible = false; scene.add(ring); LAB.ring = ring;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.215, 96), new THREE.MeshBasicMaterial({ color: 0x2e2e2e })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0; ring.visible = false; scene.add(ring); LAB.ring = ring;
     const key = LAB.keyLight; key.castShadow = true; const lite = /Mobi|iPhone|iPad|Android/i.test(navigator.userAgent) || new URLSearchParams(location.search).get('embed') === '1'; key.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048); const sc = key.shadow.camera; sc.left = -2; sc.right = 2; sc.top = 2; sc.bottom = -2; sc.near = 0.5; sc.far = 12; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
     LAB.renderer.shadowMap.enabled = true; LAB.renderer.shadowMap.type = lite ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     meshes.forEach((m) => { m.material.needsUpdate = true; });
@@ -49,7 +49,7 @@ export async function openExercise(LAB, host, status, id = 'pushup', meta = null
   LAB.floor.visible = true; LAB.ring.visible = true;
   const cam = X.camera; const fitDistance = () => { const tv = Math.tan(LAB.camera.fov * Math.PI / 360); return Math.max(2.6, cam.halfLength * 1.12 / (tv * Math.max(0.5, LAB.camera.aspect)), (cam.halfHeight || 0) * 1.12 / tv); }; LAB.controls.target.set(...cam.target); LAB.controls.minDistance = 1.2; LAB.controls.maxDistance = 9; LAB.controls.maxPolarAngle = Math.PI / 2 - 0.02;
   LAB.camera.position.set(...cam.target).add(new THREE.Vector3(1, 0.12, 0).normalize().multiplyScalar(fitDistance())); LAB.camera.lookAt(LAB.controls.target); LAB.camera.near = 0.05; LAB.camera.updateProjectionMatrix();
-  LAB.setView('side', false);
+  LAB.setView(X.camera && X.camera.view === 'front' ? 'front' : 'side', false);
 
   /* UI */
   host.textContent = ''; host.hidden = false;
@@ -88,8 +88,8 @@ export async function openExercise(LAB, host, status, id = 'pushup', meta = null
   LAB.props = LAB.props || new THREE.Group(); scene.add(LAB.props);
   let lastEq = null; if (!LAB.fadeHook) { LAB.fadeHook = true; LAB.controls.addEventListener('change', () => { if (LAB.drawLast) LAB.drawLast(); }); }
   const drawProps = (eq) => {
-    const boxes = eq && eq.boxes || []; while (LAB.props.children.length < boxes.length) { const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: 0.8 })); b.castShadow = b.receiveShadow = true; LAB.props.add(b); }
-    LAB.props.children.forEach((b, i) => { const q = boxes[i]; b.visible = !!q; if (!q || !push.T) return; { const col = q.color === undefined ? 0x3a3f4a : q.color; if (b.material.color.getHex() !== col) b.material.color.setHex(col); } const k = push.st.k, c = push.T(new THREE.Vector3(...q.c)); b.position.copy(c); b.scale.set(q.s[0] * k, q.s[1] * k, q.s[2] * k); b.rotation.set(q.rotX || 0, 0, 0); if (q.s[1] * k > 1.2 && q.fade !== false) { const behind = LAB.camera.position.z < b.position.z - q.s[2] * k / 2 - 0.05; if (!b.material.transparent) { b.material.transparent = true; b.material.needsUpdate = true; } b.material.opacity = behind ? 0.1 : 1; b.material.depthWrite = !behind; } else if (q.near) { const nr = LAB.camera.position.x * c.x > 0 && Math.abs(LAB.camera.position.x) > Math.abs(LAB.camera.position.z); if (!b.material.transparent) { b.material.transparent = true; b.material.needsUpdate = true; } b.material.opacity = nr ? 0.12 : 1; b.material.depthWrite = !nr; } });
+    const boxes = eq && eq.boxes || []; while (LAB.props.children.length < boxes.length) { const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.8 })); b.castShadow = b.receiveShadow = true; LAB.props.add(b); }
+    LAB.props.children.forEach((b, i) => { const q = boxes[i]; b.visible = !!q; if (!q || !push.T) return; { const col = q.color === undefined ? 0x3a3a3a : q.color; if (b.material.color.getHex() !== col) b.material.color.setHex(col); } const k = push.st.k, c = push.T(new THREE.Vector3(...q.c)); b.position.copy(c); b.scale.set(q.s[0] * k, q.s[1] * k, q.s[2] * k); b.rotation.set(q.rotX || 0, 0, 0); if (q.s[1] * k > 1.2 && q.fade !== false) { const behind = LAB.camera.position.z < b.position.z - q.s[2] * k / 2 - 0.05; if (!b.material.transparent) { b.material.transparent = true; b.material.needsUpdate = true; } b.material.opacity = behind ? 0.1 : 1; b.material.depthWrite = !behind; } else if (q.near) { const nr = LAB.camera.position.x * c.x > 0 && Math.abs(LAB.camera.position.x) > Math.abs(LAB.camera.position.z); if (!b.material.transparent) { b.material.transparent = true; b.material.needsUpdate = true; } b.material.opacity = nr ? 0.12 : 1; b.material.depthWrite = !nr; } });
     lastEq = eq;
   };
   LAB.drawLast = () => { if (lastEq && !host.hidden) { drawProps(lastEq); LAB.invalidate(); } };

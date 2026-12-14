@@ -19,8 +19,8 @@
     loadList().then(function (list) {
       var id = ALIAS[exId] || (list.some(function (x) { return x.id === exId && x.app; }) ? exId : null);
       if (!id || handle.dead || !host.isConnected) return false;
-      var fr = F.h('iframe', { class: 'x3d-embed', title: '3D animation: ' + F.EX[exId].name, src: '/app/anatomy-lab.html?v=17&embed=1&ex=' + encodeURIComponent(exId) + '&anim=' + encodeURIComponent(id), allow: '' });
-      fr.style.cssText = 'width:100%;height:560px;border:1px solid var(--line, #232834);border-radius:16px;background:#0c0e12;display:block;position:absolute;inset:0;opacity:0;transition:opacity .25s';
+      var fr = F.h('iframe', { class: 'x3d-embed', title: '3D animation: ' + F.EX[exId].name, src: '/app/anatomy-lab.html?v=18&embed=1&ex=' + encodeURIComponent(exId) + '&anim=' + encodeURIComponent(id), allow: '' });
+      fr.style.cssText = 'width:100%;height:560px;border:1px solid var(--line, #232834);border-radius:16px;background:#0a0a0a;display:block;position:absolute;inset:0;opacity:0;transition:opacity .25s';
       host.style.cssText += ';position:relative;min-height:560px'; host.appendChild(fr);
       function on(e) { if (e.origin === location.origin && e.source === fr.contentWindow && e.data && e.data.forge3d === 'ready') { fr.style.opacity = '1'; boot.remove(); } }
       window.addEventListener('message', on); handle.off = function () { window.removeEventListener('message', on); };

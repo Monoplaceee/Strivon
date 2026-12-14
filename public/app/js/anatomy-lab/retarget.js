@@ -98,7 +98,7 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
     st.k = (J.hip_l[1] - J.ankle_l[1]) / (DIM.thigh + DIM.shin); st.k = (len('hip_l', 'knee_l') + len('knee_l', 'ankle_l')) / (DIM.thigh + DIM.shin);
     /* camera frame from where the figure goes over the whole movement */
     const lo = V(9, 9, 9), hi = V(-9, -9, -9); for (let u = 0; u <= 1; u += 0.1) { const p = anim.pose(sample(anim, u).p); Object.values(p.segs).forEach((sg2) => { [sg2.a, sg2.b].forEach((q) => { const t = T(q); lo.min(t); hi.max(t); }); }); hi.y = Math.max(hi.y, lo.y + 0.3); }
-    const c = lo.clone().add(hi).multiplyScalar(0.5), ext = hi.clone().sub(lo); CFG.camera = { halfHeight: ext.y / 2 + 0.12, target: [0, Math.max(0.3, c.y), c.z], halfLength: Math.max(0.85, Math.max(ext.z, ext.y * 1.0) / 2 + 0.22), view: 'side' };
+    const c = lo.clone().add(hi).multiplyScalar(0.5), ext = hi.clone().sub(lo); CFG.camera = { halfHeight: ext.y / 2 + 0.12, target: [0, Math.max(0.3, c.y), c.z], halfLength: Math.max(0.85, Math.max(ext.x > ext.z * 1.25 ? ext.x : ext.z, ext.y * 1.0) / 2 + 0.22), view: ext.x > ext.z * 1.25 ? 'front' : 'side' };
     st.prop = null;
     if (exId === 'wall_sit' || exId === 'sit_to_stand' || exId === 'box_squat_chair') {
       let backZ = 9, topMax = 9, bestU = 0; const keep = [];

@@ -126,10 +126,10 @@ async function boot() {
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   } catch (e) { return fail('3D is not available on this device.'); }
-  const host = $('stage'); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, /Mobi|iPhone|iPad|Android/i.test(navigator.userAgent) ? 1.75 : 2)); renderer.setClearColor(0x0c0e12, 1); host.prepend(renderer.domElement);
+  const host = $('stage'); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, /Mobi|iPhone|iPad|Android/i.test(navigator.userAgent) ? 1.5 : 2)); renderer.setClearColor(0x0a0a0a, 1); host.prepend(renderer.domElement);
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(30, 1, 0.05, 40);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f4c, 1.1));
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2.4, 4, 3); scene.add(key); keyLight = key; const rim = new THREE.DirectionalLight(0x9fb4ff, 0.6); rim.position.set(-3, 2.5, -3); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x3c3c3c, 1.1));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2.4, 4, 3); scene.add(key); keyLight = key; const rim = new THREE.DirectionalLight(0xe6e6e6, 0.6); rim.position.set(-3, 2.5, -3); scene.add(rim);
   controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 0.9; controls.maxDistance = 7; controls.target.set(0, 0.88, 0); controls.maxPolarAngle = Math.PI / 2 + 0.2;
   controls.addEventListener('change', () => { dirty = true; });
   camera.position.set(0, 1.0, 3.7); camera.lookAt(controls.target);
@@ -140,9 +140,11 @@ async function boot() {
 
   skinMat = makeSkinMaterial(); briefsMat = makeBriefsMaterial(THREE); eyeMat = new THREE.MeshStandardMaterial({ color: 0xe9e5df, roughness: 0.3 });
   try {
-    const cat = await (await fetch(CATALOG)).json(); cat.forEach((s) => { catalog[s.key] = s; });
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const gltf = await loader.loadAsync(MODEL, (p) => { if (p.total) $('load').textContent = 'Loading anatomy model... ' + Math.round((p.loaded / p.total) * 100) + '%'; });
+    const E = window.__early, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const catP = E && E.cat ? E.cat.catch(() => fetch(CATALOG).then((r) => r.json())) : fetch(CATALOG).then((r) => r.json());
+    const gltfP = (E && E.glb ? E.glb.then((buf) => new Promise((ok, no) => loader.parse(buf.slice(0), '/app/models/anatomy/', ok, no))) : Promise.reject(new Error('no early')))
+      .catch(() => loader.loadAsync(MODEL, (p) => { if (p.total) $('load').textContent = 'Loading anatomy model... ' + Math.round((p.loaded / p.total) * 100) + '%'; }));
+    const [cat, gltf] = await Promise.all([catP, gltfP]); cat.forEach((s) => { catalog[s.key] = s; });
     root = gltf.scene; scene.add(root);
     root.traverse((o) => {
       if (!o.isMesh) return; const key = catalog[o.name] ? o.name : o.name.replace(/_\d+$/, ''), s = catalog[key]; if (!s) return;

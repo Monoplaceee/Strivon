@@ -22,7 +22,8 @@
 "timed": true
 },
 {
-"id": "mountain_climber","app":true,
+"id": "mountain_climber",
+"app": true,
 "name": "Mountain Climber",
 "timed": false
 },
@@ -86,7 +87,8 @@
 "timed": true
 },
 {
-"id": "plank_shoulder_tap","app":true,
+"id": "plank_shoulder_tap",
+"app": true,
 "name": "Plank Shoulder Taps",
 "timed": false
 },
@@ -102,7 +104,8 @@
 "timed": false
 },
 {
-"id": "plank_jack","app":true,
+"id": "plank_jack",
+"app": true,
 "name": "Plank Jacks",
 "timed": true
 },
@@ -124,7 +127,8 @@
 "app": true
 },
 {
-"id": "cross_body_mountain_climber","app":true,
+"id": "cross_body_mountain_climber",
+"app": true,
 "name": "Cross-Body Mountain Climber",
 "timed": true
 },
@@ -180,7 +184,8 @@
 "timed": false
 },
 {
-"id": "narrow_squat","app":true,
+"id": "narrow_squat",
+"app": true,
 "name": "Narrow Squat",
 "timed": false
 },
@@ -190,12 +195,14 @@
 "timed": false
 },
 {
-"id": "tempo_lunge","app":true,
+"id": "tempo_lunge",
+"app": true,
 "name": "Slow-Tempo Reverse Lunge",
 "timed": false
 },
 {
-"id": "mountain_climber_slow","app":true,
+"id": "mountain_climber_slow",
+"app": true,
 "name": "Slow Mountain Climber",
 "timed": true
 },
@@ -235,12 +242,14 @@
 "timed": true
 },
 {
-"id": "twisting_mountain_climber","app":true,
+"id": "twisting_mountain_climber",
+"app": true,
 "name": "Twisting Mountain Climber",
 "timed": true
 },
 {
-"id": "mountain_climber_sprint","app":true,
+"id": "mountain_climber_sprint",
+"app": true,
 "name": "Fast Mountain Climbers",
 "timed": false
 },
@@ -335,6 +344,390 @@
 {
 "id": "doorframe_row",
 "name": "Doorframe Row",
+"timed": false,
+"app": true
+},
+{
+"id": "feet_elevated_pushup",
+"name": "Feet-Elevated Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "superman",
+"name": "Superman",
+"timed": false,
+"app": true
+},
+{
+"id": "calf_raise",
+"name": "Standing Calf Raise",
+"timed": false,
+"app": true
+},
+{
+"id": "dead_bug",
+"name": "Dead Bug",
+"timed": false,
+"app": true
+},
+{
+"id": "side_plank",
+"name": "Side Plank",
+"timed": false,
+"app": true
+},
+{
+"id": "bicycle_crunch",
+"name": "Bicycle Crunch",
+"timed": false,
+"app": true
+},
+{
+"id": "knee_pushup",
+"name": "Knee Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "prone_y_raise",
+"name": "Prone Y Raise",
+"timed": false,
+"app": true
+},
+{
+"id": "jump_squat",
+"name": "Jump Squat",
+"timed": false,
+"app": true
+},
+{
+"id": "cossack_squat",
+"name": "Cossack Squat",
+"timed": false,
+"app": true
+},
+{
+"id": "single_leg_rdl",
+"name": "Single-Leg Romanian Deadlift",
+"timed": false,
+"app": true
+},
+{
+"id": "jumping_jack",
+"name": "Jumping Jacks",
+"timed": false,
+"app": true
+},
+{
+"id": "crunch",
+"name": "Crunch",
+"timed": false,
+"app": true
+},
+{
+"id": "situp",
+"name": "Sit-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "reverse_crunch",
+"name": "Reverse Crunch",
+"timed": false,
+"app": true
+},
+{
+"id": "leg_raise",
+"name": "Lying Leg Raise",
+"timed": false,
+"app": true
+},
+{
+"id": "flutter_kick",
+"name": "Flutter Kick",
+"timed": false,
+"app": true
+},
+{
+"id": "hollow_hold",
+"name": "Hollow Body Hold",
+"timed": true,
+"app": true
+},
+{
+"id": "v_up",
+"name": "V-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "russian_twist",
+"name": "Russian Twist",
+"timed": false,
+"app": true
+},
+{
+"id": "bird_dog",
+"name": "Bird Dog",
+"timed": false,
+"app": true
+},
+{
+"id": "negative_pushup",
+"name": "Slow Negative Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "tuck_jump",
+"name": "Tuck Jump",
+"timed": false,
+"app": true
+},
+{
+"id": "standing_kickback",
+"name": "Standing Glute Kickback",
+"timed": false,
+"app": true
+},
+{
+"id": "side_plank_hip_dip",
+"name": "Side Plank Hip Dip",
+"timed": false,
+"app": true
+},
+{
+"id": "scissor_kick",
+"name": "Scissor Kick",
+"timed": false,
+"app": true
+},
+{
+"id": "boat_hold",
+"name": "Boat Hold",
+"timed": true,
+"app": true
+},
+{
+"id": "star_jump",
+"name": "Star Jump",
+"timed": false,
+"app": true
+},
+{
+"id": "tempo_pushup",
+"name": "Tempo Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "floor_back_extension",
+"name": "Floor Back Extension",
+"timed": false,
+"app": true
+},
+{
+"id": "prone_leg_curl",
+"name": "Prone Leg Curl",
+"timed": false,
+"app": true
+},
+{
+"id": "cross_crunch",
+"name": "Cross-Body Crunch",
+"timed": false,
+"app": true
+},
+{
+"id": "oblique_crunch",
+"name": "Side Crunch",
+"timed": false,
+"app": true
+},
+{
+"id": "single_leg_good_morning",
+"name": "Single-Leg Good Morning",
+"timed": false,
+"app": true
+},
+{
+"id": "side_bend_standing",
+"name": "Standing Side Bend",
+"timed": false,
+"app": true
+},
+{
+"id": "hip_thrust_hold_core",
+"name": "Reverse Tabletop Hold",
+"timed": true,
+"app": true
+},
+{
+"id": "tuck_hold_floor",
+"name": "Floor Tuck Hold",
+"timed": true,
+"app": true
+},
+{
+"id": "decline_pushup_wide",
+"name": "Wide Decline Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "seated_leg_extension_bw",
+"name": "Seated Knee Extension",
+"timed": false,
+"app": true
+},
+{
+"id": "supported_calf_raise",
+"name": "Supported Calf Raise",
+"timed": false,
+"app": true
+},
+{
+"id": "low_impact_jack",
+"name": "Low-Impact Jack",
+"timed": false,
+"app": true
+},
+{
+"id": "squat_punch",
+"name": "Squat and Punch",
+"timed": false,
+"app": true
+},
+{
+"id": "side_plank_leg_lift",
+"name": "Side Plank Leg Lift",
+"timed": false,
+"app": true
+},
+{
+"id": "lying_hip_raise",
+"name": "Vertical Hip Raise",
+"timed": false,
+"app": true
+},
+{
+"id": "bent_over_reverse_fly_bw",
+"name": "Bent-Over Reverse Fly",
+"timed": false,
+"app": true
+},
+{
+"id": "pop_squat",
+"name": "Pop Squat",
+"timed": false,
+"app": true
+},
+{
+"id": "knee_diamond_pushup",
+"name": "Knee Diamond Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "prone_i_raise",
+"name": "Prone I Raise",
+"timed": false,
+"app": true
+},
+{
+"id": "cobra_lift",
+"name": "Cobra Lift",
+"timed": false,
+"app": true
+},
+{
+"id": "superman_pulse",
+"name": "Superman Pulse",
+"timed": false,
+"app": true
+},
+{
+"id": "wide_knee_pushup",
+"name": "Wide Knee Push-Up",
+"timed": false,
+"app": true
+},
+{
+"id": "floor_triceps_extension",
+"name": "Floor Triceps Extension",
+"timed": false,
+"app": true
+},
+{
+"id": "slow_bicycle_crunch",
+"name": "Slow Bicycle Crunch",
+"timed": false,
+"app": true
+},
+{
+"id": "leg_raise_hip_lift",
+"name": "Leg Raise with Hip Lift",
+"timed": false,
+"app": true
+},
+{
+"id": "v_sit_hold",
+"name": "V-Sit Hold",
+"timed": true,
+"app": true
+},
+{
+"id": "tuck_sit_hold",
+"name": "Tuck Sit Hold",
+"timed": true,
+"app": true
+},
+{
+"id": "side_plank_knee",
+"name": "Side Plank on Knee",
+"timed": false,
+"app": true
+},
+{
+"id": "reverse_crunch_pulse",
+"name": "Reverse Crunch Pulse",
+"timed": false,
+"app": true
+},
+{
+"id": "slow_dead_bug",
+"name": "Slow Dead Bug",
+"timed": false,
+"app": true
+},
+{
+"id": "standing_side_crunch",
+"name": "Standing Side Crunch",
+"timed": false,
+"app": true
+},
+{
+"id": "superman_pull_back",
+"name": "Superman Pull-Back",
+"timed": false,
+"app": true
+},
+{
+"id": "scissor_jacks",
+"name": "Scissor Jacks",
+"timed": false,
+"app": true
+},
+{
+"id": "squat_jump_stick",
+"name": "Squat Jump and Stick",
+"timed": false,
+"app": true
+},
+{
+"id": "cross_jack",
+"name": "Cross Jack",
 "timed": false,
 "app": true
 }

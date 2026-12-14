@@ -52,7 +52,7 @@ button.card:active { transform: scale(0.985); }
 .tag { border-radius: 8px; }
 .banner { border-radius: 16px; }
 .bar { border-radius: 99px; height: 8px; overflow: hidden; }
-.bar i { border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #ffd9a8)); transition: width 0.9s var(--ease-out); }
+.bar i { border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #d9d9d9)); transition: width 0.9s var(--ease-out); }
 
 /* buttons and inputs */
 .btn { border-radius: 14px; font-weight: 620; letter-spacing: -0.005em; border-color: var(--edge); background: var(--raised); transition: transform 0.18s var(--ease-out), box-shadow 0.25s, border-color 0.2s, filter 0.2s; }
