@@ -13,6 +13,29 @@ export const SQUAT = {
 const ph = (stand, down, bottom, up, lock) => [{ id: 'stand', label: 'Stand tall', dur: stand }, { id: 'down', label: 'Sit down and back', dur: down }, { id: 'bottom', label: 'Bottom', dur: bottom }, { id: 'up', label: 'Drive up', dur: up }, { id: 'lock', label: 'Stand tall', dur: lock }];
 const sum = (a) => a.reduce((t, p) => t + p.dur, 0);
 const mk = (o) => { const phases = o.phases; return Object.assign({ stance: 0, out: 0, arms: 'forward', depth: 1 }, o, { cfg: { phases, cycle: sum(phases), name: o.name, blurb: o.blurb, camera: Object.assign({}, SQUAT.camera, o.camera || {}) } }); };
+
+/* ---- backpack props: worn on the back, or held in both hands ---- */
+const PACK = 0x5b6f87, PACK2 = 0x44566b, STRAP = 0x2a323b;
+export const packOnBack = ({ V, bones, J, Q }) => {
+  const ch = bones.chest, q = ch.getWorldQuaternion(new Q()), qa = [q.x, q.y, q.z, q.w], P = (x, y, z) => { const p = ch.localToWorld(V(x, y, z).sub(V(...J.spine))); return [p.x, p.y, p.z]; };
+  const boxes = [{ c: P(0, 1.235, -0.222), s: [0.3, 0.4, 0.17], q: qa, color: PACK, fade: false }, { c: P(0, 1.1, -0.31), s: [0.25, 0.15, 0.04], q: qa, color: PACK2, fade: false }];
+  for (const sx of [-0.095, 0.095]) { boxes.push({ c: P(sx, 1.285, 0.132), s: [0.04, 0.3, 0.012], q: qa, color: STRAP, fade: false }); boxes.push({ c: P(sx, 1.43, -0.01), s: [0.04, 0.014, 0.3], q: qa, color: STRAP, fade: false }); }
+  return { boxes };
+};
+/* held by its sides: the pack sits between the two palms, upright */
+export const packHeld = ({ V, bones, rig, J, Q }) => {
+  const C = {};
+  for (const s of ['l', 'r']) { const hb = bones['hand_' + s], cRest = V(...J['mi0_' + s]).addScaledVector(rig.fRest, 0.02); hb.updateWorldMatrix(true, false); C[s] = hb.localToWorld(cRest.clone().sub(V(...J['wrist_' + s]))); }
+  const mid = C.l.clone().add(C.r).multiplyScalar(0.5), xa = C.l.clone().sub(C.r), w = xa.length(); xa.normalize();
+  const ya = V(0, 1, 0).addScaledVector(xa, -xa.y).normalize(), za = xa.clone().cross(ya), q = new Q();
+  q.setFromRotationMatrix(new bones.chest.matrix.constructor().makeBasis(xa, ya, za));
+  const qa = [q.x, q.y, q.z, q.w];
+  return { boxes: [{ c: [mid.x, mid.y + 0.02, mid.z], s: [w, 0.4, 0.17], q: qa, color: PACK, fade: false }, { c: [mid.x, mid.y - 0.1, mid.z + 0.1], s: [w * 0.8, 0.16, 0.04], q: qa, color: PACK2, fade: false }] };
+};
+/* squat-engine arm targets: offsets are given in the body's rest pose and carried with the torso lean (R) */
+const at = (o) => ({ V, S, J, R }, s, m) => ({ T: S[s].clone().add(V(...o.p(m)).applyQuaternion(R)), pole: V(...o.pole(m)), pal: V(...o.pal(m)).normalize(), curl: o.curl, hdir: o.hdir ? V(...o.hdir(m)).applyQuaternion(R).normalize() : undefined });
+const packArms = (o) => (c) => { const out = {}; for (const s of ['l', 'r']) out[s] = at(o)(c, s, s === 'l' ? 1 : -1); return out; };
+
 export const VARIANTS = {
   sumo_squat: mk({ name: 'Sumo squat', stance: 0.17, out: 38 * D2R, arms: 'clasp', phases: ph(0.5, 1.6, 0.5, 1.3, 0.3), camera: { view: 'front' }, blurb: 'Feet wide with the toes turned out. Knees push out over the toes, the chest stays tall and the hands rest together at the chest.' }),
   pause_squat: mk({ name: 'Pause squat', phases: ph(0.5, 1.6, 2.2, 1.3, 0.3), blurb: 'Sit down and hold the bottom for two seconds before you drive up. No bouncing.' }),
@@ -22,6 +45,20 @@ export const VARIANTS = {
   arm_circles: Object.assign(mk({ name: 'Arm circles', circles: 1.6, arms: 'circles', phases: [{ id: 'up', label: 'Arm circles', dur: 6.4 }], blurb: 'Stand tall, arms straight out to the sides at shoulder height, palms down. Make small controlled circles, forward then backward, keeping the shoulders down and relaxed.' }), {}),
   deep_squat_hold: mk({ name: 'Deep squat hold', depth: 1.45, arms: 'clasp', phases: ph(0.5, 2.0, 5.0, 1.8, 0.3), blurb: 'Sit all the way down, hips below the knees, chest up and heels flat. Hold it.' }),
 };
+
+const strapArms = packArms({ p: (m) => [-m * 0.1, -0.11, 0.12], pole: (m) => [m * 0.8, -0.7, -0.3], pal: (m) => [-m * 0.4, 0.1, -0.9], curl: 1.3, hdir: (m) => [-m * 0.15, -0.85, 0.2] });
+const gobletArms = packArms({ p: (m) => [-m * 0.05, -0.16, 0.2], pole: (m) => [m * 0.6, -1, -0.2], pal: (m) => [-m, 0, 0.05], curl: 0.9, hdir: () => [0, -0.15, 1] });
+const lowArms = packArms({ p: (m) => [-m * 0.05, -0.5, 0.17], pole: (m) => [m * 0.5, -1, -0.1], pal: (m) => [-m, 0, 0.05], curl: 0.9, hdir: () => [0, -0.2, 1] });
+const bpBack = { arms2: strapArms, gripEquip: packOnBack, packText: false };
+const bpHeld = { arms2: gobletArms, gripEquip: packHeld };
+Object.assign(VARIANTS, {
+  backpack_squat: mk(Object.assign({ name: 'Backpack Squat', phases: ph(0.5, 1.6, 0.5, 1.3, 0.3), blurb: 'Wear a loaded backpack on both shoulders and hold the straps at your chest. Sit down and back, keep your chest up and your heels flat, then stand tall.' }, bpBack)),
+  backpack_pause_squat: mk(Object.assign({ name: 'Backpack Pause Squat', phases: ph(0.5, 1.6, 2.2, 1.3, 0.3), blurb: 'Wear a loaded backpack. Sit down, pause for two seconds at the bottom with your chest up, then drive up. No bouncing.' }, bpBack)),
+  backpack_tempo_squat: mk(Object.assign({ name: 'Backpack Tempo Squat', phases: ph(0.4, 3.0, 0.6, 1.2, 0.3), blurb: 'Wear a loaded backpack. Lower for three slow seconds, pause briefly, then stand up firmly.' }, bpBack)),
+  backpack_goblet_squat: mk(Object.assign({ name: 'Backpack Goblet Squat', phases: ph(0.5, 1.6, 0.5, 1.3, 0.3), blurb: 'Hold the backpack against your chest with both hands on its sides. Sit down between your knees, keep your chest tall, then stand up.' }, bpHeld)),
+  backpack_sumo_squat: mk(Object.assign({ name: 'Backpack Sumo Squat', stance: 0.17, out: 38 * D2R, camera: { view: 'front' }, phases: ph(0.5, 1.6, 0.5, 1.3, 0.3), blurb: 'Feet wide, toes turned out, the backpack held at your chest with both hands. Push your knees out over your toes as you sit down, then stand tall.' }, bpHeld)),
+  backpack_low_hold_squat: mk(Object.assign({ name: 'Backpack Front-Hold Squat', arms2: lowArms, gripEquip: packHeld, phases: ph(0.5, 1.8, 0.8, 1.4, 0.3), blurb: 'Hold the backpack in front of your thighs with both hands and arms straight. Sit down with your chest up, then stand tall without letting the pack swing.' })),
+});
 export const CFG = SQUAT;
 
 export const makeExercise = (...a) => makeSquat(...a);
@@ -63,7 +100,7 @@ export function makeSquat(THREE, rig, skinMesh, opts = {}) {
     }
     rig.root.updateMatrixWorld(true);
     /* arm targets of a scripted (prop / grip) exercise: both shoulders are known now */
-    let A2 = null; if (opts.arms2 && sp) { const sh = {}; for (const s2 of ['l', 'r']) sh[s2] = bones['upperarm_' + s2].getWorldPosition(V(0, 0, 0)); A2 = opts.arms2({ V, sp, S: sh, U: len('shoulder_l', 'elbow_l'), F: len('elbow_l', 'wrist_l'), R, e: smoother(raise) }); st.equip = opts.equip ? opts.equip({ V, sp, S: sh, A2, J, e: smoother(raise) }) : null; } else st.equip = null;
+    let A2 = null; if (opts.arms2 && sp) { const sh = {}; for (const s2 of ['l', 'r']) sh[s2] = bones['upperarm_' + s2].getWorldPosition(V(0, 0, 0)); A2 = opts.arms2({ V, sp, J, S: sh, U: len('shoulder_l', 'elbow_l'), F: len('elbow_l', 'wrist_l'), R, e: smoother(raise) }); st.equip = opts.equip ? opts.equip({ V, sp, S: sh, A2, J, e: smoother(raise) }) : null; } else st.equip = null;
     bones.chest.quaternion.setFromAxisAngle(V(1, 0, 0), -2 * D2R * breath - 4 * D2R * d); /* chest stays proud */
     bones.neck.quaternion.setFromAxisAngle(V(1, 0, 0), -0.25 * lean); bones.head.quaternion.setFromAxisAngle(V(1, 0, 0), -0.2 * lean); rig.root.updateMatrixWorld(true);
     for (const s of ['l', 'r']) {
@@ -111,10 +148,10 @@ export function makeSquat(THREE, rig, skinMesh, opts = {}) {
       return { d: 0, raise: smoother((u - 0.2) / 0.6), breath: 0.5 - 0.5 * Math.cos(2 * Math.PI * Math.min(1, t / intro)), circ: t < intro ? 0 : th, phase: t < intro ? 'Stand tall, raise the arms to the sides' : (dir > 0 ? 'Small circles forward' : 'Small circles backward'), rep: Math.floor(tt / cy), cycleT: c / cy, intro: t < intro };
     }
     const { intro } = SQUAT, phases = PH, cycle = sum(PH);
-    if (t < intro) { const u = t / intro; return { d: 0, raise: smoother((u - 0.35) / 0.5), breath: 0.5 - 0.5 * Math.cos(2 * Math.PI * u), phase: u < 0.35 ? 'Stand tall, feet shoulder-width' : 'Reach forward for balance', rep: 0, cycleT: 0, intro: true }; }
+    if (t < intro) { const u = t / intro; return { d: 0, raise: smoother((u - 0.35) / 0.5), breath: 0.5 - 0.5 * Math.cos(2 * Math.PI * u), phase: u < 0.35 ? 'Stand tall, feet shoulder-width' : (opts.packText ? 'Pick up the backpack' : 'Reach forward for balance'), rep: 0, cycleT: 0, intro: true, sp: (opts.arms2 || opts.gripEquip) ? { k: 0 } : undefined }; }
     const tt = t - intro, rep = Math.floor(tt / cycle), c = tt - rep * cycle; let acc = 0, d = 0, label = 'Stand tall', br = 0;
     for (const p of phases) { if (c < acc + p.dur) { const u = (c - acc) / p.dur; label = p.label; if (p.id === 'down') { d = smoother(u); br = d; } else if (p.id === 'bottom') { d = 1; br = 1; } else if (p.id === 'up') { d = 1 - smoother(u); br = d; } break; } acc += p.dur; }
-    return { d, raise: 1, breath: br, phase: label, rep, cycleT: c / cycle, intro: false };
+    return { d, raise: 1, breath: br, phase: label, rep, cycleT: c / cycle, intro: false, sp: (opts.arms2 || opts.gripEquip) ? { k: d } : undefined };
   }
   function pose(t) { const r = at(t); setPose(r.d, r.raise, r.breath, r.circ || 0, r.sp || null); r.equip = st.equip; return r; }
   const measure = () => ({ body: minY((i) => !isFoot[i]), hand: 1, foot: minY((i) => isFoot[i]), all: minY(() => true) });

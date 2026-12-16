@@ -1,6 +1,6 @@
 /* Arm exercises done standing, with grips and simple props (towel, door frame). Built on the standing engine in squat.js:
    each variant supplies a timeline (script), where the wrists go (arms2) and the props (equip). Everything is drawn from the same arm solver, so hands always meet the prop. */
-import { SQUAT, makeSquat } from './squat.js';
+import { SQUAT, makeSquat, packHeld } from './squat.js';
 const D2R = Math.PI / 180, sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const WOOD = 0xa07a4f, TOWEL = 0x5b8fc9;
 const BOX = (c, s, rotX = 0, color = WOOD) => ({ c: [c.x, c.y, c.z], s, rotX, color, fade: false });
@@ -207,6 +207,27 @@ VARIANTS.barbell_overhead_press = mkBb('Barbell Overhead Press', 'Press the bar 
 VARIANTS.barbell_upright_row = mkBb('Barbell Upright Row', 'Pull the bar up to your chest', ['Bar in front of your thighs', 'Pull up, elbows lead', 'Pause at chest height', 'Lower slowly'], 'Stand tall, bar in front of your thighs, hands about shoulder-width apart',
   'Hold the bar in front of your thighs with an overhand grip. Pull it up close to your body to chest height, leading with your elbows, pause, then lower it slowly.',
   ({ V, S, U, F }, s, m, k) => { const L = U + F, T = S[s].clone().add(V(m * lerp(0.1, 0.1, k), -L * lerp(0.95, 0.38, k), lerp(0.1, 0.13, k))); return { T, pole: V(m * lerp(0.2, 1, k), lerp(-1, -0.15, k), -0.25), pal: V(0, 0, -1), curl: 1.8, hdir: V(0, -1, 0.12) }; });
+
+/* ---- backpack held in both hands (a loaded backpack as the weight) ---- */
+const mkBp = (name, label, labs, intro, blurb, armFn, camOpt) => mk({ name, label, script: dbScript(5, labs, intro), blurb, camera: camOpt,
+  arms2: (c) => { const out = {}; for (const s of ['l', 'r']) { const m = s === 'l' ? 1 : -1, a = armFn(c, s, m, c.sp.k); a.T.x = m * 0.15; out[s] = { T: a.T, pole: a.pole, pal: c.V(-m, 0, 0.05), curl: 1.1, hdir: a.hdir }; } return out; },
+  gripEquip: packHeld });
+VARIANTS.backpack_curl = mkBp('Backpack Curl', 'Curl the backpack up', ['Backpack held at your thighs', 'Curl it up to your chest', 'Squeeze at the top', 'Lower slowly'], 'Stand tall, backpack held by its sides in front of your thighs',
+  'Hold a loaded backpack by its sides in front of your thighs, palms facing each other. Keep your elbows at your sides, curl it up to your chest, squeeze, then lower it slowly.', armHammer);
+VARIANTS.backpack_front_raise = mkBp('Backpack Front Raise', 'Raise the backpack to the front', ['Backpack in front of your thighs', 'Raise to shoulder height', 'Hold at the top', 'Lower slowly'], 'Stand tall, backpack in front of your thighs',
+  'Hold a loaded backpack by its sides in front of your thighs. Raise it with straight arms to shoulder height, hold for a moment, then lower it slowly without leaning back.', armFront);
+VARIANTS.backpack_overhead_press = mkBp('Backpack Overhead Press', 'Press the backpack overhead', ['Backpack at your chest', 'Press straight up', 'Lock out overhead', 'Lower to your chest'], 'Backpack held at your chest by its sides',
+  'Hold a loaded backpack at your chest by its sides. Squeeze your glutes, press it straight up until your arms lock out overhead, then lower it back to your chest under control.',
+  ({ V, S, U, F }, s, m, k) => { const L = U + F, T = S[s].clone().add(V(m * 0.12, lerp(-0.12, L * 0.97, k), lerp(0.2, 0.0, k))); return { T, pole: V(m * lerp(0.9, 0.3, k), lerp(-0.6, -0.9, k), lerp(-0.1, -0.45, k)), hdir: V(0, 1, 0.1) }; }, CAM_HIGH);
+VARIANTS.backpack_chest_press = mkBp('Backpack Chest Press', 'Push the backpack straight out', ['Backpack held at your chest', 'Push it straight out in front', 'Arms straight, hold', 'Bring it back to your chest'], 'Backpack held at your chest by its sides',
+  'Hold a loaded backpack at your chest by its sides. Push it straight out in front of you until your arms are straight, hold for a moment, then bring it back to your chest slowly.',
+  ({ V, S, U, F }, s, m, k) => { const L = (U + F) * 0.97, T = S[s].clone().add(V(0, lerp(-0.2, -0.04, k), lerp(0.2, L, k))); return { T, pole: V(m * 1, -0.35, -0.2), hdir: V(0, 0, 1) }; });
+VARIANTS.backpack_upright_row = mkBp('Backpack Upright Row', 'Pull the backpack up to your chest', ['Backpack in front of your thighs', 'Pull up, elbows lead', 'Pause at chest height', 'Lower slowly'], 'Stand tall, backpack in front of your thighs',
+  'Hold a loaded backpack by its sides in front of your thighs. Pull it up close to your body to chest height, leading with your elbows, pause, then lower it slowly.',
+  ({ V, S, U, F }, s, m, k) => { const L = U + F, T = S[s].clone().add(V(0, -L * lerp(0.95, 0.4, k), lerp(0.15, 0.22, k))); return { T, pole: V(m * lerp(0.2, 1, k), lerp(-1, -0.15, k), -0.25), hdir: V(0, -1, 0.3) }; });
+VARIANTS.backpack_eye_raise = mkBp('Backpack Raise to Eye Level', 'Lift the backpack out and up', ['Backpack in front of your thighs', 'Lift it forward and up', 'Hold at eye level', 'Lower slowly'], 'Stand tall, backpack in front of your thighs',
+  'Hold a loaded backpack by its sides. Lift it with soft elbows up in front of you to eye height, hold, then lower it slowly. Keep your ribs down and do not lean back.',
+  ({ V, S, U, F }, s, m, k) => { const a = lerp(4, 112, k) * D2R, L = (U + F) * 0.93; return { T: S[s].clone().add(V(0, -L * Math.cos(a), 0.05 + L * Math.sin(a))), pole: V(m * 0.3, -1, -0.2), hdir: V(0, -Math.cos(a), Math.sin(a)) }; }, CAM_HIGH);
 
 export const CFG = Object.assign({}, SQUAT, { id: 'armwork' });
 export function makeExercise(THREE, rig, skin, opts = {}) {
