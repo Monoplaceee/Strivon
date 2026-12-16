@@ -163,6 +163,20 @@ VARIANTS.db_zottman_curl = mk({ name: 'Zottman Curl', label: 'Curl up, turn over
   arms2: (c) => { const { V, sp, S, U, F } = c, out = {}; for (const s of ['l', 'r']) { const m = s === 'l' ? 1 : -1, th = lerp(6, 142, sp.k) * D2R, phi = Math.PI * (sp.rot || 0), up = V(0, Math.sin(th), Math.cos(th)), side = V(m, 0, 0); const a = elbowArm(V, S[s], U, F, m, th, V(m * 0.15, -1, -0.35), up.multiplyScalar(Math.cos(phi)).add(side.multiplyScalar(Math.sin(phi))), 1.8); out[s] = { T: a.T, pole: a.pole, pal: a.pal, curl: a.curl }; } return out; },
   gripEquip: dumbbellGrip });
 
+/* ---- batch 3 ---- */
+const armLateral = ({ V, S, U, F }, s, m, k) => { const a = lerp(4, 86, k) * D2R, L = (U + F) * 0.93, T = S[s].clone().add(V(m * (0.06 + L * Math.sin(a)), -L * Math.cos(a), 0.04)); return { T, pole: V(m * 0.3, -1, -0.5), pal: V(-m * (1 - k * 0.8), -k, 0).normalize(), curl: 1.8, dir: V(m * Math.sin(a), -Math.cos(a), 0) }; };
+const armReverse = ({ V, S, U, F }, s, m, k) => { const th = lerp(6, 138, k) * D2R; return elbowArm(V, S[s], U, F, m, th, V(m * 0.15, -1, -0.35), V(0, -Math.sin(th), -Math.cos(th)), 1.8); };
+VARIANTS.db_alternating_lateral_raise = mkAlt('Alternating Lateral Raise', 'Raise one arm at a time to the side', ['Dumbbells at your sides', 'Raise one arm out to the side', 'Hold at shoulder height', 'Lower slowly, then switch'], 'Stand tall, dumbbells at your sides',
+  'Stand tall with a dumbbell in each hand and a soft bend in your elbows. Raise one arm out to the side until it is level with your shoulder, lower slowly, then raise the other. Do not swing your body.', armLateral);
+VARIANTS.db_alternating_reverse_curl = mkAlt('Alternating Reverse Curl', 'Curl one arm at a time, overhand grip', ['Arms by your sides, palms facing back', 'Curl one arm up, knuckles forward', 'Squeeze at the top', 'Lower slowly, then switch'], 'Stand tall, dumbbells in an overhand grip',
+  'Hold the dumbbells with an overhand grip. Keep your elbows at your sides, curl one dumbbell up, squeeze, lower slowly, then curl the other arm. It trains the forearms.', armReverse);
+VARIANTS.db_cross_body_hammer_curl = mkAlt('Cross-Body Hammer Curl', 'Curl across your body', ['Arms by your sides, palms facing in', 'Curl the dumbbell across your chest', 'Squeeze at the top', 'Lower slowly, then switch'], 'Stand tall, dumbbells at your sides, palms facing in',
+  'Hold the dumbbells with your palms facing your legs. Curl one dumbbell up and across your body toward the opposite shoulder, squeeze, lower slowly, then switch arms. Keep your upper arm still.',
+  ({ V, S, U, F }, s, m, k) => { const th = lerp(6, 138, k) * D2R, E = S[s].clone().add(V(m * 0.03, -U, 0.03)), x = -m * 0.11 * k, T = E.clone().add(V(-m * 0.02 + x, -F * Math.cos(th), F * Math.sin(th))); return { T, pole: V(m * 0.3, -1, -0.35), pal: V(-m, 0, 0.05), curl: 1.8, hdir: V(x * 2, -Math.cos(th), Math.sin(th)) }; });
+VARIANTS.db_alternating_neutral_press = mkAlt('Alternating Neutral-Grip Press', 'Press one arm at a time, palms in', ['Dumbbells at shoulder height, palms facing in', 'Press one dumbbell overhead', 'Lock out overhead', 'Lower to your shoulder, then switch'], 'Dumbbells at your shoulders, palms facing each other',
+  'Hold the dumbbells at your shoulders with your palms facing each other. Press one dumbbell straight up, lower it back, then press the other. Keep your ribs down and your core tight.',
+  (c, s, m, k) => armPress(c, s, m, k, c.V(-m, 0, 0.05)), CAM_HIGH);
+
 export const CFG = Object.assign({}, SQUAT, { id: 'armwork' });
 export function makeExercise(THREE, rig, skin, opts = {}) {
   opts = Object.assign({}, opts);
