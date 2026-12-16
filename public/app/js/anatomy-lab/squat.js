@@ -76,9 +76,11 @@ export function makeSquat(THREE, rig, skinMesh, opts = {}) {
       const a2 = A2 && A2[s], goal = a2 ? a2.T.clone().sub(S) : fwd;
       limb(up, fo, S, S.clone().add(hang.lerp(goal, e)), U, F, a2 ? a2.pole : V(m * 0.3, -1, 0), ['shoulder_' + s, 'elbow_' + s], ['elbow_' + s, 'wrist_' + s], -1);
       const fd = bones['hand_' + s].getWorldPosition(V(0, 0, 0)).sub(fo.getWorldPosition(V(0, 0, 0))).normalize(), qf = worldQ(fo), pal = a2 && a2.pal ? a2.pal : opts.arms === 'clasp' ? V(-m, 0, 0) : V(-m * 0.3, -0.95, 0).normalize(); /* palms face each other: the forearm takes half of the turn, the hand the rest */
-      const full = orient(rest('wrist_' + s, 'fingers_' + s), V(-m, 0, 0), fd, pal); setWorldQ(bones['hand_' + s], qf.clone().slerp(full, 1)); rig.curl(s, a2 && a2.curl !== undefined ? a2.curl * e + 0.5 * (1 - e) : opts.arms === 'clasp' ? 1.15 : 0.5);
+      const full = orient(rig.fRest, rig.nRest, a2 && a2.hdir ? a2.hdir.clone().normalize() : fd, pal); /* hdir: the hand can point differently from the forearm (a bent wrist) */ setWorldQ(bones['hand_' + s], qf.clone().slerp(full, 1)); rig.curl(s, a2 && a2.curl !== undefined ? a2.curl * e + 0.12 * (1 - e) : opts.arms === 'clasp' ? 1.15 : 0.12);
     }
-    rig.root.updateMatrixWorld(true); rig.skeleton.update();
+    rig.root.updateMatrixWorld(true);
+    if (opts.gripEquip && sp) { st.equip = opts.gripEquip({ V, bones, rig, sp, J, Q }); rig.root.updateMatrixWorld(true); }
+    rig.skeleton.update();
   }
 
   /* measurement on the skinned mesh */

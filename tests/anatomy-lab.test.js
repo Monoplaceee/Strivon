@@ -50,7 +50,7 @@ const catalogJson = () => { const o = {}; JSON.parse(read('models/anatomy/catalo
 test('rig: bone list is a valid tree and every joint it uses exists in the catalog', async () => {
   const { BONES, restJoints } = await import(new URL('js/anatomy-lab/rig.js', app)), J = restJoints(catalogJson()), names = new Set();
   for (const [n, parent, head, tail] of BONES) { assert.ok(!names.has(n), 'unique ' + n); assert.ok(parent === null || names.has(parent), n + ' parent comes first'); names.add(n); assert.ok(J[head] && J[tail], n + ' joints'); }
-  assert.equal(BONES.length, 20); /* 18 body bones + one finger bone per hand */
+  assert.equal(BONES.length, 50); /* 18 body bones + per hand: the knuckle bone, 4 fingers x 3 joints and a 3-joint thumb */
 });
 
 test('rig: hip-side skin cannot be claimed by the hands or forearms hanging beside it (regression: hands dragged the hips)', async () => {
@@ -59,7 +59,7 @@ test('rig: hip-side skin cannot be claimed by the hands or forearms hanging besi
   const pts = [0.165, 0.8, 0.0, 0.168, 0.88, -0.02, -0.165, 0.83, 0.02, 0.16, 0.95, 0.0]; // the measured hip edge of the skin is x <= 0.17
   const w = weigh(rig, Float32Array.from(pts));
   for (let v = 0; v < pts.length / 3; v++) for (let k = 0; k < 4; k++) if (w.weight[v * 4 + k] > 0) assert.ok(!/^(hand|forearm|upperarm)_/.test(rig.names[w.index[v * 4 + k]]), 'vertex ' + v + ' not on an arm bone');
-  const hand = weigh(rig, Float32Array.from([0.27, 0.78, 0.04])); assert.ok(/^(hand|fing)_l$/.test(rig.names[hand.index[0]]), 'a vertex in the hand still belongs to the hand');
+  const hand = weigh(rig, Float32Array.from([0.27, 0.78, 0.04])); assert.ok(/^(hand|fing)_/.test(rig.names[hand.index[0]]) && /_l$/.test(rig.names[hand.index[0]]), 'a vertex in the hand still belongs to the hand');
 });
 
 test('push-up timeline: phases add up and the camera is exercise specific', async () => {
@@ -74,7 +74,7 @@ test('player: speeds include 0.5, 1 and 1.5 and the lab loads the player lazily'
   assert.ok(/import\('\.\/player\.js(\?v=\d+)?'\)/.test(read('js/anatomy-lab/lab.js')), 'dynamic import keeps the 3D rig out of the first load');
 });
 
-test('animated exercise list: 130 unique ids, each with a name', async () => {
+test('animated exercise list: 135 unique ids, each with a name', async () => {
   const fs = await import('node:fs'), list = JSON.parse(fs.readFileSync(new URL('public/app/models/anatomy/animated.json', new URL('../', import.meta.url)), 'utf8'));
-  assert.equal(list.length, 130); assert.equal(new Set(list.map((x) => x.id)).size, 130); assert.ok(list.every((x) => x.name && /^[a-z0-9_]+$/.test(x.id)));
+  assert.equal(list.length, 135); assert.equal(new Set(list.map((x) => x.id)).size, 135); assert.ok(list.every((x) => x.name && /^[a-z0-9_]+$/.test(x.id)));
 });

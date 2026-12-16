@@ -77,7 +77,7 @@ export function makeLunge(THREE, rig, skinMesh, opts = VARIANTS.reverse_lunge) {
       const hips = V(m * 0.075, -0.3, 0.03), tgt = S.clone().add(hang.clone().lerp(opts.arms === 'hips' ? hips : V(-m * 0.115, -0.15, 0.3), smoother(raise)));
       limb(up, fo, S, tgt, U, F, opts.arms === 'hips' ? V(m * 1, -0.2, -0.9) : V(m * 0.3, -1, 0), ['shoulder_' + s, 'elbow_' + s], ['elbow_' + s, 'wrist_' + s], -1);
       const fd = bones['hand_' + s].getWorldPosition(V(0, 0, 0)).sub(fo.getWorldPosition(V(0, 0, 0))).normalize(), qf = worldQ(fo), pal = V(-m, 0, 0);
-      const full = orient(rest('wrist_' + s, 'fingers_' + s), pal, fd, pal); setWorldQ(bones['hand_' + s], qf.clone().slerp(full, 1)); rig.curl(s, 0.5);
+      const full = orient(rig.fRest, rig.nRest, fd, pal); setWorldQ(bones['hand_' + s], qf.clone().slerp(full, 1)); rig.curl(s, 0.3);
     }
     rig.root.updateMatrixWorld(true); rig.skeleton.update();
   }

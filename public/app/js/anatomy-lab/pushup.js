@@ -61,8 +61,8 @@ export function makePushup(THREE, rig, skinMesh, opts = {}) {
   const frames = {};
   function handFrame(side) {
     if (frames[side]) return frames[side];
-    const m = side === 'l' ? 1 : -1, bi = rig.names.indexOf('hand_' + side), bf = rig.names.indexOf('fing_' + side), pts = [];
-    for (let i = 0; i < N; i++) { let w = 0; for (let k = 0; k < 4; k++) if (SIA[i * 4 + k] === bi || SIA[i * 4 + k] === bf) w += SWA[i * 4 + k]; if (w > 0.5) pts.push(PA[i * 3], PA[i * 3 + 1], PA[i * 3 + 2]); }
+    const m = side === 'l' ? 1 : -1, hb = rig.names.map((nm) => nm === 'hand_' + side || (nm.startsWith('fing_') && nm.endsWith('_' + side))), pts = [];
+    for (let i = 0; i < N; i++) { let w = 0; for (let k = 0; k < 4; k++) if (hb[SIA[i * 4 + k]]) w += SWA[i * 4 + k]; if (w > 0.5) pts.push(PA[i * 3], PA[i * 3 + 1], PA[i * 3 + 2]); }
     const n = pts.length / 3, c = [0, 0, 0]; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) c[k] += pts[i * 3 + k] / n;
     const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (let i = 0; i < n; i++) { const d = [pts[i * 3] - c[0], pts[i * 3 + 1] - c[1], pts[i * 3 + 2] - c[2]]; for (let a = 0; a < 3; a++) for (let b2 = 0; b2 < 3; b2++) C[a][b2] += d[a] * d[b2] / n; }
     const power = (A, seed) => { let v = V(...seed); for (let it = 0; it < 60; it++) { v = V(A[0][0] * v.x + A[0][1] * v.y + A[0][2] * v.z, A[1][0] * v.x + A[1][1] * v.y + A[1][2] * v.z, A[2][0] * v.x + A[2][1] * v.y + A[2][2] * v.z).normalize(); } const l = V(A[0][0] * v.x + A[0][1] * v.y + A[0][2] * v.z, A[1][0] * v.x + A[1][1] * v.y + A[1][2] * v.z, A[2][0] * v.x + A[2][1] * v.y + A[2][2] * v.z).dot(v); return [v, l]; };
