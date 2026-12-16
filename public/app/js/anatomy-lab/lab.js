@@ -124,9 +124,9 @@ function onUp(ev) {
 
 async function boot() {
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ antialias: !/Mobi|iPhone|iPad|Android/i.test(navigator.userAgent), powerPreference: 'high-performance' });
   } catch (e) { return fail('3D is not available on this device.'); }
-  const host = $('stage'); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, /Mobi|iPhone|iPad|Android/i.test(navigator.userAgent) ? 1.5 : 2)); renderer.setClearColor(0x0a0a0a, 1); host.prepend(renderer.domElement);
+  const host = $('stage'); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, /Mobi|iPhone|iPad|Android/i.test(navigator.userAgent) ? 1.25 : 2)); renderer.setClearColor(0x0a0a0a, 1); host.prepend(renderer.domElement);
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(30, 1, 0.05, 40);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x3c3c3c, 1.1));
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2.4, 4, 3); scene.add(key); keyLight = key; const rim = new THREE.DirectionalLight(0xe6e6e6, 0.6); rim.position.set(-3, 2.5, -3); scene.add(rim);
@@ -159,16 +159,19 @@ async function boot() {
   const LAB = { THREE, scene, camera, controls, renderer, meshes, muscleMeshes, catalog, keyLight, S, setView, setExercise, style, setMode: (m) => { S.mode = m; style(); }, invalidate: () => { dirty = true; }, frame: null, openBtn: null };
   LAB.openBtn = $('animpick'); LAB.openBtn.hidden = false;
   const embed = new URLSearchParams(location.search).get('embed') === '1'; if (embed) $('lab').classList.add('embed');
-  const startAnim = async (ex, meta) => { LAB.openBtn.hidden = true; const msg = $('animmsg'); try { const m = await import('./player.js?v=21'); await m.openExercise(LAB, $('animbox'), (t) => { msg.textContent = t; }, ex, meta); style(); } catch (e) { msg.textContent = 'The animation could not start: ' + (e && e.message ? e.message : 'error'); LAB.openBtn.hidden = false; } };
+  const startAnim = async (ex, meta) => { LAB.openBtn.hidden = true; const msg = $('animmsg'); try { const m = await import('./player.js?v=22'); await m.openExercise(LAB, $('animbox'), (t) => { msg.textContent = t; }, ex, meta); style(); } catch (e) { msg.textContent = 'The animation could not start: ' + (e && e.message ? e.message : 'error'); LAB.openBtn.hidden = false; } };
   LAB.openBtn.querySelectorAll('button').forEach((bt) => bt.addEventListener('click', () => startAnim(bt.dataset.ex)));
   /* the batch of exercises retargeted from the library's movement patterns (each one passed the floor-contact and reach checks) */
-  fetch('/app/models/anatomy/animated.json?v=21').then((r) => r.json()).then((list) => {
+  fetch('/app/models/anatomy/animated.json?v=22').then((r) => r.json()).then((list) => {
     const sel = $('animsel'); if (!sel) return; $('animcount').textContent = String(list.length); const seen = {}; list.forEach((x) => { seen[x.name] = (seen[x.name] || 0) + 1; });
     list.forEach((x) => { const o = document.createElement('option'); o.value = x.id; o.textContent = seen[x.name] > 1 ? x.name + ' (' + x.id.replace(/_/g, ' ') + ')' : x.name; sel.append(o); });
     sel.addEventListener('change', () => { const x = list.find((q) => q.id === sel.value); if (x) startAnim(x.id, x); }); const q = new URLSearchParams(location.search).get('anim'), auto = new URLSearchParams(location.search).get('play'); if (q) { const x = list.find((z) => z.id === q), alias = { pushup: 'pushup', squat: 'squat' }; (async () => { if (x) await startAnim(x.id, x); else if (alias[q]) await startAnim(alias[q]); if ((auto || embed) && window.__push) window.__push.setPlaying(true); if (embed && window.parent !== window) window.parent.postMessage({ forge3d: 'ready' }, location.origin); })(); }
   }).catch(() => {});
   window.__lab = Object.assign(LAB, { briefsInfo, select });
-  (function loop(now) { requestAnimationFrame(loop); if (tween) { const t = Math.min(1, (performance.now() - tween.t0) / 450), e = t * t * (3 - 2 * t); camera.position.lerpVectors(tween.from, tween.to, e); camera.lookAt(controls.target); dirty = true; if (t >= 1) tween = null; } if (LAB.frame) LAB.frame(now); if (controls.update()) dirty = true; if (dirty) { dirty = false; renderer.render(scene, camera); } })();
+  /* slow devices: if frames take too long, drop the soft shadows and lower the resolution step by step so the motion stays smooth */
+  let qLvl = 0, ema = 16, nF = 0, lastT = 0;
+  const degrade = () => { qLvl++; if (qLvl === 1) { renderer.shadowMap.enabled = false; if (keyLight) keyLight.castShadow = false; scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); }); renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.25)); } else renderer.setPixelRatio(1); resize(); LAB.quality = qLvl; };
+  (function loop(now) { requestAnimationFrame(loop); if (lastT) { const dt = now - lastT; if (dt < 250) { ema = ema * 0.92 + dt * 0.08; if (++nF > 50 && nF % 25 === 0 && ema > 26 && qLvl < 2 && LAB.push && LAB.push.at) degrade(); } } lastT = now; if (tween) { const t = Math.min(1, (performance.now() - tween.t0) / 450), e = t * t * (3 - 2 * t); camera.position.lerpVectors(tween.from, tween.to, e); camera.lookAt(controls.target); dirty = true; if (t >= 1) tween = null; } if (LAB.frame) LAB.frame(now); if (controls.update()) dirty = true; if (dirty) { dirty = false; renderer.render(scene, camera); } })();
 }
 
 function buildUI() {
