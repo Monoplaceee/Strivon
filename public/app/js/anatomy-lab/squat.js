@@ -15,22 +15,35 @@ const sum = (a) => a.reduce((t, p) => t + p.dur, 0);
 const mk = (o) => { const phases = o.phases; return Object.assign({ stance: 0, out: 0, arms: 'forward', depth: 1 }, o, { cfg: { phases, cycle: sum(phases), name: o.name, blurb: o.blurb, camera: Object.assign({}, SQUAT.camera, o.camera || {}) } }); };
 
 /* ---- backpack props: worn on the back, or held in both hands ---- */
-const PACK = 0x5b6f87, PACK2 = 0x44566b, STRAP = 0x2a323b;
+const PACK = 0x5d7289, PACK2 = 0x465a70, STRAP = 0x252c34, ZIP = 0xc9ccd2;
+/* a backpack built from simple parts: a body with rounded top and bottom, a front pocket with a zip, a carry handle.
+   o = pack centre, ax/ay/az = world axes of the pack (x across, y up, z = the side the pocket is on), w = width */
+const packParts = (o, ax, ay, az, qa, w) => {
+  const d = 0.17, at = (x, y, z) => { const p = o.clone().addScaledVector(ax, x).addScaledVector(ay, y).addScaledVector(az, z); return [p.x, p.y, p.z]; };
+  const B = (x, y, z, sx, sy, sz, color, shape) => ({ c: at(x, y, z), s: [sx, sy, sz], q: qa, color, shape, fade: false });
+  return [
+    B(0, -0.035, 0, w, 0.27, d, PACK), B(0, 0.1, 0, w, d, d, PACK, 'cyl'), B(0, -0.17, 0, w, d, d, PACK, 'cyl'),
+    B(0, -0.12, d / 2 + 0.02, w * 0.8, 0.15, 0.045, PACK2), B(0, -0.045, d / 2 + 0.02, w * 0.8, 0.008, 0.047, ZIP),
+    B(0, 0.1, d / 2 - 0.004, w * 0.92, 0.008, 0.012, ZIP),
+    B(0, 0.205, 0, 0.09, 0.018, 0.03, STRAP),
+    B(w / 2 + 0.012, -0.12, 0, 0.026, 0.14, 0.1, PACK2), B(-w / 2 - 0.012, -0.12, 0, 0.026, 0.14, 0.1, PACK2),
+  ];
+};
 export const packOnBack = ({ V, bones, J, Q }) => {
-  const ch = bones.chest, q = ch.getWorldQuaternion(new Q()), qa = [q.x, q.y, q.z, q.w], P = (x, y, z) => { const p = ch.localToWorld(V(x, y, z).sub(V(...J.spine))); return [p.x, p.y, p.z]; };
-  const boxes = [{ c: P(0, 1.235, -0.222), s: [0.3, 0.4, 0.17], q: qa, color: PACK, fade: false }, { c: P(0, 1.1, -0.31), s: [0.25, 0.15, 0.04], q: qa, color: PACK2, fade: false }];
+  const ch = bones.chest, q = ch.getWorldQuaternion(new Q()), qa = [q.x, q.y, q.z, q.w], o = ch.localToWorld(V(0, 1.23, -0.222).sub(V(...J.spine)));
+  const ax = V(1, 0, 0).applyQuaternion(q), ay = V(0, 1, 0).applyQuaternion(q), az = V(0, 0, -1).applyQuaternion(q), P = (x, y, z) => { const p = ch.localToWorld(V(x, y, z).sub(V(...J.spine))); return [p.x, p.y, p.z]; };
+  const boxes = packParts(o, ax, ay, az, qa, 0.3);
   for (const sx of [-0.095, 0.095]) { boxes.push({ c: P(sx, 1.285, 0.132), s: [0.04, 0.3, 0.012], q: qa, color: STRAP, fade: false }); boxes.push({ c: P(sx, 1.43, -0.01), s: [0.04, 0.014, 0.3], q: qa, color: STRAP, fade: false }); }
   return { boxes };
 };
-/* held by its sides: the pack sits between the two palms, upright */
+/* held by its sides: the pack sits between the two palms, upright, pocket facing away from the holder */
 export const packHeld = ({ V, bones, rig, J, Q }) => {
   const C = {};
   for (const s of ['l', 'r']) { const hb = bones['hand_' + s], cRest = V(...J['mi0_' + s]).addScaledVector(rig.fRest, 0.02); hb.updateWorldMatrix(true, false); C[s] = hb.localToWorld(cRest.clone().sub(V(...J['wrist_' + s]))); }
-  const mid = C.l.clone().add(C.r).multiplyScalar(0.5), xa = C.l.clone().sub(C.r), w = xa.length(); xa.normalize();
+  const mid = C.l.clone().add(C.r).multiplyScalar(0.5), xa = C.l.clone().sub(C.r), w = Math.min(0.36, Math.max(0.26, xa.length())); xa.normalize();
   const ya = V(0, 1, 0).addScaledVector(xa, -xa.y).normalize(), za = xa.clone().cross(ya), q = new Q();
   q.setFromRotationMatrix(new bones.chest.matrix.constructor().makeBasis(xa, ya, za));
-  const qa = [q.x, q.y, q.z, q.w];
-  return { boxes: [{ c: [mid.x, mid.y + 0.02, mid.z], s: [w, 0.4, 0.17], q: qa, color: PACK, fade: false }, { c: [mid.x, mid.y - 0.1, mid.z + 0.1], s: [w * 0.8, 0.16, 0.04], q: qa, color: PACK2, fade: false }] };
+  return { boxes: packParts(mid.clone().add(V(0, 0.02, 0)), xa, ya, za, [q.x, q.y, q.z, q.w], w) };
 };
 /* squat-engine arm targets: offsets are given in the body's rest pose and carried with the torso lean (R) */
 const at = (o) => ({ V, S, J, R }, s, m) => ({ T: S[s].clone().add(V(...o.p(m)).applyQuaternion(R)), pole: V(...o.pole(m)), pal: V(...o.pal(m)).normalize(), curl: o.curl, hdir: o.hdir ? V(...o.hdir(m)).applyQuaternion(R).normalize() : undefined });
