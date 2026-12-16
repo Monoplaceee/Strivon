@@ -2681,6 +2681,58 @@
     start: 'Lie face-down on an incline bench or hinge forward holding light dumbbells.',
     steps: ['Raise your arms diagonally into a Y.', 'Keep your thumbs pointing up.', 'Lower slowly.'],
     tech: 'Use very light weights and keep your neck relaxed.', easy: 'prone_y_raise', hard: null });
+  E('db_alternating_curl', 'Alternating Dumbbell Curl', { m: 'biceps', sec: 'Forearms', pat: 'pull', needs: ['dumbbells'], lvl: 1, type: 'iso', stress: ['elbow'], 
+    start: 'Stand tall with a dumbbell in each hand, palms forward, elbows at your sides.',
+    steps: ['Curl one dumbbell up to your shoulder.', 'Lower it slowly.', 'Curl the other arm.'],
+    tech: 'Keep your elbows still and do not swing.', easy: null, hard: null });
+  E('db_alternating_hammer_curl', 'Alternating Hammer Curl', { m: 'biceps', sec: 'Forearms', pat: 'pull', needs: ['dumbbells'], lvl: 1, type: 'iso', stress: ['elbow'], 
+    start: 'Stand tall with a dumbbell in each hand, palms facing your legs.',
+    steps: ['Curl one dumbbell up with your thumb on top.', 'Lower it slowly.', 'Curl the other arm.'],
+    tech: 'Keep your upper arms still at your sides.', easy: null, hard: null });
+  E('db_alternating_front_raise', 'Alternating Dumbbell Front Raise', { m: 'shoulders', sec: 'Upper chest', pat: 'push', needs: ['dumbbells'], lvl: 1, type: 'iso', stress: ['shoulder'], 
+    start: 'Stand tall with dumbbells in front of your thighs.',
+    steps: ['Raise one arm straight to shoulder height.', 'Lower it slowly.', 'Raise the other arm.'],
+    tech: 'Do not lean back or swing the weight.', easy: null, hard: null });
+  E('db_alternating_shoulder_press', 'Alternating Dumbbell Shoulder Press', { m: 'shoulders', sec: 'Triceps', pat: 'push', needs: ['dumbbells'], lvl: 1, stress: ['shoulder'], 
+    start: 'Dumbbells at your shoulders, palms forward, ribs down.',
+    steps: ['Press one dumbbell straight overhead.', 'Lower it to your shoulder.', 'Press the other.'],
+    tech: 'Keep your core tight and do not arch your back.', easy: null, hard: null });
+  E('db_alternating_lateral_raise', 'Alternating Dumbbell Lateral Raise', { m: 'shoulders', sec: 'Traps', pat: 'push', needs: ['dumbbells'], lvl: 1, type: 'iso', stress: ['shoulder'], 
+    start: 'Stand tall with dumbbells at your sides and a soft bend in your elbows.',
+    steps: ['Raise one arm out to shoulder height.', 'Lower it slowly.', 'Raise the other arm.'],
+    tech: 'Lead with your elbow and do not swing your body.', easy: null, hard: null });
+  E('db_alternating_reverse_curl', 'Alternating Reverse Curl', { m: 'biceps', sec: 'Forearms', pat: 'pull', needs: ['dumbbells'], lvl: 1, type: 'iso', stress: ['elbow', 'wrist'], 
+    start: 'Stand tall with dumbbells in an overhand grip, palms facing back.',
+    steps: ['Curl one dumbbell up with knuckles forward.', 'Lower it slowly.', 'Curl the other arm.'],
+    tech: 'Keep your wrists straight and elbows at your sides.', easy: null, hard: null });
+  E('db_cross_body_hammer_curl', 'Cross-Body Hammer Curl', { m: 'biceps', sec: 'Forearms', pat: 'pull', needs: ['dumbbells'], lvl: 1, type: 'iso', stress: ['elbow'], 
+    start: 'Stand tall with dumbbells at your sides, palms facing your legs.',
+    steps: ['Curl one dumbbell across your chest.', 'Lower it slowly.', 'Switch arms.'],
+    tech: 'Keep your upper arm still.', easy: null, hard: null });
+  E('db_alternating_neutral_press', 'Alternating Neutral-Grip Press', { m: 'shoulders', sec: 'Triceps', pat: 'push', needs: ['dumbbells'], lvl: 1, stress: ['shoulder'], 
+    start: 'Dumbbells at your shoulders, palms facing each other.',
+    steps: ['Press one dumbbell straight up.', 'Lower it to your shoulder.', 'Press the other.'],
+    tech: 'Brace your core and keep your ribs down.', easy: null, hard: null });
+  E('backpack_tempo_squat', 'Backpack Tempo Squat', { m: 'quads', sec: 'Glutes, core', pat: 'legs', lvl: 1, stress: ['knee'], 
+    start: 'Wear a loaded backpack on both shoulders, feet shoulder-width apart.',
+    steps: ['Lower for three slow seconds.', 'Pause briefly at the bottom.', 'Stand up firmly.'],
+    tech: 'Keep your chest up and your heels flat.', easy: null, hard: null });
+  E('backpack_low_hold_squat', 'Backpack Front-Hold Squat', { m: 'quads', sec: 'Glutes, core', pat: 'legs', lvl: 1, stress: ['knee'], 
+    start: 'Hold a loaded backpack in front of your thighs with both hands.',
+    steps: ['Sit down and back with your chest up.', 'Keep your arms straight.', 'Stand tall.'],
+    tech: 'Do not let the pack swing.', easy: null, hard: null });
+  E('backpack_chest_press', 'Backpack Chest Press', { m: 'chest', sec: 'Triceps, front shoulders', pat: 'push', lvl: 1, stress: ['shoulder'], 
+    start: 'Hold a loaded backpack at your chest by its sides.',
+    steps: ['Push it straight out in front.', 'Hold for a moment.', 'Bring it back slowly.'],
+    tech: 'Keep your shoulders down and your core tight.', easy: null, hard: null });
+  E('backpack_upright_row', 'Backpack Upright Row', { m: 'shoulders', sec: 'Traps, biceps', pat: 'pull', lvl: 1, stress: ['shoulder'], 
+    start: 'Hold a loaded backpack by its sides in front of your thighs.',
+    steps: ['Pull it up close to your chest, elbows leading.', 'Pause.', 'Lower slowly.'],
+    tech: 'Keep the pack close to your body.', easy: null, hard: null });
+  E('backpack_eye_raise', 'Backpack Raise to Eye Level', { m: 'shoulders', sec: 'Upper chest', pat: 'push', lvl: 1, stress: ['shoulder'], 
+    start: 'Hold a loaded backpack by its sides in front of your thighs.',
+    steps: ['Lift it up in front of you to eye level.', 'Hold for a moment.', 'Lower slowly.'],
+    tech: 'Do not lean back.', easy: null, hard: null });
   E('db_incline_fly', 'Dumbbell Incline Fly', { m: 'chest', sec: 'Front shoulders', pat: 'push', needs: ['dumbbells', 'bench'], lvl: 2, stress: ['shoulder'],
     start: 'Lie on an inclined bench holding dumbbells over your chest with a slight elbow bend.',
     steps: ['Open your arms in a wide arc.', 'Stop when you feel a stretch in your chest.', 'Squeeze to bring them back together.'],
