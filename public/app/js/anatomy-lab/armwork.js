@@ -177,6 +177,37 @@ VARIANTS.db_alternating_neutral_press = mkAlt('Alternating Neutral-Grip Press', 
   'Hold the dumbbells at your shoulders with your palms facing each other. Press one dumbbell straight up, lower it back, then press the other. Keep your ribs down and your core tight.',
   (c, s, m, k) => armPress(c, s, m, k, c.V(-m, 0, 0.05)), CAM_HIGH);
 
+/* ---- barbell: one straight bar through both hands ---- */
+const barbellGrip = ({ V, bones, rig, J, Q }) => {
+  const C = {};
+  for (const s of ['l', 'r']) {
+    const hb = bones['hand_' + s], cRest = V(...J['mi0_' + s]).addScaledVector(rig.fRest, GRIP.u).addScaledVector(rig.nRest, GRIP.v);
+    const P = rig.solveGrip(s, cRest, GRIP.r); P.th = GRIP.th; rig.fingers(s, P);
+    hb.updateWorldMatrix(true, false);
+    C[s] = hb.localToWorld(cRest.clone().sub(V(...J['wrist_' + s])));
+  }
+  const mid = C.l.clone().add(C.r).multiplyScalar(0.5), ax = C.l.clone().sub(C.r).normalize(), q = new Q().setFromUnitVectors(V(1, 0, 0), ax), qa = [q.x, q.y, q.z, q.w];
+  const boxes = [{ c: [mid.x, mid.y, mid.z], s: [1.5, 0.028, 0.028], q: qa, color: GREY, fade: false }];
+  for (const k of [-0.62, -0.57, 0.57, 0.62]) { const p = mid.clone().addScaledVector(ax, k); boxes.push({ c: [p.x, p.y, p.z], s: [0.035, 0.34, 0.34], q: qa, color: 0x3a3a3f, fade: false }); }
+  return { boxes };
+};
+const mkBb = (name, label, labs, intro, blurb, armFn, camOpt) => mk({ name, label, script: dbScript(5, labs, intro), blurb, camera: camOpt,
+  arms2: (c) => { const out = {}; for (const s of ['l', 'r']) { const m = s === 'l' ? 1 : -1, a = armFn(c, s, m, c.sp.k); out[s] = { T: a.T, pole: a.pole, pal: a.pal, curl: a.curl, hdir: a.hdir }; } return out; },
+  gripEquip: barbellGrip });
+VARIANTS.barbell_curl = mkBb('Barbell Curl', 'Curl the bar up', ['Bar at your thighs, palms forward', 'Curl up without swinging', 'Squeeze at the top', 'Lower slowly'], 'Stand tall, bar in an underhand grip at your thighs',
+  'Hold the bar with an underhand grip, hands shoulder-width apart. Keep your elbows at your sides and curl the bar up toward your chest, squeeze, then lower it slowly all the way down.',
+  ({ V, S, U, F }, s, m, k) => { const th = lerp(6, 142, k) * D2R; return elbowArm(V, S[s], U, F, m, th, V(m * 0.15, -1, -0.35), V(0, Math.sin(th), Math.cos(th)), 1.8); });
+VARIANTS.barbell_reverse_curl = mkBb('Barbell Reverse Curl', 'Curl the bar with an overhand grip', ['Bar at your thighs, palms facing back', 'Curl up, knuckles forward', 'Squeeze at the top', 'Lower slowly'], 'Stand tall, bar in an overhand grip at your thighs',
+  'Hold the bar with an overhand grip, hands shoulder-width apart. Keep your elbows pinned to your sides and curl the bar up, squeeze, then lower slowly. This builds the forearms.', armReverse);
+VARIANTS.barbell_front_raise = mkBb('Barbell Front Raise', 'Raise the bar to the front', ['Bar in front of your thighs', 'Raise to shoulder height', 'Hold at the top', 'Lower slowly'], 'Stand tall, bar in front of your thighs',
+  'Hold the bar in front of your thighs with an overhand grip. Raise it with straight arms to shoulder height, hold for a moment, then lower slowly without leaning back.', armFront);
+VARIANTS.barbell_overhead_press = mkBb('Barbell Overhead Press', 'Press the bar overhead', ['Bar at your collarbone, palms forward', 'Press straight up', 'Lock out overhead', 'Lower to your collarbone'], 'Bar resting at your collarbone, hands just outside your shoulders',
+  'Hold the bar at your collarbone with your hands just outside your shoulders. Squeeze your glutes, press the bar straight up until your arms lock out over your head, then lower it back under control.',
+  ({ V, S, U, F }, s, m, k) => { const L = U + F, T = S[s].clone().add(V(m * 0.12, lerp(0.05, L * 0.97, k), lerp(0.07, 0.0, k))); return { T, pole: V(m * lerp(0.9, 0.3, k), lerp(-0.6, -0.9, k), lerp(-0.1, -0.45, k)), pal: V(0, 0, 1), curl: 1.8, hdir: V(0, 1, 0) }; }, CAM_HIGH);
+VARIANTS.barbell_upright_row = mkBb('Barbell Upright Row', 'Pull the bar up to your chest', ['Bar in front of your thighs', 'Pull up, elbows lead', 'Pause at chest height', 'Lower slowly'], 'Stand tall, bar in front of your thighs, hands about shoulder-width apart',
+  'Hold the bar in front of your thighs with an overhand grip. Pull it up close to your body to chest height, leading with your elbows, pause, then lower it slowly.',
+  ({ V, S, U, F }, s, m, k) => { const L = U + F, T = S[s].clone().add(V(m * lerp(0.1, 0.1, k), -L * lerp(0.95, 0.38, k), lerp(0.1, 0.13, k))); return { T, pole: V(m * lerp(0.2, 1, k), lerp(-1, -0.15, k), -0.25), pal: V(0, 0, -1), curl: 1.8, hdir: V(0, -1, 0.12) }; });
+
 export const CFG = Object.assign({}, SQUAT, { id: 'armwork' });
 export function makeExercise(THREE, rig, skin, opts = {}) {
   opts = Object.assign({}, opts);
