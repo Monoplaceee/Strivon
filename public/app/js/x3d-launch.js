@@ -8,7 +8,7 @@
   /* Inline player: shows the 3D anatomy right inside a screen. Returns a handle with dispose(). */
   /* Exercises with the realistic character animation (see models/anatomy/animated.json) show it in a same-origin frame; the rest use the original figure. */
   var animList = null, ALIAS = { pushup: 'pushup', bodyweight_squat: 'squat' };
-  function loadList() { if (!animList) animList = fetch('/app/models/anatomy/animated.json?v=19').then(function (r) { return r.json(); }).catch(function () { return []; }); return animList; }
+  function loadList() { if (!animList) animList = fetch('/app/models/anatomy/animated.json?v=20').then(function (r) { return r.json(); }).catch(function () { return []; }); return animList; }
   var warmed = false; F.prefetch3D = function () { loadList(); if (warmed) return; warmed = true; try { fetch('/app/models/anatomy/anatomy-male.glb', { cache: 'force-cache' }).catch(function () {}); } catch (e) { /* optional */ } };
   F.mount3D = function (host, exId, opener) {
     var handle = { dispose: function () { this.dead = true; if (this.inner) this.inner.dispose(); if (this.off) this.off(); }, dead: false, inner: null, off: null };
@@ -19,7 +19,7 @@
     loadList().then(function (list) {
       var id = ALIAS[exId] || (list.some(function (x) { return x.id === exId && x.app; }) ? exId : null);
       if (!id || handle.dead || !host.isConnected) return false;
-      var fr = F.h('iframe', { class: 'x3d-embed', title: '3D animation: ' + F.EX[exId].name, src: '/app/anatomy-lab.html?v=19&embed=1&ex=' + encodeURIComponent(exId) + '&anim=' + encodeURIComponent(id), allow: '' });
+      var fr = F.h('iframe', { class: 'x3d-embed', title: '3D animation: ' + F.EX[exId].name, src: '/app/anatomy-lab.html?v=20&embed=1&ex=' + encodeURIComponent(exId) + '&anim=' + encodeURIComponent(id), allow: '' });
       fr.style.cssText = 'width:100%;height:560px;border:1px solid var(--line, #232834);border-radius:16px;background:#0a0a0a;display:block;position:absolute;inset:0;opacity:0;transition:opacity .25s';
       host.style.cssText += ';position:relative;min-height:560px'; host.appendChild(fr);
       function on(e) { if (e.origin === location.origin && e.source === fr.contentWindow && e.data && e.data.forge3d === 'ready') { fr.style.opacity = '1'; boot.remove(); } }

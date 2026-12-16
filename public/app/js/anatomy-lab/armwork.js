@@ -1,6 +1,6 @@
 /* Arm exercises done standing, with grips and simple props (towel, door frame). Built on the standing engine in squat.js:
    each variant supplies a timeline (script), where the wrists go (arms2) and the props (equip). Everything is drawn from the same arm solver, so hands always meet the prop. */
-import { SQUAT, makeSquat, packHeld } from './squat.js?v=19';
+import { SQUAT, makeSquat, packHeld } from './squat.js?v=20';
 const D2R = Math.PI / 180, sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const WOOD = 0xa07a4f, TOWEL = 0x5b8fc9;
 const BOX = (c, s, rotX = 0, color = WOOD) => ({ c: [c.x, c.y, c.z], s, rotX, color, fade: false });
@@ -8,7 +8,7 @@ const BOX = (c, s, rotX = 0, color = WOOD) => ({ c: [c.x, c.y, c.z], s, rotX, co
 const curlK = (c) => (c < 0.4 ? 0 : c < 1.7 ? sm((c - 0.4) / 1.3) : c < 2.3 ? 1 : c < 3.9 ? 1 - sm((c - 2.3) / 1.6) : 0);
 const SIDE = (c) => (c < 4 ? 'r' : 'l');
 const cam = (o) => Object.assign({}, SQUAT.camera, { view: 'front', halfHeight: 0.8, halfLength: 0.9, target: [0, 1.05, 0] }, o || {});
-const mk = (o) => Object.assign({}, o, { cfg: { phases: [{ id: 'set', label: o.label || o.name, dur: o.script.T }], cycle: o.script.T, name: o.name, blurb: o.blurb, camera: cam(o.camera) } });
+const mk = (o) => Object.assign({}, o, { cfg: { phases: [{ id: 'set', label: o.label || o.name, dur: o.script.T }], cycle: o.script.T, name: o.name, blurb: o.blurb, camera: cam(Object.assign(o.gripEquip && !(o.camera && o.camera.view) ? { view: 'threeq' } : {}, o.camera)) } });
 
 /* two arms: the arm doing the work, and the other hand pressing on the wrist (self-resisted exercises) */
 const PATH = { curl: [[0.06, -0.5, 0.3], [0.06, -0.17, 0.27]], tri: [[0.06, -0.3, 0.34], [0.09, -0.44, 0.24]] };
@@ -77,8 +77,9 @@ const dumbbellGrip = ({ V, bones, rig, J, Q }) => {
     hb.updateWorldMatrix(true, false);
     const c = hb.localToWorld(cRest.clone().sub(V(...J['wrist_' + s]))), q = hb.getWorldQuaternion(new Q()), ax = V(1, 0, 0).applyQuaternion(q), qa = [q.x, q.y, q.z, q.w];
     const at = (k) => c.clone().addScaledVector(ax, k);
-    boxes.push({ c: [c.x, c.y, c.z], s: [0.13, 0.032, 0.032], q: qa, color: GREY, fade: false });
-    for (const k of [-0.085, 0.085]) { const p = at(k); boxes.push({ c: [p.x, p.y, p.z], s: [0.05, 0.12, 0.12], q: qa, color: GREY, fade: false }); }
+    boxes.push({ c: [c.x, c.y, c.z], s: [0.14, 0.03, 0.03], q: qa, color: 0xc2c6cd, shape: 'cyl', fade: false });
+    for (const k of [-0.075, 0.075]) { const p = at(k); boxes.push({ c: [p.x, p.y, p.z], s: [0.05, 0.115, 0.115], q: qa, color: 0x3b3e45, shape: 'hex', fade: false }); }
+    for (const k of [-0.047, 0.047]) { const p = at(k); boxes.push({ c: [p.x, p.y, p.z], s: [0.012, 0.042, 0.042], q: qa, color: 0xc2c6cd, shape: 'cyl', fade: false }); }
   }
   return { boxes };
 };
@@ -187,8 +188,9 @@ const barbellGrip = ({ V, bones, rig, J, Q }) => {
     C[s] = hb.localToWorld(cRest.clone().sub(V(...J['wrist_' + s])));
   }
   const mid = C.l.clone().add(C.r).multiplyScalar(0.5), ax = C.l.clone().sub(C.r).normalize(), q = new Q().setFromUnitVectors(V(1, 0, 0), ax), qa = [q.x, q.y, q.z, q.w];
-  const boxes = [{ c: [mid.x, mid.y, mid.z], s: [1.5, 0.028, 0.028], q: qa, color: GREY, fade: false }];
-  for (const k of [-0.62, -0.57, 0.57, 0.62]) { const p = mid.clone().addScaledVector(ax, k); boxes.push({ c: [p.x, p.y, p.z], s: [0.035, 0.34, 0.34], q: qa, color: 0x3a3a3f, fade: false }); }
+  const boxes = [{ c: [mid.x, mid.y, mid.z], s: [1.5, 0.026, 0.026], q: qa, color: 0xc2c6cd, shape: 'cyl', fade: false }];
+  for (const k of [-0.5, 0.5]) { const p = mid.clone().addScaledVector(ax, k); boxes.push({ c: [p.x, p.y, p.z], s: [0.3, 0.05, 0.05], q: qa, color: 0xaeb2b9, shape: 'cyl', fade: false }); }
+  for (const k of [-0.62, -0.57, 0.57, 0.62]) { const p = mid.clone().addScaledVector(ax, k); boxes.push({ c: [p.x, p.y, p.z], s: [0.036, 0.36, 0.36], q: qa, color: 0x3b3e45, shape: 'cyl', fade: false }); }
   return { boxes };
 };
 const mkBb = (name, label, labs, intro, blurb, armFn, camOpt) => mk({ name, label, script: dbScript(5, labs, intro), blurb, camera: camOpt,
@@ -244,3 +246,6 @@ export function makeExercise(THREE, rig, skin, opts = {}) {
   }
   return makeSquat(THREE, rig, skin, opts);
 }
+
+/* sideways raises read best from the front */
+for (const id of ['db_lateral_raise', 'db_alternating_lateral_raise', 'db_y_raise']) if (VARIANTS[id]) VARIANTS[id].cfg.camera.view = 'front';
