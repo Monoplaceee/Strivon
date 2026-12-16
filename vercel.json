@@ -198,6 +198,24 @@
       ]
     },
     {
+      "source": "/app/js/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/app/models/anatomy/animated.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/app/(models|vendor)/(.*)",
       "headers": [
         {
