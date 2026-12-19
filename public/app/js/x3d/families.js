@@ -117,13 +117,14 @@ function raise(o) {
 /* ---------- 4. triceps: pushdown and overhead extension ---------- */
 function triceps(o) {
   return function (p) {
-    const pose = newPose(), hipC = V(0, 0.95, 0);
-    const sp = spine(pose, hipC, UP, FWD, UP.clone().lerp(FWD, 0.04), FWD);
+    const lean = o.kind === 'pushdown' ? 0.2 : 0; /* pushdown: a slight forward hip hinge, as in the gym */
+    const pose = newPose(), hipC = V(0, 0.95, -lean * 0.2);
+    const sp = spine(pose, hipC, UP.clone().lerp(FWD, lean), FWD.clone().lerp(UP.clone().negate(), lean), UP.clone().lerp(FWD, 0.04 + lean * 0.5), FWD);
     standingLegs(pose, hipC, 0.12, 0.12);
     [1, -1].forEach(function (s) {
       const sh = shoulders(sp, s);
       if (o.kind === 'pushdown') {
-        const a = rad(10), th = rad(lerp(95, 6, p)), w = a + th;
+        const a = rad(lerp(2, -4, p)), th = rad(lerp(95, 6, p)), w = a + th;
         const d1 = V(s * 0.1, -Math.cos(a), Math.sin(a)).normalize(), el = sh.clone().add(d1.clone().multiplyScalar(DIM.uarm));
         const d2 = V(s * 0.08, -Math.cos(w), Math.sin(w)).normalize(), wr = el.clone().add(d2.clone().multiplyScalar(DIM.farm));
         const f2 = palmsFacing(o.grip || 'pro', s, w);
