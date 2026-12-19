@@ -86,7 +86,19 @@ export function buildRig(THREE, catalog) {
     }
     gripCache.set(key, P); return P;
   };
-  return { J, bones, list, root, skeleton, seg, tauB, isDigit, names: BONES.map((b) => b[0]), curl, fingers, solveGrip, fRest, nRest };
+  /* Candy-wrapper fix: the hand is turned (pronation/supination) relative to the forearm, and the skin between them pinches at the wrist.
+     A share of that roll is moved into the forearm bone itself (hand keeps its world orientation), so the twist spreads along the whole forearm. */
+  const spreadTwist = (frac = 0.5) => {
+    for (const s of ['l', 'r']) {
+      const f = bones['forearm_' + s], h = bones['hand_' + s]; if (!f || !h) continue;
+      const ax = h.position.clone().normalize(); if (ax.lengthSq() < 0.5) continue;
+      const q = h.quaternion, pr = q.x * ax.x + q.y * ax.y + q.z * ax.z; let th = 2 * Math.atan2(pr, q.w); if (th > Math.PI) th -= 2 * Math.PI; if (th < -Math.PI) th += 2 * Math.PI;
+      if (Math.abs(th) < 0.02) continue;
+      const tw = new THREE.Quaternion().setFromAxisAngle(ax, th * frac);
+      f.quaternion.multiply(tw); h.quaternion.premultiply(tw.clone().invert()); f.updateMatrixWorld(true);
+    }
+  };
+  return { J, bones, list, root, skeleton, seg, tauB, isDigit, names: BONES.map((b) => b[0]), curl, fingers, solveGrip, fRest, nRest, spreadTwist };
 }
 
 /* Where the arm starts, as half-width of the torso by height (measured on the skin: the gap between hip/ribs and the hanging arm).
