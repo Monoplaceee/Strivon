@@ -134,7 +134,55 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
       if (!any) break; apply(p, breath);
     }
   }
-  function pose(t) { const r = at(t), p = anim.pose(r.p); solve(p, r.breath); r.equip = p.equip;
+
+  /* implements held in the hands (barbell, dumbbells, kettlebell, pull-up bar). Retargeted hands are re-oriented so the palm wraps the implement,
+     then the finger bones close around it; the props are drawn in world coordinates. */
+  const needs = (exMeta && exMeta.needs) || [], GREYL = 0xc2c6cd, GREYD = 0x3b3e45;
+  const SINGLE_DB = /^(goblet_squat|db_overhead_triceps|db_pullover|db_floor_pullover|db_woodchop|db_russian_twist|db_swing|db_sumo_squat|db_front_squat_one)$/;
+  const impl = /landmine|smith|plate_loaded|machine|cable|band_/.test(exId) ? null : SINGLE_DB.test(exId) ? 'db1' : needs.includes('barbell') ? 'bar' : needs.includes('dumbbells') ? 'db' : needs.includes('kettlebell') ? 'kb' : needs.includes('pullup_bar') ? 'chin' : null;
+  const underhand = /curl|underhand|chinup|close_grip_pullup|supinated/.test(exId) && !/reverse|drag|hammer/.test(exId), neutralGrip = /hammer|neutral|squeeze|hex|tate|farmer|suitcase|deadlift_hammer/.test(exId);
+  const GP = { u: -0.006, v: 0.03, r: 0.016, th: [0.55, 0.7, 0.45] };
+  function holdImplement() {
+    const C = {}, fdw = {};
+    const centre = (s) => { const hb = bones['hand_' + s], cRest = V(...J['mi0_' + s]).addScaledVector(rig.fRest, GP.u).addScaledVector(rig.nRest, GP.v); hb.updateWorldMatrix(true, false); return { hb, cRest, c: hb.localToWorld(cRest.clone().sub(V(...J['wrist_' + s]))) }; };
+    for (const s of ['l', 'r']) { const f = bones['forearm_' + s], h = bones['hand_' + s]; f.updateWorldMatrix(true, false); h.updateWorldMatrix(true, false); fdw[s] = h.getWorldPosition(V(0, 0, 0)).sub(f.getWorldPosition(V(0, 0, 0))).normalize(); C[s] = centre(s).c; }
+    let ax = C.l.clone().sub(C.r); if (ax.length() < 0.08) ax = V(1, 0, 0); ax.normalize();
+    for (const s of ['l', 'r']) {
+      const m = s === 'l' ? 1 : -1; let axis = impl === 'bar' || impl === 'chin' ? ax.clone() : impl === 'db1' ? V(0, 1, 0) : neutralGrip ? V(0, 0, 1) : V(m, 0, 0).multiplyScalar(m);
+      if (impl === 'db' && !neutralGrip) axis = V(1, 0, 0);
+      let n = axis.clone().cross(fdw[s]); if (n.lengthSq() < 1e-6) n = V(0, 0, -1); n.normalize(); if (underhand) n.negate();
+      if (impl === 'kb') n = V(-m, 0, 0.1).normalize();
+      if (impl === 'db1') n = V(-m, 0, 0).normalize();
+      setWorldQ(bones['hand_' + s], orient(rig.fRest, rig.nRest, fdw[s], n));
+    }
+    rig.root.updateMatrixWorld(true);
+    const boxes = [], P = {};
+    for (const s of ['l', 'r']) { const { hb, cRest, c } = centre(s); const g = rig.solveGrip(s, cRest, impl === 'kb' ? 0.014 : GP.r); g.th = GP.th; rig.fingers(s, g); hb.updateWorldMatrix(true, false); P[s] = { c: hb.localToWorld(cRest.clone().sub(V(...J['wrist_' + s]))), q: hb.getWorldQuaternion(new Q()) }; void c; }
+    const B = (c, s2, q, color, shape) => ({ c: [c.x, c.y, c.z], s: s2, q: [q.x, q.y, q.z, q.w], color, shape, fade: false, world: true });
+    if (impl === 'bar' || impl === 'chin') {
+      const mid = P.l.c.clone().add(P.r.c).multiplyScalar(0.5), axn = P.l.c.clone().sub(P.r.c); if (axn.length() < 0.08) axn.set(1, 0, 0); axn.normalize(); const q = new Q().setFromUnitVectors(V(1, 0, 0), axn);
+      if (impl === 'bar') {
+        boxes.push(B(mid, [1.5, 0.026, 0.026], q, GREYL, 'cyl'));
+        for (const k of [-0.5, 0.5]) boxes.push(B(mid.clone().addScaledVector(axn, k), [0.3, 0.05, 0.05], q, 0xaeb2b9, 'cyl'));
+        for (const k of [-0.62, -0.57, 0.57, 0.62]) boxes.push(B(mid.clone().addScaledVector(axn, k), [0.036, 0.36, 0.36], q, GREYD, 'cyl'));
+      } else {
+        const y = st.barY = st.barY === undefined ? mid.y : st.barY; mid.y = y; boxes.push(B(mid, [1.3, 0.032, 0.032], new Q(), GREYL, 'cyl'));
+        for (const sx of [-0.65, 0.65]) boxes.push(B(V(mid.x + sx, y / 2, mid.z), [0.05, y, 0.05], new Q(), GREYD, 'box'));
+      }
+    } else if (impl === 'db') {
+      for (const s of ['l', 'r']) { const { c, q } = P[s], axn = V(1, 0, 0).applyQuaternion(q); if (neutralGrip) axn.copy(V(0, 0, 1).applyQuaternion(q)).set(axn.x, axn.y, axn.z); const qq = new Q().setFromUnitVectors(V(1, 0, 0), axn.normalize());
+        boxes.push(B(c, [0.14, 0.03, 0.03], qq, GREYL, 'cyl')); for (const k of [-0.075, 0.075]) boxes.push(B(c.clone().addScaledVector(axn, k), [0.05, 0.115, 0.115], qq, GREYD, 'hex')); for (const k of [-0.047, 0.047]) boxes.push(B(c.clone().addScaledVector(axn, k), [0.012, 0.042, 0.042], qq, GREYL, 'cyl')); }
+    } else if (impl === 'db1') {
+      const mid = P.l.c.clone().add(P.r.c).multiplyScalar(0.5), q = new Q().setFromUnitVectors(V(1, 0, 0), V(0, 1, 0)), yy = V(0, 1, 0);
+      boxes.push(B(mid.clone().addScaledVector(yy, -0.07), [0.15, 0.03, 0.03], q, GREYL, 'cyl')); for (const k of [-0.145, 0.0]) boxes.push(B(mid.clone().addScaledVector(yy, k - 0.01), [0.05, 0.115, 0.115], q, GREYD, 'hex'));
+    } else if (impl === 'kb') {
+      const mid = P.l.c.clone().add(P.r.c).multiplyScalar(0.5), both = mid.distanceTo(P.l.c) < 0.16, cs = both ? [mid] : [P.l.c, P.r.c], ax2 = P.l.c.clone().sub(P.r.c).normalize(), q = new Q().setFromUnitVectors(V(1, 0, 0), both && ax2.lengthSq() ? ax2 : V(1, 0, 0));
+      for (const c of cs) { boxes.push(B(c, [0.13, 0.026, 0.026], q, GREYD, 'cyl')); for (const k of [-0.06, 0.06]) boxes.push(B(c.clone().addScaledVector(V(1, 0, 0).applyQuaternion(q), k).add(V(0, -0.05, 0)), [0.026, 0.1, 0.026], new Q(), GREYD, 'box')); boxes.push(B(c.clone().add(V(0, -0.2, 0)), [0.21, 0.21, 0.21], new Q(), GREYD, 'sph')); }
+    }
+    rig.skeleton.update();
+    return boxes;
+  }
+  function pose(t) { const r = at(t), p = anim.pose(r.p); solve(p, r.breath); r.equip = p.equip; if (impl) { const gb = holdImplement(); r.equip = { boxes: (r.equip && r.equip.boxes || []).concat(gb) }; }
     if (st.prop) {
       const k = st.k, mz = (w) => w / k, my = (w) => (w - st.A) / k + DIM.ankleH;
       if (exId === 'wall_sit') r.equip = { boxes: [{ c: [0, my(1.0), mz(st.prop.backZ) - 0.03], s: [1.2, 2.0, 0.05], col: 'dark', rotX: 0 }] };

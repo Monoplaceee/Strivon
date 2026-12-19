@@ -74,7 +74,7 @@ test('player: speeds include 0.5, 1 and 1.5 and the lab loads the player lazily'
   assert.ok(/import\('\.\/player\.js(\?v=\d+)?'\)/.test(read('js/anatomy-lab/lab.js')), 'dynamic import keeps the 3D rig out of the first load');
 });
 
-test('animated exercise list: 156 unique ids, each with a name', async () => {
+test('animated exercise list: 297 unique ids, each with a name', async () => {
   const fs = await import('node:fs'), list = JSON.parse(fs.readFileSync(new URL('public/app/models/anatomy/animated.json', new URL('../', import.meta.url)), 'utf8'));
-  assert.equal(list.length, 156); assert.equal(new Set(list.map((x) => x.id)).size, 156); assert.ok(list.every((x) => x.name && /^[a-z0-9_]+$/.test(x.id)));
+  assert.equal(list.length, 297); assert.equal(new Set(list.map((x) => x.id)).size, 297); assert.ok(list.every((x) => x.name && /^[a-z0-9_]+$/.test(x.id)));
 });
