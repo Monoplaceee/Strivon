@@ -250,7 +250,7 @@ export function install(K) {
   FAM.benchDip = function (o) {
     return function (p) {
       const pose = newPose(), bh = o.floor ? 0.0 : 0.45, wy = bh + 0.03, shY = lerp(wy + 0.55, wy + 0.3, p), z0 = -0.3, hipC = V(0, shY - 0.5, z0 + 0.25), dir = UP.clone().add(V(0, 0, -0.47)).normalize();
-      const sp = spine(pose, hipC, dir, V(0, 0.04, 1).normalize(), dir, FWD);
+      const sp = spine(pose, hipC, dir, V(0, 0.04, 1).normalize(), UP.clone().lerp(dir, 0.25), FWD);
       [1, -1].forEach(function (s) {
         const h = hipOf(s, hipC), dy = h.y - DIM.ankleH, rz = Math.sqrt(Math.max(0.01, 0.84 * 0.84 - dy * dy)), ank = V(s * 0.12, DIM.ankleH + (o.feetUp ? 0.45 : 0), h.z + Math.min(0.7, rz) );
         if (o.feetUp) ank.y = 0.45 + 0.09;
@@ -379,6 +379,7 @@ export function install(K) {
   rule(/^side_plank_hip_dip$/, 'sidePlank', { dynamic: true }, 'ecc', T.sidedip, 'threeq');
   rule(/^side_plank_leg_lift$/, 'sidePlank', { legLift: true }, 'con', T.side, 'threeq');
   rule(/^(hanging_knee_raise|captains_chair_knee_raise)$/, 'hangRaise', {}, 'con', T.hang, 'side');
+  rule(/^toes_to_bar$/, 'hangRaise', { straight: true, max: 150 }, 'con', T.hang, 'side');
   rule(/^(hanging_leg_raise|captains_chair_leg_raise|hanging_l_sit)$/, 'hangRaise', { straight: true, max: 88 }, 'con', T.hang, 'side');
   rule(/^(cross_crunch|oblique_crunch|crunch_twist|elbow_to_knee_crunch)$/, 'crunchT', { twist: true }, 'con', T.crunch, 'side');
   rule(/^bicycle_crunch$/, 'crunchT', { twist: true, bike: true }, 'con', T.bike, 'side');

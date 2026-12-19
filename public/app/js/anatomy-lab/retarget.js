@@ -143,7 +143,7 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
   const isSmith = /^smith_/.test(exId), isCable = !isSmith && (needs.includes('cables') || CABLE_ID.test(exId)), isBand = !isSmith && !isCable && (needs.includes('bands') || /^band_|^pallof_press$/.test(exId));
   const LEGCAB = /glute_kickback|hip_abduction|leg_curl|leg_extension|fire_hydrant|hip_extension|seated_abduction/.test(exId) && (isCable || isBand);
   const BARCAB = /^(triceps_pushdown|lat_pulldown|cable_curl|cable_upright_row|cable_straight_arm_pulldown|cable_reverse_curl_ez|wide_grip_cable_row|cable_seated_row_wide_overhand|cable_standing_press)$/.test(exId);
-  const FOOTBAND = /curl|shoulder_press|front_raise|lateral_raise|overhead_triceps|deadlift|upright_row|single_arm_press|hammer/.test(exId) && isBand;
+  const FOOTBAND = /good_morning|squat|curl|shoulder_press|front_raise|lateral_raise|overhead_triceps|deadlift|upright_row|single_arm_press|hammer/.test(exId) && isBand;
   const impl = isSmith ? 'bar' : isCable ? 'cab' : isBand ? 'band' : /landmine|plate_loaded|machine/.test(exId) ? null : SINGLE_DB.test(exId) ? 'db1' : needs.includes('barbell') ? 'bar' : needs.includes('dumbbells') ? 'db' : needs.includes('kettlebell') ? 'kb' : needs.includes('pullup_bar') ? 'chin' : null;
   const underhand = /curl|underhand|chinup|close_grip_pullup|supinated/.test(exId) && !/reverse|drag|hammer/.test(exId), neutralGrip = /hammer|neutral|squeeze|hex|tate|farmer|suitcase|deadlift_hammer/.test(exId);
   const GP = { u: -0.006, v: 0.03, r: 0.016, th: [0.55, 0.7, 0.45] };

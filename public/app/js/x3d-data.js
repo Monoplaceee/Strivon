@@ -198,7 +198,8 @@
 
   /* Exercises that have a movement animation (pattern-based families in x3d/families.js). Kept here so the app can show 3D buttons without loading Three.js. tests/x3d.test.js checks this list against families.js. */
   var MAPPED = {};
-  ('backpack_bent_row_hold backpack_curl backpack_deadlift backpack_goblet_squat backpack_good_morning ' +
+  ('squat_pulse sumo_squat_pulse curtsy_lunge db_curtsy_lunge curtsy_lunge_pulse split_squat_pulse wide_glute_bridge bridge_pulse slow_negative_calf_raise db_single_arm_press band_y_raise cable_y_raise band_shrug cable_shrug band_good_morning band_squat cable_deadlift negative_pullup negative_chinup scapular_pullup toes_to_bar pike_pushup ' +
+    'backpack_bent_row_hold backpack_curl backpack_deadlift backpack_goblet_squat backpack_good_morning ' +
     'backpack_hip_thrust backpack_lateral_lunge backpack_overhead_press backpack_pause_squat ' +
     'backpack_pushup backpack_rdl backpack_row backpack_russian_twist backpack_single_leg_rdl ' +
     'backpack_squat backpack_step_up backpack_swing band_chest_fly band_chest_press band_curl ' +
