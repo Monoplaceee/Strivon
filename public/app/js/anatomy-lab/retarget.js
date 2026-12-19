@@ -139,17 +139,58 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
      then the finger bones close around it; the props are drawn in world coordinates. */
   const needs = (exMeta && exMeta.needs) || [], GREYL = 0xc2c6cd, GREYD = 0x3b3e45;
   const SINGLE_DB = /^(goblet_squat|db_overhead_triceps|db_pullover|db_floor_pullover|db_woodchop|db_russian_twist|db_swing|db_sumo_squat|db_front_squat_one)$/;
-  const impl = /landmine|smith|plate_loaded|machine|cable|band_/.test(exId) ? null : SINGLE_DB.test(exId) ? 'db1' : needs.includes('barbell') ? 'bar' : needs.includes('dumbbells') ? 'db' : needs.includes('kettlebell') ? 'kb' : needs.includes('pullup_bar') ? 'chin' : null;
+  const CABLE_ID = /^(face_pull|triceps_pushdown|seated_cable_row|single_arm_cable_row|low_to_high_cable_fly|high_to_low_cable_fly|wide_grip_cable_row|single_arm_cable_press)$/;
+  const isSmith = /^smith_/.test(exId), isCable = !isSmith && (needs.includes('cables') || CABLE_ID.test(exId)), isBand = !isSmith && !isCable && (needs.includes('bands') || /^band_|^pallof_press$/.test(exId));
+  const LEGCAB = /glute_kickback|hip_abduction|leg_curl|leg_extension|fire_hydrant|hip_extension|seated_abduction/.test(exId) && (isCable || isBand);
+  const BARCAB = /^(triceps_pushdown|lat_pulldown|cable_curl|cable_upright_row|cable_straight_arm_pulldown|cable_reverse_curl_ez|wide_grip_cable_row|cable_seated_row_wide_overhand|cable_standing_press)$/.test(exId);
+  const FOOTBAND = /curl|shoulder_press|front_raise|lateral_raise|overhead_triceps|deadlift|upright_row|single_arm_press|hammer/.test(exId) && isBand;
+  const impl = isSmith ? 'bar' : isCable ? 'cab' : isBand ? 'band' : /landmine|plate_loaded|machine/.test(exId) ? null : SINGLE_DB.test(exId) ? 'db1' : needs.includes('barbell') ? 'bar' : needs.includes('dumbbells') ? 'db' : needs.includes('kettlebell') ? 'kb' : needs.includes('pullup_bar') ? 'chin' : null;
   const underhand = /curl|underhand|chinup|close_grip_pullup|supinated/.test(exId) && !/reverse|drag|hammer/.test(exId), neutralGrip = /hammer|neutral|squeeze|hex|tate|farmer|suitcase|deadlift_hammer/.test(exId);
   const GP = { u: -0.006, v: 0.03, r: 0.016, th: [0.55, 0.7, 0.45] };
+  /* cable / band set-up: sample the whole rep once to find which limbs move, then put the anchor beyond the START of the movement so the line is taut against the pull */
+  function computeCable() {
+    const hc = (s) => { const hb = bones['hand_' + s]; hb.updateWorldMatrix(true, false); return hb.localToWorld(V(...J['mi0_' + s]).addScaledVector(rig.fRest, GP.u).addScaledVector(rig.nRest, GP.v).sub(V(...J['wrist_' + s]))); };
+    const H = { l: [], r: [] }, F = { l: [], r: [] };
+    for (let u = 0; u < 1; u += 0.05) { const p = anim.pose(sample(anim, u).p); solve(p, 0); rig.root.updateMatrixWorld(true); for (const s of ['l', 'r']) { H[s].push(hc(s)); F[s].push(bones['foot_' + s].getWorldPosition(V(0, 0, 0))); } }
+    const rng = (a) => { let m = 0; for (const p of a) for (const q of a) m = Math.max(m, p.distanceTo(q)); return m; };
+    const act = { l: rng(H.l) > 0.14, r: rng(H.r) > 0.14 }; let leg = null;
+    if (LEGCAB) { act.l = act.r = false; leg = rng(F.l) >= rng(F.r) ? 'l' : 'r'; }
+    const track = LEGCAB ? F[leg] : (act.l && act.r ? H.l.map((p, i) => p.clone().add(H.r[i]).multiplyScalar(0.5)) : act.l ? H.l : act.r ? H.r : H.l);
+    const A = track[0].clone(); let B = track[0], bd = -1; for (const p of track) { const d = p.distanceTo(A); if (d > bd) { bd = d; B = p; } }
+    const foot = F.l[0].clone().add(F.r[0]).multiplyScalar(0.5);
+    let dir = A.clone().sub(B); if (dir.length() < 0.05) dir.set(0, 0, 1); dir.normalize();
+    let anchor = A.clone().addScaledVector(dir, 0.9);
+    if (/pallof/.test(exId)) anchor = V(A.x + 1.0, A.y, A.z);
+    if (FOOTBAND) anchor = V(foot.x, 0.03, foot.z);
+    if (/pull_apart/.test(exId)) anchor = null;
+    if (anchor) anchor.y = Math.min(2.15, Math.max(0.12, anchor.y));
+    let anchorS = null;
+    if (!LEGCAB && act.l && act.r && !FOOTBAND && !BARCAB && H.l[0].distanceTo(H.r[0]) > 0.45) {
+      anchorS = {}; for (const s of ['l', 'r']) { const a0 = H[s][0].clone(); let b0 = a0, bd2 = -1; for (const p of H[s]) { const d = p.distanceTo(a0); if (d > bd2) { bd2 = d; b0 = p; } } const dd = a0.clone().sub(b0); if (dd.length() < 0.05) dd.set(0, 0, 1); dd.normalize(); const an = a0.clone().addScaledVector(dd, 0.9); an.y = Math.min(2.15, Math.max(0.12, an.y)); anchorS[s] = an; }
+    }
+    st.cab = { act, leg, anchor, anchorS, foot, A };
+  }
+  function lineBox(boxes, a, b, w, color) { const d = b.clone().sub(a), len = d.length(); if (len < 0.02) return; const q = new Q().setFromUnitVectors(V(1, 0, 0), d.clone().normalize()); boxes.push({ c: [a.x + d.x / 2, a.y + d.y / 2, a.z + d.z / 2], s: [len, w, w], q: [q.x, q.y, q.z, q.w], color, shape: 'cyl', fade: false, world: true }); }
+  function cabTower(boxes, an) {
+    const bx = (c, s2, color, shape) => boxes.push({ c: [c.x, c.y, c.z], s: s2, q: [0, 0, 0, 1], color, shape: shape || 'box', fade: false, world: true });
+    bx(V(an.x, 1.15, an.z - 0.0), [0.09, 2.3, 0.09], isCable ? GREYD : 0x5a5e66); bx(V(an.x, 0.015, an.z), [0.5, 0.03, 0.5], GREYD);
+    if (isCable) { const q = new Q().setFromUnitVectors(V(1, 0, 0), V(1, 0, 0)); boxes.push({ c: [an.x, an.y, an.z], s: [0.04, 0.14, 0.14], q: [q.x, q.y, q.z, q.w], color: GREYL, shape: 'cyl', fade: false, world: true }); }
+  }
+  function legCable() {
+    const boxes = [], { leg, anchor } = st.cab, fb = bones['foot_' + leg]; fb.updateWorldMatrix(true, false); const fp = fb.getWorldPosition(V(0, 0, 0));
+    boxes.push({ c: [fp.x, fp.y, fp.z], s: [0.11, 0.08, 0.11], q: [0, 0, 0, 1], color: GREYL, shape: 'box', fade: false, world: true });
+    if (anchor) { cabTower(boxes, anchor); lineBox(boxes, fp, anchor, isBand ? 0.012 : 0.01, isBand ? 0xe4e7ec : 0x8a8f98); }
+    return boxes;
+  }
   function holdImplement() {
+    if (LEGCAB) return legCable();
     const C = {}, fdw = {};
     const centre = (s) => { const hb = bones['hand_' + s], cRest = V(...J['mi0_' + s]).addScaledVector(rig.fRest, GP.u).addScaledVector(rig.nRest, GP.v); hb.updateWorldMatrix(true, false); return { hb, cRest, c: hb.localToWorld(cRest.clone().sub(V(...J['wrist_' + s]))) }; };
     for (const s of ['l', 'r']) { const f = bones['forearm_' + s], h = bones['hand_' + s]; f.updateWorldMatrix(true, false); h.updateWorldMatrix(true, false); fdw[s] = h.getWorldPosition(V(0, 0, 0)).sub(f.getWorldPosition(V(0, 0, 0))).normalize(); C[s] = centre(s).c; }
     let ax = C.l.clone().sub(C.r); if (ax.length() < 0.08) ax = V(1, 0, 0); ax.normalize();
     for (const s of ['l', 'r']) {
-      const m = s === 'l' ? 1 : -1; let axis = impl === 'bar' || impl === 'chin' ? ax.clone() : impl === 'db1' ? V(0, 1, 0) : neutralGrip ? V(0, 0, 1) : V(m, 0, 0).multiplyScalar(m);
-      if (impl === 'db' && !neutralGrip) axis = V(1, 0, 0);
+      const m = s === 'l' ? 1 : -1; const cabBar = (impl === 'cab' || impl === 'band') && BARCAB && st.cab.act.l && st.cab.act.r; let axis = impl === 'bar' || impl === 'chin' || cabBar ? ax.clone() : impl === 'db1' ? V(0, 1, 0) : neutralGrip ? V(0, 0, 1) : V(m, 0, 0).multiplyScalar(m);
+      if ((impl === 'db' || impl === 'cab' || impl === 'band') && !neutralGrip && !cabBar) axis = V(1, 0, 0);
       let n = axis.clone().cross(fdw[s]); if (n.lengthSq() < 1e-6) n = V(0, 0, -1); n.normalize(); if (underhand) n.negate();
       if (impl === 'kb') n = V(-m, 0, 0.1).normalize();
       if (impl === 'db1') n = V(-m, 0, 0).normalize();
@@ -165,10 +206,21 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
         boxes.push(B(mid, [1.5, 0.026, 0.026], q, GREYL, 'cyl'));
         for (const k of [-0.5, 0.5]) boxes.push(B(mid.clone().addScaledVector(axn, k), [0.3, 0.05, 0.05], q, 0xaeb2b9, 'cyl'));
         for (const k of [-0.62, -0.57, 0.57, 0.62]) boxes.push(B(mid.clone().addScaledVector(axn, k), [0.036, 0.36, 0.36], q, GREYD, 'cyl'));
+        if (isSmith) { for (const sx of [-0.76, 0.76]) boxes.push(B(V(sx, 1.15, st.smithZ === undefined ? (st.smithZ = mid.z) : st.smithZ), [0.07, 2.3, 0.07], new Q(), 0x5a5e66, 'box')); }
       } else {
         const y = st.barY = st.barY === undefined ? mid.y : st.barY; mid.y = y; boxes.push(B(mid, [1.3, 0.032, 0.032], new Q(), GREYL, 'cyl'));
         for (const sx of [-0.65, 0.65]) boxes.push(B(V(mid.x + sx, y / 2, mid.z), [0.05, y, 0.05], new Q(), GREYD, 'box'));
       }
+    } else if (impl === 'cab' || impl === 'band') {
+      const { act, anchor } = st.cab, both = act.l && act.r, col = impl === 'band' ? 0xe4e7ec : 0x8a8f98, w = impl === 'band' ? 0.014 : 0.01;
+      const { anchorS } = st.cab;
+      if (anchorS) { cabTower(boxes, anchorS.l); cabTower(boxes, anchorS.r); }
+      else if (anchor && FOOTBAND) boxes.push(B(V(anchor.x, 0.012, anchor.z), [0.5, 0.012, 0.1], new Q(), 0xe4e7ec, 'box'));
+      else if (anchor) cabTower(boxes, anchor);
+      if (/pull_apart/.test(exId)) lineBox(boxes, P.l.c, P.r.c, w, col);
+      else if (BARCAB && both) { const mid = P.l.c.clone().add(P.r.c).multiplyScalar(0.5), axn = P.l.c.clone().sub(P.r.c).normalize(), len = P.l.c.distanceTo(P.r.c) + 0.22; boxes.push(B(mid, [len, 0.03, 0.03], new Q().setFromUnitVectors(V(1, 0, 0), axn), GREYL, 'cyl')); if (anchor) lineBox(boxes, mid, anchor, w, col); }
+      else for (const s of ['l', 'r']) { if (!act[s]) continue; const { c, q } = P[s], axn = V(1, 0, 0).applyQuaternion(q); if (neutralGrip) axn.copy(V(0, 0, 1).applyQuaternion(q)); const qq = new Q().setFromUnitVectors(V(1, 0, 0), axn.normalize());
+        boxes.push(B(c, [0.13, 0.03, 0.03], qq, GREYL, 'cyl')); const an = anchorS ? anchorS[s] : anchor; if (an) lineBox(boxes, c, an, w, col); }
     } else if (impl === 'db') {
       for (const s of ['l', 'r']) { const { c, q } = P[s], axn = V(1, 0, 0).applyQuaternion(q); if (neutralGrip) axn.copy(V(0, 0, 1).applyQuaternion(q)).set(axn.x, axn.y, axn.z); const qq = new Q().setFromUnitVectors(V(1, 0, 0), axn.normalize());
         boxes.push(B(c, [0.14, 0.03, 0.03], qq, GREYL, 'cyl')); for (const k of [-0.075, 0.075]) boxes.push(B(c.clone().addScaledVector(axn, k), [0.05, 0.115, 0.115], qq, GREYD, 'hex')); for (const k of [-0.047, 0.047]) boxes.push(B(c.clone().addScaledVector(axn, k), [0.012, 0.042, 0.042], qq, GREYL, 'cyl')); }
@@ -182,7 +234,7 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
     rig.skeleton.update();
     return boxes;
   }
-  function pose(t) { const r = at(t), p = anim.pose(r.p); solve(p, r.breath); r.equip = p.equip; if (impl) { const gb = holdImplement(); r.equip = { boxes: (r.equip && r.equip.boxes || []).concat(gb) }; }
+  function pose(t) { if ((impl === 'cab' || impl === 'band') && !st.cab) computeCable(); const r = at(t), p = anim.pose(r.p); solve(p, r.breath); r.equip = p.equip; if (impl) { const gb = holdImplement(); r.equip = { boxes: (r.equip && r.equip.boxes || []).concat(gb) }; }
     if (st.prop) {
       const k = st.k, mz = (w) => w / k, my = (w) => (w - st.A) / k + DIM.ankleH;
       if (exId === 'wall_sit') r.equip = { boxes: [{ c: [0, my(1.0), mz(st.prop.backZ) - 0.03], s: [1.2, 2.0, 0.05], col: 'dark', rotX: 0 }] };
