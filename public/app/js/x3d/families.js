@@ -74,8 +74,9 @@ function curl(o) {
 
 /* ---------- 2. standing overhead press ---------- */
 function press(o) {
-  return function (p0) {
-    const pose = newPose(), hipC = V(0, 0.95, 0);
+  return function (p00) {
+    const dipP = o.dip ? clamp(p00 / 0.4, 0, 1) : 0, p0 = o.dip ? (function (x) { x = clamp((x - 0.2) / 0.8, 0, 1); return x * x * (3 - 2 * x); })(p00) : p00;
+    const pose = newPose(), hipC = V(0, 0.95 - (o.dip ? 0.14 * Math.sin(Math.PI * dipP) : 0), 0);
     const sp = spine(pose, hipC, UP, FWD, UP.clone().lerp(FWD, 0.03), FWD);
     standingLegs(pose, hipC, 0.12, 0.12);
     const gx = o.tool === 'bar' ? 0.1 : 0.115;
@@ -184,7 +185,7 @@ function pullup(o) {
     const sp = spine(pose, hipC, dir, fr, dir.clone().lerp(V(0, 1, 0.2), 0.5), FWD);
     [1, -1].forEach(function (s) {
       const hip = V(s * DIM.hipHalf, hipC.y, hipC.z);
-      const ank = hip.clone().add(V(0, -0.8, -0.28)), knee = hip.clone().add(V(0, -0.43, 0.02));
+      const ank = o.lsit ? hip.clone().add(V(0, -0.06, 0.78)) : hip.clone().add(V(0, -0.8, -0.28)), knee = hip.clone().add(V(0, -0.43, 0.02));
       const r = ik(hip, ank, DIM.thigh, DIM.shin, V(0, 0, 1));
       leg(pose, s, hip, r.mid, r.end, r.end.clone().add(V(0, -0.1, 0.12)), FWD, FWD, UP);
     });
@@ -260,6 +261,10 @@ function pushupV(o) {
         const knee = V(s * DIM.hipHalf, 0.07, pivZ), ank = knee.clone().add(V(0, 0.26, -0.34)), toe = ank.clone().add(V(0, -0.05, -0.17));
         leg(pose, s, hip, knee, ank, toe, fr, fr, V(0, 0.4, 0.9));
       } else {
+        if (o.oneLeg && s < 0) { /* free leg raised */
+          const lu = u.clone().negate().add(V(0, 0.32, 0)).normalize(), a = hip.clone().add(lu.multiplyScalar((DIM.thigh + DIM.shin) * 0.99));
+          legIK(pose, s, hip, a, V(0, 0.4, 0.9), fr, a.clone().add(V(0, -0.05, -0.15))); return;
+        }
         const ank = V(s * DIM.hipHalf, pivY, pivZ + 0.1), toe = V(s * DIM.hipHalf, 0.02 + fh, pivZ - 0.0);
         const knee = hip.clone().lerp(ank, DIM.thigh / (DIM.thigh + DIM.shin));
         leg(pose, s, hip, knee, ank, toe, fr, fr, V(0, 0.4, 0.9));
@@ -267,7 +272,7 @@ function pushupV(o) {
     });
     const handZ = P.z + L * Math.cos(alphaTop) + (o.handZ || 0), hx = o.hx || 0.25;
     [1, -1].forEach(function (s) {
-      const sh = shoulders(sp, s), wr = V(s * hx, hh + 0.045, handZ);
+      const sh = shoulders(sp, s), wr = V(s * hx, hh + 0.045, handZ + (o.stag ? (s > 0 ? 0.07 : -0.12) : 0));
       const r = ik(sh, wr, DIM.uarm, DIM.farm, V(s * (o.flare || 0.6), 0.35, -1)); pose.clamped = pose.clamped || r.clamped;
       arm(pose, s, sh, r.mid, r.end, r.end.clone().add(V(0, -0.01, DIM.hand)), V(0, 0.2, 1), V(0, 0.1, -1), V(0, -1, 0));
     });
@@ -280,6 +285,15 @@ function pushupV(o) {
 }
 
 /* ---------- 9. squats (leg and arm options) ---------- */
+/* thruster: squat with the weight racked, then drive up and press it overhead in one movement. p=0 bottom, p=1 locked out */
+function thruster(o) {
+  const sm = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  return function (p) {
+    const q = 1 - sm(p / 0.62), up = sm((p - 0.4) / 0.6);
+    return squatV(Object.assign({}, o, { arms: 'front', up: up, lean: 34 }))(q);
+  };
+}
+
 function squatV(o) {
   return function (p) {
     const pose = newPose(), q = p * (o.depth || 1);
@@ -301,7 +315,7 @@ function squatV(o) {
       const sh = shoulders(sp, s);
       if (o.arms === 'goblet') armIK(pose, s, sh, chest.clone().add(sp.left.clone().multiplyScalar(s * 0.05)), V(0, -1, 0), FWD, V(-s, 0, 0), dir);
       else if (o.arms === 'back') { const c = sp.neck.clone().sub(fr.clone().multiplyScalar(0.08)).sub(dir.clone().multiplyScalar(0.03)); armIK(pose, s, sh, c.add(sp.left.clone().multiplyScalar(s * 0.3)), V(0, -1, -0.5), FWD, FWD); }
-      else if (o.arms === 'front') { const c = sp.neck.clone().add(fr.clone().multiplyScalar(0.1)).sub(dir.clone().multiplyScalar(0.02)); armIK(pose, s, sh, c.add(sp.left.clone().multiplyScalar(s * 0.27)), V(0, 0.4, 1), FWD, FWD, UP); }
+      else if (o.arms === 'front') { const up = o.up || 0, c = sp.neck.clone().add(fr.clone().multiplyScalar(0.1)).sub(dir.clone().multiplyScalar(0.02)).add(UP.clone().multiplyScalar(0.5 * up)).add(V(0, 0, -0.1 * up)); armIK(pose, s, sh, c.add(sp.left.clone().multiplyScalar(s * lerp(o.tool === 'bar' ? 0.27 : 0.22, 0.17, up))), V(s * 0.5 * up, 0.4 - 1.2 * up, 1 - 1.8 * up), FWD, FWD, UP); }
       else if (o.arms === 'head') armIK(pose, s, sh, sp.neck.clone().add(dir.clone().multiplyScalar(0.2)).sub(fr.clone().multiplyScalar(0.09)).add(sp.left.clone().multiplyScalar(s * 0.07)), V(s, 0.2, 0), FWD, FWD);
       else if (o.arms === 'overhead') { const c = sp.neck.clone().add(UP.clone().multiplyScalar(0.46)).add(V(0, 0, 0.03)); armIK(pose, s, sh, c.add(sp.left.clone().multiplyScalar(s * (o.tool === 'bar' ? 0.34 : 0.2))), V(s * 0.6, 0, -1), FWD, FWD); }
       else if (o.arms === 'sides') armIK(pose, s, sh, sh.clone().add(V(s * 0.06, -0.55, 0.03)), V(0, 0, -1), FWD, V(-s, 0, 0));
@@ -310,7 +324,7 @@ function squatV(o) {
     });
     if (o.tool === 'dumbbells') pose.equip.dumbbells = true;
     else if (o.tool === 'bar' && o.arms === 'overhead') pose.equip.barbell = { a: sp.neck.clone().add(UP.clone().multiplyScalar(0.46)).add(V(0.34, 0, 0.03)), b: sp.neck.clone().add(UP.clone().multiplyScalar(0.46)).add(V(-0.34, 0, 0.03)) };
-    else if (o.tool === 'bar') pose.equip.barbell = { a: sp.neck.clone().add(sp.left.clone().multiplyScalar(0.3)).add(o.arms === 'front' ? fr.clone().multiplyScalar(0.1) : fr.clone().multiplyScalar(-0.08)), b: sp.neck.clone().add(sp.left.clone().multiplyScalar(-0.3)).add(o.arms === 'front' ? fr.clone().multiplyScalar(0.1) : fr.clone().multiplyScalar(-0.08)) };
+    else if (o.tool === 'bar') pose.equip.barbell = { a: sp.neck.clone().add(sp.left.clone().multiplyScalar(0.3)).add(o.arms === 'front' ? fr.clone().multiplyScalar(0.1).add(UP.clone().multiplyScalar(0.5 * (o.up || 0))).add(V(0, 0, -0.1 * (o.up || 0))) : fr.clone().multiplyScalar(-0.08)), b: sp.neck.clone().add(sp.left.clone().multiplyScalar(-0.3)).add(o.arms === 'front' ? fr.clone().multiplyScalar(0.1).add(UP.clone().multiplyScalar(0.5 * (o.up || 0))).add(V(0, 0, -0.1 * (o.up || 0))) : fr.clone().multiplyScalar(-0.08)) };
     else if (o.tool === 'kb' || o.tool === 'db1' || o.tool === 'plate') pose.equip.item = { type: o.tool, pos: chest.clone().add(fr.clone().multiplyScalar(0.03)), axis: dir.clone() };
     return pose;
   };
@@ -408,7 +422,14 @@ function calfRaise(o) {
     const ankY = DIM.ankleH + up, toeZ = 0.19, ankZ = toeZ - Math.sqrt(Math.max(0.0001, 0.2 * 0.2 - Math.pow(ankY - 0.02, 2)));
     const hipC = V(0, ankY + 0.86, ankZ);
     const sp = spine(pose, hipC, UP, FWD, UP.clone().lerp(FWD, 0.03), FWD);
-    [1, -1].forEach(function (s) { const a = V(s * 0.12, ankY, ankZ); const r = ik(V(s * DIM.hipHalf, hipC.y, hipC.z), a, DIM.thigh, DIM.shin, FWD); pose.clamped = pose.clamped || r.clamped; leg(pose, s, V(s * DIM.hipHalf, hipC.y, hipC.z), r.mid, r.end, V(s * 0.12, 0.02, toeZ), FWD, FWD, UP); });
+    [1, -1].forEach(function (s) {
+      const hp = V(s * DIM.hipHalf, hipC.y, hipC.z);
+      if (o.single && s < 0) { /* free leg folded behind */
+        const a = hp.clone().add(V(0, -0.5, -0.36)), r = ik(hp, a, DIM.thigh, DIM.shin, FWD); pose.clamped = pose.clamped || r.clamped;
+        leg(pose, s, hp, r.mid, r.end, r.end.clone().add(V(0, -0.1, -0.1)), FWD, FWD, UP); return;
+      }
+      const a = V(s * (o.single ? 0.07 : 0.12), ankY, ankZ); const r = ik(hp, a, DIM.thigh, DIM.shin, FWD); pose.clamped = pose.clamped || r.clamped; leg(pose, s, hp, r.mid, r.end, V(s * (o.single ? 0.07 : 0.12), 0.02, toeZ), FWD, FWD, UP);
+    });
     [1, -1].forEach(function (s) {
       const sh = shoulders(sp, s);
       if (o.arms === 'hips') armIK(pose, s, sh, hipC.clone().add(V(s * 0.2, 0.05, 0)), V(s, 0, -0.6), FWD, FWD);
@@ -523,7 +544,7 @@ function pikeV(o) {
     return pose;
   };
 }
-const FAM = { pikeV, deadHang, curl, press, raise, triceps, bentRow, pullup, lyingPress, lyingFly, pushupV, squatV, lunge, hinge, bridge, calfRaise, shrug, crunch, legRaise, plank, wallSit };
+const FAM = { thruster, pikeV, deadHang, curl, press, raise, triceps, bentRow, pullup, lyingPress, lyingFly, pushupV, squatV, lunge, hinge, bridge, calfRaise, shrug, crunch, legRaise, plank, wallSit };
 
 const D = 'dumbbells';
 /* Each rule: [test(id), family, options, timeline kind, extra text, camera view]. First match wins. */
@@ -706,6 +727,15 @@ rule(/^kb_reverse_lunge$/, 'lunge', { kind: 'rev', arms: 'goblet', tool: 'kb' },
 rule(/^kb_lunge_forward$/, 'lunge', { kind: 'fwd', arms: 'goblet', tool: 'kb' }, 'ecc', TX.lunge, 'side');
 rule(/^staggered_squat$/, 'lunge', { kind: 'split', arms: 'hips' }, 'ecc', TX.lunge, 'side');
 rule(/^db_staggered_squat$/, 'lunge', { kind: 'split', arms: 'sides', tool: D }, 'ecc', TX.lunge, 'side');
+rule(/^db_thruster$/, 'thruster', { tool: 'dumbbells' }, 'con', TX.squat, 'side');
+rule(/^barbell_thruster$/, 'thruster', { tool: 'bar' }, 'con', TX.squat, 'side');
+rule(/^bodyweight_thruster$/, 'thruster', {}, 'con', TX.squat, 'side');
+rule(/^db_push_press$/, 'press', { tool: D, dip: true }, 'con', TX.press, 'side');
+rule(/^barbell_push_press$/, 'press', { tool: 'bar', dip: true }, 'con', TX.press, 'side');
+rule(/^single_leg_calf_raise$/, 'calfRaise', { single: true, arms: 'hips' }, 'con', TX.calf, 'side');
+rule(/^staggered_pushup$/, 'pushupV', { stag: true }, 'ecc', TX.pushup, 'side');
+rule(/^one_leg_pushup$/, 'pushupV', { oneLeg: true }, 'ecc', TX.pushup, 'side');
+rule(/^l_sit_pullup$/, 'pullup', { grip: 'pro', lsit: true }, 'con', TX.pullup, 'threeq');
 rule(/^pike_pushup$/, 'pikeV', {}, 'ecc', TX.pushup, 'side');
 rule(/^squat_pulse$/, 'squatV', { win: [0.55, 1] }, 'ecc', TX.squat, 'side');
 rule(/^sumo_squat_pulse$/, 'squatV', { stance: 0.27, yaw: 0.75, lean: 20, win: [0.55, 1] }, 'ecc', TX.squat, 'front');
