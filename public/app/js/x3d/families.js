@@ -82,12 +82,14 @@ function press(o) {
     const gx = o.tool === 'bar' ? 0.1 : 0.115;
     [1, -1].forEach(function (s) {
       const sh = shoulders(sp, s), p = (o.single && s < 0) ? 0 : p0;
+      if (o.single && o.tool !== 'dumbbells' && s < 0) { armIK(pose, s, sh, sh.clone().add(V(s * 0.06, -0.52, 0.03)), V(0, 0, -1), FWD, V(-s, 0, 0)); return; }
       const wr = sh.clone().add(V(s * lerp(gx, o.tool === 'bar' ? 0.05 : 0.06, p), lerp(0.13, 0.5, p), lerp(o.tool === 'bar' ? 0.1 : 0.07, 0, p)));
       const r = ik(sh, wr, DIM.uarm, DIM.farm, V(s * 0.7, -1, -0.15)); pose.clamped = pose.clamped || r.clamped;
       const fd = r.end.clone().sub(r.mid).normalize(), f = o.grip === 'neu' ? V(-s, 0, 0) : FWD;
       arm(pose, s, sh, r.mid, r.end, r.end.clone().add(fd.multiplyScalar(DIM.hand)), FWD, f, f);
     });
     holdTool(pose, o.tool);
+    if (o.single && (o.tool === 'kb' || o.tool === 'db1')) pose.equip.item = { type: o.tool, pos: mid(pose.segs.handL), axis: V(0, 1, 0) };
     if (o.tool === 'band') pose.equip.lines = [1, -1].map(function (s) { return { a: mid(pose.segs[s > 0 ? 'handL' : 'handR']), b: V(s * 0.12, 0.03, 0), band: true }; });
     return pose;
   };
@@ -124,6 +126,7 @@ function triceps(o) {
     standingLegs(pose, hipC, 0.12, 0.12);
     [1, -1].forEach(function (s) {
       const sh = shoulders(sp, s);
+      if (o.kind === 'pushdown' && o.single && s < 0) { armIK(pose, s, sh, sh.clone().add(V(s * 0.06, -0.52, 0.03)), V(0, 0, -1), FWD, V(-s, 0, 0)); return; }
       if (o.kind === 'pushdown') {
         const a = rad(lerp(2, -4, p)), th = rad(lerp(95, 6, p)), w = a + th;
         const d1 = V(s * 0.1, -Math.cos(a), Math.sin(a)).normalize(), el = sh.clone().add(d1.clone().multiplyScalar(DIM.uarm));
@@ -138,7 +141,11 @@ function triceps(o) {
         arm(pose, s, sh, el, wr, wr.clone().add(d2.clone().multiplyScalar(DIM.hand)), V(0, 0, -1), V(0, Math.sin(th) * 0 + 0.0, 1).add(V(0, 0.3, 0)), V(0, 0.3, 1));
       }
     });
-    if (o.kind === 'pushdown') {
+    if (o.kind === 'pushdown' && o.single) {
+      const c = mid(pose.segs.handL);
+      pose.equip.lines = [{ a: c, b: V(0.1, 2.2, 0.25) }];
+      pose.equip.item = { type: 'db1', pos: c, axis: V(1, 0, 0) };
+    } else if (o.kind === 'pushdown') {
       const c = mid(pose.segs.handL).add(mid(pose.segs.handR)).multiplyScalar(0.5);
       if (o.tool === 'band') pose.equip.lines = [{ a: c, b: V(0, 2.2, 0.15), band: true }]; else pose.equip.lines = [{ a: c, b: V(0, 2.2, 0.25) }];
       pose.equip.barbell = { a: mid(pose.segs.handL), b: mid(pose.segs.handR), short: true };
@@ -250,8 +257,8 @@ function pushupV(o) {
     const pose = newPose(), fh = o.feetH || 0, hh = o.handH || 0, kn = !!o.knees;
     const L = kn ? DIM.thigh + DIM.torso : DIM.thigh + DIM.shin + DIM.torso, legL = kn ? DIM.thigh : DIM.thigh + DIM.shin;
     const pivY = kn ? 0.07 : 0.19 + fh, pivZ = kn ? -0.55 : -0.65;
-    const sTop = hh + 0.585, sBot = hh + 0.19, sH = lerp(sTop, sBot, p);
-    const alpha = Math.asin(clamp((sH - pivY) / L, -0.5, 0.6)), alphaTop = Math.asin(clamp((sTop - pivY) / L, -0.5, 0.6));
+    const sTop = o.wall ? 1.45 : hh + 0.585, sBot = o.wall ? 1.12 : hh + 0.19, sH = lerp(sTop, sBot, p), amax = o.wall ? 1.0 : 0.6;
+    const alpha = Math.asin(clamp((sH - pivY) / L, -0.5, amax)), alphaTop = Math.asin(clamp((sTop - pivY) / L, -0.5, amax));
     const u = V(0, Math.sin(alpha), Math.cos(alpha)), P = V(0, pivY, kn ? pivZ : pivZ + 0.1);
     const hipC = P.clone().add(u.clone().multiplyScalar(legL)), fr = V(0, -Math.cos(alpha), Math.sin(alpha));
     const sp = spine(pose, hipC, u, fr, u.clone().add(V(0, -0.28, 0)).normalize(), V(0, -1, 0.15));
@@ -272,12 +279,13 @@ function pushupV(o) {
     });
     const handZ = P.z + L * Math.cos(alphaTop) + (o.handZ || 0), hx = o.hx || 0.25;
     [1, -1].forEach(function (s) {
-      const sh = shoulders(sp, s), wr = V(s * hx, hh + 0.045, handZ + (o.stag ? (s > 0 ? 0.07 : -0.12) : 0));
+      const sh = shoulders(sp, s), wr = V(s * hx, o.wall ? 1.3 : hh + 0.045, handZ + (o.stag ? (s > 0 ? 0.07 : -0.12) : 0));
       const r = ik(sh, wr, DIM.uarm, DIM.farm, V(s * (o.flare || 0.6), 0.35, -1)); pose.clamped = pose.clamped || r.clamped;
       arm(pose, s, sh, r.mid, r.end, r.end.clone().add(V(0, -0.01, DIM.hand)), V(0, 0.2, 1), V(0, 0.1, -1), V(0, -1, 0));
     });
     const bs = [];
-    if (hh) bs.push(box(0, hh / 2, handZ + 0.05, 0.6, hh, 0.4, 'pad'));
+    if (o.wall) bs.push(box(0, 1.3, handZ + 0.06, 0.8, 0.45, 0.05, 'dark'));
+    else if (hh) bs.push(box(0, hh / 2, handZ + 0.05, 0.6, hh, 0.4, 'pad'));
     if (fh) bs.push(box(0, fh / 2, pivZ - 0.15, 0.5, fh, 0.4, 'pad'));
     pose.equip.boxes = bs;
     return pose;
@@ -388,6 +396,17 @@ function hinge(o) {
 /* ---------- 12. hip thrust and glute bridge ---------- */
 function bridge(o) {
   return function (p) {
+    if (o.slide) { /* heels slide out along the floor while the hips stay lifted */
+      const pose = newPose(), N = V(0, 0.13, -0.55), h = lerp(0.5, 0.4, p);
+      const dy = h - N.y, zz = N.z + Math.sqrt(Math.max(0.0001, DIM.torso * DIM.torso - dy * dy));
+      const hipC = V(0, h, zz), dir = N.clone().sub(hipC).normalize(), fr = V(0, -dir.z, dir.y);
+      const sp = spine(pose, hipC, dir, fr, dir, fr);
+      const ank = lerp(0.3, 0.8, p);
+      [1, -1].forEach(function (s) { const a = V(s * 0.12, DIM.ankleH, zz + ank); legIK(pose, s, V(s * DIM.hipHalf, h, zz), a, V(0, 1, 0.3), UP.clone().lerp(FWD, 0.3), flatFoot(a, s, s * 0.05)); });
+      [1, -1].forEach(function (s) { armIK(pose, s, shoulders(sp, s), V(s * 0.33, 0.08, zz - 0.05), V(s * 0.2, -1, 0), FWD, V(0, -1, 0)); });
+      pose.equip.boxes = [];
+      return pose;
+    }
     const pose = newPose(), N = V(0, o.bench ? 0.52 : 0.13, -0.55), h = lerp(o.bench ? 0.2 : 0.11, o.bench ? 0.56 : 0.5, p);
     const dy = h - N.y, zz = N.z + Math.sqrt(Math.max(0.0001, DIM.torso * DIM.torso - dy * dy));
     const hipC = V(0, h, zz), dir = N.clone().sub(hipC).normalize(), fr = V(0, -dir.z, dir.y);
@@ -418,6 +437,18 @@ function bridge(o) {
 function calfRaise(o) {
   return function (p) {
     const pose = newPose(), hipC0 = 0.865 + DIM.ankleH;
+    if (o.toeUp) {
+      const q = p, pose2 = newPose(), hipC2 = V(0, DIM.ankleH + 0.86, -0.0);
+      const sp2 = spine(pose2, hipC2, UP, FWD, UP.clone().lerp(FWD, 0.03), FWD);
+      [1, -1].forEach(function (s) {
+        const hp = V(s * DIM.hipHalf, hipC2.y, 0), a = V(s * 0.12, DIM.ankleH, 0), r = ik(hp, a, DIM.thigh, DIM.shin, FWD); pose2.clamped = pose2.clamped || r.clamped;
+        const dy = lerp(-(DIM.ankleH - 0.02), 0.11, q), toe = a.clone().add(V(0, dy, Math.sqrt(Math.max(0.0004, 0.04 - dy * dy))));
+        leg(pose2, s, hp, r.mid, r.end, toe, FWD, FWD, UP);
+      });
+      [1, -1].forEach(function (s) { const sh = shoulders(sp2, s); armIK(pose2, s, sh, sh.clone().add(V(s * 0.06, -0.55, -0.02)), V(0, 0, -1), FWD, V(-s, 0, 0)); });
+      pose2.equip.boxes = o.wall ? [box(0, 1.0, -0.2, 1.2, 2.0, 0.05, 'dark')] : [];
+      return pose2;
+    }
     const up = 0.1 * p, az = 0.19 - Math.sqrt(0.2 * 0.2 - Math.pow(0.165 - (0.165 - 0), 2)) * 0 - (Math.sqrt(0.2 * 0.2 - Math.pow(0.165 - 0.1 * p * 0, 2))) * 0;
     const ankY = DIM.ankleH + up, toeZ = 0.19, ankZ = toeZ - Math.sqrt(Math.max(0.0001, 0.2 * 0.2 - Math.pow(ankY - 0.02, 2)));
     const hipC = V(0, ankY + 0.86, ankZ);
@@ -522,6 +553,56 @@ function wallSit() {
 }
 
 
+
+/* ---------- flow: floor/standing sequences built from keyed poses (burpee, inchworm...). p=0 start, p=1 the far end of the movement ---------- */
+const FLH = 0.4;
+function fk(t, o) { return Object.assign({ t: t, hipY: 0.95, hipZ: 0, tau: 3, fm: 0, offY: -0.52, offZ: 0.02, hz: FLH, ay: DIM.ankleH, az: 0, toe: 0, air: 0 }, o); }
+function plankK(t, alpha, AZ) {
+  const a = rad(alpha);
+  return fk(t, { hipY: 0.19 + 0.85 * Math.sin(a), hipZ: AZ + 0.85 * Math.cos(a), tau: 90 - alpha, fm: 1, hz: AZ + 1.333, ay: 0.19, az: AZ, toe: 1 });
+}
+const FLOWKEYS = {
+  burpee: [fk(0, { offY: 0.55, offZ: 0 }), fk(0.08), fk(0.16, { hipY: 0.62, hipZ: -0.12, tau: 40, offY: -0.5 }),
+    fk(0.28, { hipY: 0.38, hipZ: -0.22, tau: 72, fm: 1, hz: FLH }), fk(0.45, { hipY: 0.41, hipZ: -0.16, tau: 73, fm: 1, hz: FLH, ay: 0.3, az: -0.5, toe: 0.5 }),
+    plankK(0.62, 16.5, -0.933), plankK(1, 2, -0.933)],
+  thrust: [fk(0), fk(0.2, { hipY: 0.62, hipZ: -0.12, tau: 40, offY: -0.5 }),
+    fk(0.38, { hipY: 0.38, hipZ: -0.22, tau: 72, fm: 1, hz: FLH }), fk(0.66, { hipY: 0.41, hipZ: -0.16, tau: 73, fm: 1, hz: FLH, ay: 0.3, az: -0.5, toe: 0.5 }),
+    plankK(1, 16.5, -0.933)],
+  inchworm: [fk(0), fk(0.22, { hipY: 0.93, hipZ: -0.06, tau: 160, fm: 1, hz: 0.25 }), fk(0.4, { hipY: 0.94, hipZ: 0.15, tau: 140, fm: 1, hz: 0.5 }),
+    fk(0.62, { hipY: 0.75, hipZ: 0.45, tau: 110, fm: 1, hz: 0.95, ay: 0.13, toe: 0.5 }), plankK(1, 16.5, 0)],
+  dog: [plankK(0, 16.5, 0), fk(0.55, { hipY: 0.62, hipZ: 0.76, tau: 95, fm: 1, hz: 1.333, ay: 0.14, az: 0.12, toe: 0.7 }), fk(1, { hipY: 0.8, hipZ: 0.677, tau: 119, fm: 1, hz: 1.333, ay: 0.085, az: 0.237, toe: 0.2 })],
+  pikePush: [plankK(0, 16.5, 0), plankK(0.4, 2, 0), plankK(0.62, 16.5, 0), fk(1, { hipY: 0.8, hipZ: 0.677, tau: 119, fm: 1, hz: 1.333, ay: 0.085, az: 0.237, toe: 0.2 })],
+  inchwormPush: [fk(0), fk(0.18, { hipY: 0.93, hipZ: -0.06, tau: 160, fm: 1, hz: 0.25 }), fk(0.32, { hipY: 0.94, hipZ: 0.15, tau: 140, fm: 1, hz: 0.5 }),
+    fk(0.5, { hipY: 0.75, hipZ: 0.45, tau: 110, fm: 1, hz: 0.95, ay: 0.13, toe: 0.5 }), plankK(0.7, 16.5, 0), plankK(1, 2, 0)]
+};
+function flow(o) {
+  const keys = o.keys, sm = (x) => x * x * (3 - 2 * x), N = ['hipY', 'hipZ', 'tau', 'fm', 'offY', 'offZ', 'hz', 'ay', 'az', 'toe', 'air'];
+  return function (p) {
+    let i = 0; while (i < keys.length - 2 && p > keys[i + 1].t) i++;
+    const a = keys[i], b = keys[i + 1], u = sm(clamp((p - a.t) / (b.t - a.t), 0, 1)), k = {};
+    N.forEach(function (n) { k[n] = lerp(a[n], b[n], u); });
+    const pose = newPose(), tau = rad(k.tau), dir = V(0, Math.cos(tau), Math.sin(tau)), fr = V(0, -Math.sin(tau), Math.cos(tau));
+    const ht = rad(k.tau - 17 * clamp((k.tau - 30) / 40, 0, 1) + 27 * clamp((k.tau - 100) / 30, 0, 1)), hipC = V(0, k.hipY, k.hipZ);
+    const sp = spine(pose, hipC, dir, fr, V(0, Math.cos(ht), Math.sin(ht)), fr);
+    const fL = FWD.clone().lerp(fr, clamp((k.tau - 20) / 50, 0, 1)).normalize();
+    [1, -1].forEach(function (s) {
+      const hip = hipC.clone().add(sp.left.clone().multiplyScalar(s * DIM.hipHalf)), sx = lerp(0.12, DIM.hipHalf, k.toe), ank = V(s * sx, k.ay + k.air, k.az);
+      const tf = flatFoot(ank, s, s * 0.08), td = V(s * sx, 0.02 + k.air, k.az - 0.1), lv = ank.clone().sub(hip); if (lv.length() > 0.84) ank.copy(hip).add(lv.multiplyScalar(0.84 / lv.length()));
+      legIK(pose, s, hip, ank, V(s * 0.3, 0.3, 1), fL, tf.lerp(td, k.toe));
+    });
+    [1, -1].forEach(function (s) {
+      const sh = shoulders(sp, s), fm = k.fm, rel = sh.clone().add(V(s * 0.04, k.offY, k.offZ)), fl = V(s * 0.2, 0.045, k.hz);
+      const wr = rel.lerp(fl, fm), vv = wr.clone().sub(sh); if (vv.length() > 0.545) wr.copy(sh).add(vv.multiplyScalar(0.545 / vv.length()));
+      const r = ik(sh, wr, DIM.uarm, DIM.farm, V(s * 0.3, -0.3, -1).lerp(V(s * 0.6, 0.35, -1), fm));
+      pose.clamped = pose.clamped || r.clamped;
+      const fd = r.end.clone().sub(r.mid).normalize().lerp(V(0, -0.05, 1), fm).normalize();
+      arm(pose, s, sh, r.mid, r.end, r.end.clone().add(fd.multiplyScalar(DIM.hand)), FWD.clone().lerp(V(0, 0.2, 1), fm), V(-s, 0, 0).lerp(V(0, 0.1, -1), fm).normalize(), V(-s, 0, 0).lerp(V(0, -1, 0), fm).normalize());
+    });
+    pose.equip.boxes = [];
+    return pose;
+  };
+}
+
 /* ---------- registry ---------- */
 function deadHang() { const pu = pullup({ grip: 'pro', gx: 0.3 }); return function () { return pu(0); }; }
 /* pike push-up: hips high in an inverted V, head lowers between the hands */
@@ -544,7 +625,7 @@ function pikeV(o) {
     return pose;
   };
 }
-const FAM = { thruster, pikeV, deadHang, curl, press, raise, triceps, bentRow, pullup, lyingPress, lyingFly, pushupV, squatV, lunge, hinge, bridge, calfRaise, shrug, crunch, legRaise, plank, wallSit };
+const FAM = { flow, thruster, pikeV, deadHang, curl, press, raise, triceps, bentRow, pullup, lyingPress, lyingFly, pushupV, squatV, lunge, hinge, bridge, calfRaise, shrug, crunch, legRaise, plank, wallSit };
 
 const D = 'dumbbells';
 /* Each rule: [test(id), family, options, timeline kind, extra text, camera view]. First match wins. */
@@ -736,6 +817,24 @@ rule(/^single_leg_calf_raise$/, 'calfRaise', { single: true, arms: 'hips' }, 'co
 rule(/^staggered_pushup$/, 'pushupV', { stag: true }, 'ecc', TX.pushup, 'side');
 rule(/^one_leg_pushup$/, 'pushupV', { oneLeg: true }, 'ecc', TX.pushup, 'side');
 rule(/^l_sit_pullup$/, 'pullup', { grip: 'pro', lsit: true }, 'con', TX.pullup, 'threeq');
+rule(/^(backpack_lunge)$/, 'lunge', { kind: 'fwd', arms: 'goblet', tool: 'db1' }, 'ecc', TX.lunge, 'side');
+rule(/^backpack_reverse_lunge$/, 'lunge', { kind: 'rev', arms: 'goblet', tool: 'db1' }, 'ecc', TX.lunge, 'side');
+rule(/^backpack_split_squat$/, 'lunge', { kind: 'split', arms: 'goblet', tool: 'db1' }, 'ecc', TX.lunge, 'side');
+rule(/^backpack_bulgarian_split_squat$/, 'lunge', { kind: 'bulg', arms: 'goblet', tool: 'db1' }, 'ecc', TX.lunge, 'side');
+rule(/^backpack_overhead_triceps$/, 'triceps', { kind: 'overhead', tool: 'db1' }, 'con', TX.overhead, 'side');
+rule(/^kb_press$/, 'press', { tool: 'kb', single: true }, 'con', TX.press, 'front');
+rule(/^kb_push_press$/, 'press', { tool: 'kb', single: true, dip: true }, 'con', TX.press, 'front');
+rule(/^cable_triceps_pushdown_single$/, 'triceps', { kind: 'pushdown', single: true, tool: 'cable' }, 'con', TX.pushdown, 'side');
+rule(/^(toe_raise)$/, 'calfRaise', { toeUp: true, wall: true }, 'con', TX.calf, 'side');
+rule(/^slider_hamstring_curl$/, 'bridge', { slide: true }, 'con', TX.bridge, 'side');
+rule(/^wall_pushup$/, 'pushupV', { wall: true }, 'ecc', TX.pushup, 'side');
+rule(/^burpee$/, 'flow', { keys: FLOWKEYS.burpee }, 'con', TX.crunchx, 'side');
+rule(/^(half_burpee|squat_thrust)$/, 'flow', { keys: FLOWKEYS.thrust }, 'con', TX.crunchx, 'side');
+rule(/^(inchworm|plank_walkout)$/, 'flow', { keys: FLOWKEYS.inchworm }, 'con', TX.crunchx, 'side');
+rule(/^(inchworm_pushup|walkout_pushup)$/, 'flow', { keys: FLOWKEYS.inchwormPush }, 'con', TX.crunchx, 'side');
+rule(/^plank_to_down_dog$/, 'flow', { keys: FLOWKEYS.dog }, 'con', TX.crunchx, 'side');
+rule(/^pushup_to_pike$/, 'flow', { keys: FLOWKEYS.pikePush }, 'con', TX.crunchx, 'side');
+rule(/^reverse_hyper_floor$/, 'prone', { legs: 10, chest: 0, arms: 'head' }, 'con', TX.crunchx, 'side');
 rule(/^pike_pushup$/, 'pikeV', {}, 'ecc', TX.pushup, 'side');
 rule(/^squat_pulse$/, 'squatV', { win: [0.55, 1] }, 'ecc', TX.squat, 'side');
 rule(/^sumo_squat_pulse$/, 'squatV', { stance: 0.27, yaw: 0.75, lean: 20, win: [0.55, 1] }, 'ecc', TX.squat, 'front');
@@ -753,7 +852,7 @@ rule(/^band_good_morning$/, 'hinge', { kind: 'rdl', arms: 'head' }, 'ecc', TX.hi
 rule(/^band_squat$/, 'squatV', { arms: 'front' }, 'ecc', TX.squat, 'side');
 rule(/^cable_deadlift$/, 'hinge', { kind: 'deadlift' }, 'con', TX.deadlift, 'side');
 rule(/^(negative_pullup|negative_chinup)$/, 'pullup', { grip: 'pro' }, 'ecc', TX.pullup, 'threeq');
-rule(/^scapular_pullup$/, 'pullup', { grip: 'pro', win: [0, 0.18] }, 'con', TX.pullup, 'threeq');
+rule(/^(scapular_pullup|pullup_bar_scap_shrug_hang)$/, 'pullup', { grip: 'pro', win: [0, 0.18] }, 'con', TX.pullup, 'threeq');
 
 export function getAnim(exId, ex) {
   if (ANIMS[exId]) return ANIMS[exId];

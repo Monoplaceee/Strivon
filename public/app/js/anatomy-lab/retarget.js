@@ -139,12 +139,13 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
      then the finger bones close around it; the props are drawn in world coordinates. */
   const needs = (exMeta && exMeta.needs) || [], GREYL = 0xc2c6cd, GREYD = 0x3b3e45;
   const SINGLE_DB = /^(goblet_squat|db_overhead_triceps|db_pullover|db_floor_pullover|db_woodchop|db_russian_twist|db_swing|db_sumo_squat|db_front_squat_one)$/;
+  const BAGID = /^backpack_(lunge|reverse_lunge|split_squat|bulgarian_split_squat|overhead_triceps)$/, KB1 = /^kb_(press|push_press)$/;
   const CABLE_ID = /^(face_pull|triceps_pushdown|seated_cable_row|single_arm_cable_row|low_to_high_cable_fly|high_to_low_cable_fly|wide_grip_cable_row|single_arm_cable_press)$/;
   const isSmith = /^smith_/.test(exId), isCable = !isSmith && (needs.includes('cables') || CABLE_ID.test(exId)), isBand = !isSmith && !isCable && (needs.includes('bands') || /^band_|^pallof_press$/.test(exId));
   const LEGCAB = /glute_kickback|hip_abduction|leg_curl|leg_extension|fire_hydrant|hip_extension|seated_abduction/.test(exId) && (isCable || isBand);
   const BARCAB = /^(triceps_pushdown|lat_pulldown|cable_curl|cable_upright_row|cable_straight_arm_pulldown|cable_reverse_curl_ez|wide_grip_cable_row|cable_seated_row_wide_overhand|cable_standing_press)$/.test(exId);
   const FOOTBAND = /good_morning|squat|curl|shoulder_press|front_raise|lateral_raise|overhead_triceps|deadlift|upright_row|single_arm_press|hammer/.test(exId) && isBand;
-  const impl = isSmith ? 'bar' : isCable ? 'cab' : isBand ? 'band' : /landmine|plate_loaded|machine/.test(exId) ? null : SINGLE_DB.test(exId) ? 'db1' : needs.includes('barbell') ? 'bar' : needs.includes('dumbbells') ? 'db' : needs.includes('kettlebell') ? 'kb' : needs.includes('pullup_bar') ? 'chin' : null;
+  const impl = isSmith ? 'bar' : isCable ? 'cab' : isBand ? 'band' : /landmine|plate_loaded|machine/.test(exId) ? null : (SINGLE_DB.test(exId) || BAGID.test(exId)) ? 'db1' : needs.includes('barbell') ? 'bar' : needs.includes('dumbbells') ? 'db' : needs.includes('kettlebell') ? 'kb' : needs.includes('pullup_bar') ? 'chin' : null;
   const underhand = /curl|underhand|chinup|close_grip_pullup|supinated/.test(exId) && !/reverse|drag|hammer/.test(exId), neutralGrip = /hammer|neutral|squeeze|hex|tate|farmer|suitcase|deadlift_hammer/.test(exId);
   const GP = { u: -0.006, v: 0.03, r: 0.016, th: [0.55, 0.7, 0.45] };
   /* cable / band set-up: sample the whole rep once to find which limbs move, then put the anchor beyond the START of the movement so the line is taut against the pull */
@@ -224,11 +225,15 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
     } else if (impl === 'db') {
       for (const s of ['l', 'r']) { const { c, q } = P[s], axn = V(1, 0, 0).applyQuaternion(q); if (neutralGrip) axn.copy(V(0, 0, 1).applyQuaternion(q)).set(axn.x, axn.y, axn.z); const qq = new Q().setFromUnitVectors(V(1, 0, 0), axn.normalize());
         boxes.push(B(c, [0.14, 0.03, 0.03], qq, GREYL, 'cyl')); for (const k of [-0.075, 0.075]) boxes.push(B(c.clone().addScaledVector(axn, k), [0.05, 0.115, 0.115], qq, GREYD, 'hex')); for (const k of [-0.047, 0.047]) boxes.push(B(c.clone().addScaledVector(axn, k), [0.012, 0.042, 0.042], qq, GREYL, 'cyl')); }
+    } else if (impl === 'db1' && BAGID.test(exId)) {
+      const mid = P.l.c.clone().add(P.r.c).multiplyScalar(0.5);
+      boxes.push(B(mid.clone().add(V(0, -0.2, 0.05)), [0.3, 0.4, 0.15], new Q(), GREYD, 'box'));
+      boxes.push(B(mid.clone().add(V(0, -0.26, 0.14)), [0.22, 0.16, 0.05], new Q(), GREYL, 'box'));
     } else if (impl === 'db1') {
       const mid = P.l.c.clone().add(P.r.c).multiplyScalar(0.5), q = new Q().setFromUnitVectors(V(1, 0, 0), V(0, 1, 0)), yy = V(0, 1, 0);
       boxes.push(B(mid.clone().addScaledVector(yy, -0.07), [0.15, 0.03, 0.03], q, GREYL, 'cyl')); for (const k of [-0.145, 0.0]) boxes.push(B(mid.clone().addScaledVector(yy, k - 0.01), [0.05, 0.115, 0.115], q, GREYD, 'hex'));
     } else if (impl === 'kb') {
-      const mid = P.l.c.clone().add(P.r.c).multiplyScalar(0.5), both = mid.distanceTo(P.l.c) < 0.16, cs = both ? [mid] : [P.l.c, P.r.c], ax2 = P.l.c.clone().sub(P.r.c).normalize(), q = new Q().setFromUnitVectors(V(1, 0, 0), both && ax2.lengthSq() ? ax2 : V(1, 0, 0));
+      const mid = P.l.c.clone().add(P.r.c).multiplyScalar(0.5), both = mid.distanceTo(P.l.c) < 0.16, cs = KB1.test(exId) ? [P.l.c.y > P.r.c.y ? P.l.c : P.r.c] : both ? [mid] : [P.l.c, P.r.c], ax2 = P.l.c.clone().sub(P.r.c).normalize(), q = new Q().setFromUnitVectors(V(1, 0, 0), both && ax2.lengthSq() ? ax2 : V(1, 0, 0));
       for (const c of cs) { boxes.push(B(c, [0.13, 0.026, 0.026], q, GREYD, 'cyl')); for (const k of [-0.06, 0.06]) boxes.push(B(c.clone().addScaledVector(V(1, 0, 0).applyQuaternion(q), k).add(V(0, -0.05, 0)), [0.026, 0.1, 0.026], new Q(), GREYD, 'box')); boxes.push(B(c.clone().add(V(0, -0.2, 0)), [0.21, 0.21, 0.21], new Q(), GREYD, 'sph')); }
     }
     rig.skeleton.update();

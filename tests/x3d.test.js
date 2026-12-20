@@ -47,7 +47,7 @@ test('profiles are complete: 3+ mistakes with why and fix, breathing, safety, va
 });
 test('no exercise is marked fully verified, and exercises without animation say so', () => {
   for (const id of BENCH) assert.match(F.X3D.review(id).Overall, /Not yet fully verified/);
-  const r = F.X3D.review('burpee'); assert.match(r.Animation, /Missing/); assert.ok(!F.X3D.hasAnimation('burpee'));
+  const r = F.X3D.review('sprawl'); assert.match(r.Animation, /Missing/); assert.ok(!F.X3D.hasAnimation('sprawl'));
   const q = F.X3D.review('goblet_squat'); assert.match(q.Animation, /Pattern-based/); assert.match(q.Overall, /Not verified/);
 });
 test('muscle map exists for every library exercise (derived ones are flagged as estimates)', () => {
@@ -142,6 +142,6 @@ test('families: every mapped exercise has sane kinematics, unique ids and a full
   }
 });
 test('families: unmapped exercises get no animation, never another exercise\'s', () => {
-  assert.equal(getAnim('burpee', F.EX.burpee), null);
+  assert.equal(getAnim('sprawl', F.EX.sprawl), null);
   assert.equal(getAnim('definitely_not_real', null), null);
 });
