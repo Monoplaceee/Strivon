@@ -139,14 +139,14 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
      then the finger bones close around it; the props are drawn in world coordinates. */
   const needs = (exMeta && exMeta.needs) || [], GREYL = 0xc2c6cd, GREYD = 0x3b3e45;
   const SINGLE_DB = /^(goblet_squat|db_overhead_triceps|db_pullover|db_floor_pullover|db_woodchop|db_russian_twist|db_swing|db_sumo_squat|db_front_squat_one)$/;
-  const BAGID = /^backpack_(lunge|reverse_lunge|split_squat|bulgarian_split_squat|overhead_triceps)$/, KB1 = /^kb_(press|push_press)$/;
-  const CABLE_ID = /^(face_pull|triceps_pushdown|seated_cable_row|single_arm_cable_row|low_to_high_cable_fly|high_to_low_cable_fly|wide_grip_cable_row|single_arm_cable_press)$/;
+  const BAGID = /^backpack_(lunge|reverse_lunge|split_squat|bulgarian_split_squat|overhead_triceps|rdl|deadlift)$/, KB1 = /^kb_(press|push_press)$/;
+  const CABLE_ID = /^(lat_pulldown|close_grip_lat_pulldown|reverse_grip_lat_pulldown|machine_wide_pulldown|machine_neutral_pulldown|face_pull|triceps_pushdown|seated_cable_row|single_arm_cable_row|low_to_high_cable_fly|high_to_low_cable_fly|wide_grip_cable_row|single_arm_cable_press)$/;
   const isSmith = /^smith_/.test(exId), isCable = !isSmith && (needs.includes('cables') || CABLE_ID.test(exId)), isBand = !isSmith && !isCable && (needs.includes('bands') || /^band_|^pallof_press$/.test(exId));
   const LEGCAB = /glute_kickback|hip_abduction|leg_curl|leg_extension|fire_hydrant|hip_extension|seated_abduction/.test(exId) && (isCable || isBand);
-  const BARCAB = /^(triceps_pushdown|lat_pulldown|cable_curl|cable_upright_row|cable_straight_arm_pulldown|cable_reverse_curl_ez|wide_grip_cable_row|cable_seated_row_wide_overhand|cable_standing_press)$/.test(exId);
+  const BARCAB = /^(triceps_pushdown|lat_pulldown|close_grip_lat_pulldown|reverse_grip_lat_pulldown|machine_wide_pulldown|machine_neutral_pulldown|cable_curl|cable_upright_row|cable_straight_arm_pulldown|cable_reverse_curl_ez|wide_grip_cable_row|cable_seated_row_wide_overhand|cable_standing_press)$/.test(exId);
   const FOOTBAND = /good_morning|squat|curl|shoulder_press|front_raise|lateral_raise|overhead_triceps|deadlift|upright_row|single_arm_press|hammer/.test(exId) && isBand;
   const impl = isSmith ? 'bar' : isCable ? 'cab' : isBand ? 'band' : /landmine|plate_loaded|machine/.test(exId) ? null : (SINGLE_DB.test(exId) || BAGID.test(exId)) ? 'db1' : needs.includes('barbell') ? 'bar' : needs.includes('dumbbells') ? 'db' : needs.includes('kettlebell') ? 'kb' : needs.includes('pullup_bar') ? 'chin' : null;
-  const underhand = /curl|underhand|chinup|close_grip_pullup|supinated/.test(exId) && !/reverse|drag|hammer/.test(exId), neutralGrip = /hammer|neutral|squeeze|hex|tate|farmer|suitcase|deadlift_hammer/.test(exId);
+  const underhand = /curl|underhand|chinup|close_grip_pullup|supinated/.test(exId) && !/reverse|drag|hammer/.test(exId) || exId === 'reverse_grip_lat_pulldown', neutralGrip = /hammer|neutral|close_grip_lat|squeeze|hex|tate|farmer|suitcase|deadlift_hammer/.test(exId);
   const GP = { u: -0.006, v: 0.03, r: 0.016, th: [0.55, 0.7, 0.45] };
   /* cable / band set-up: sample the whole rep once to find which limbs move, then put the anchor beyond the START of the movement so the line is taut against the pull */
   function computeCable() {
@@ -239,7 +239,7 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
     rig.skeleton.update();
     return boxes;
   }
-  function pose(t) { if ((impl === 'cab' || impl === 'band') && !st.cab) computeCable(); const r = at(t), p = anim.pose(r.p); solve(p, r.breath); r.equip = p.equip; if (impl) { const gb = holdImplement(); r.equip = { boxes: (r.equip && r.equip.boxes || []).concat(gb) }; }
+  function pose(t) { if ((impl === 'cab' || impl === 'band') && !st.cab) computeCable(); const r = at(t), p = anim.pose(r.p); solve(p, r.breath); r.equip = p.equip; if (p.equip && p.equip.machine && /pulldown/.test(exId)) { const PD = { st: 0.45, pz: 0.3, py: 0.69 }; r.equip = { boxes: (p.equip.boxes || []).concat([{ c: [0, PD.st - 0.05, -0.06], s: [0.42, 0.1, 0.46], col: 'pad', rotX: 0 }, { c: [0, (PD.st - 0.07) / 2 + 0.04, -0.2], s: [0.1, PD.st - 0.07, 0.1], col: 'dark', rotX: 0 }, { c: [0, PD.py, PD.pz], s: [0.5, 0.09, 0.09], col: 'pad', rotX: 0 }, { c: [-0.27, PD.py - 0.17, PD.pz], s: [0.04, 0.34, 0.04], col: 'dark', rotX: 0 }, { c: [0.27, PD.py - 0.17, PD.pz], s: [0.04, 0.34, 0.04], col: 'dark', rotX: 0 }]) }; } if (impl) { const gb = holdImplement(); r.equip = { boxes: (r.equip && r.equip.boxes || []).concat(gb) }; }
     if (st.prop) {
       const k = st.k, mz = (w) => w / k, my = (w) => (w - st.A) / k + DIM.ankleH;
       if (exId === 'wall_sit') r.equip = { boxes: [{ c: [0, my(1.0), mz(st.prop.backZ) - 0.03], s: [1.2, 2.0, 0.05], col: 'dark', rotX: 0 }] };

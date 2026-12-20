@@ -1,6 +1,6 @@
 /* Arm exercises done standing, with grips and simple props (towel, door frame). Built on the standing engine in squat.js:
    each variant supplies a timeline (script), where the wrists go (arms2) and the props (equip). Everything is drawn from the same arm solver, so hands always meet the prop. */
-import { SQUAT, makeSquat, packHeld } from './squat.js?v=31';
+import { SQUAT, makeSquat, packHeld } from './squat.js?v=32';
 const D2R = Math.PI / 180, sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const WOOD = 0xa07a4f, TOWEL = 0x5b8fc9;
 const BOX = (c, s, rotX = 0, color = WOOD) => ({ c: [c.x, c.y, c.z], s, rotX, color, fade: false });

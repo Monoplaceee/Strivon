@@ -7,7 +7,7 @@ import * as THREE from '../../vendor/three/three.module.min.js';
 import { install as installUpper } from './fam-upper.js';
 import { install as installLower } from './fam-lower.js';
 import { install as installCore } from './fam-core.js';
-import { DIM, V, rad, lerp, UP, FWD, ik, newPose, seg, spine, leg, arm, flatFoot, standingLegs, T, ANIMS } from './anims.js';
+import { DIM, V, rad, lerp, UP, FWD, ik, newPose, seg, spine, leg, arm, flatFoot, standingLegs, T, ANIMS, PULLDOWN } from './anims.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const mid = (s) => s.a.clone().add(s.b).multiplyScalar(0.5);
@@ -603,6 +603,31 @@ function flow(o) {
   };
 }
 
+
+/* seated lat pulldown family: grip width / orientation variants of the benchmark pulldown (the machine is drawn by the viewer) */
+function pulldown(o) {
+  return function (p) {
+    const pose = newPose(), G = PULLDOWN, gh = o.gx || G.gripHalf, hipC = V(0, G.hipY, 0);
+    const tau = rad(lerp(8, 22, p)), dir = V(0, Math.cos(tau), -Math.sin(tau)), fr = V(0, Math.sin(tau), Math.cos(tau));
+    const sp = spine(pose, hipC, dir, fr, UP.clone().lerp(dir, 0.4), FWD);
+    [1, -1].forEach(function (s) {
+      const hip = V(s * DIM.hipHalf, G.hipY, 0), ankle = V(s * 0.15, DIM.ankleH, G.anklesZ), r = ik(hip, ankle, DIM.thigh, DIM.shin, V(0, 1, 0.45));
+      leg(pose, s, hip, r.mid, ankle, flatFoot(ankle, s, s * 0.1), UP.clone().lerp(FWD, 0.2), FWD, UP);
+    });
+    const S0 = sp.neck, barY = lerp(S0.y + 0.55, S0.y - 0.06, p), barZ = lerp(S0.z + 0.12, S0.z + 0.19, p);
+    pose.equip = { machine: true };
+    [1, -1].forEach(function (s) {
+      const sh = sp.neck.clone().add(sp.left.clone().multiplyScalar(s * DIM.shoulderHalf));
+      if (o.single && s < 0) { armIK(pose, s, sh, V(s * 0.2, G.hipY + 0.12, 0.1), V(s * 0.5, -1, -0.5), FWD, V(-s, 0, 0)); return; }
+      const wr = V(s * gh, barY - 0.05, barZ - 0.02), r = ik(sh, wr, DIM.uarm, DIM.farm, V(s * 0.55, -1, -0.45));
+      pose.clamped = pose.clamped || r.clamped;
+      const fd = r.end.clone().sub(r.mid).normalize();
+      arm(pose, s, sh, r.mid, r.end, r.end.clone().add(fd.multiplyScalar(DIM.hand)), FWD, FWD, FWD);
+    });
+    return pose;
+  };
+}
+
 /* ---------- registry ---------- */
 function deadHang() { const pu = pullup({ grip: 'pro', gx: 0.3 }); return function () { return pu(0); }; }
 /* pike push-up: hips high in an inverted V, head lowers between the hands */
@@ -625,7 +650,7 @@ function pikeV(o) {
     return pose;
   };
 }
-const FAM = { flow, thruster, pikeV, deadHang, curl, press, raise, triceps, bentRow, pullup, lyingPress, lyingFly, pushupV, squatV, lunge, hinge, bridge, calfRaise, shrug, crunch, legRaise, plank, wallSit };
+const FAM = { pulldown, flow, thruster, pikeV, deadHang, curl, press, raise, triceps, bentRow, pullup, lyingPress, lyingFly, pushupV, squatV, lunge, hinge, bridge, calfRaise, shrug, crunch, legRaise, plank, wallSit };
 
 const D = 'dumbbells';
 /* Each rule: [test(id), family, options, timeline kind, extra text, camera view]. First match wins. */
@@ -633,6 +658,7 @@ const R = [];
 function rule(re, fam, opts, tl, text, view, extra) { R.push({ re: re, fam: fam, o: opts || {}, tl: tl, text: text, view: view || 'side', extra: extra || {} }); }
 
 const TX = {
+  pull: { start: 'Sit tall with your thighs under the pad and your arms nearly straight.', con: ['Pull down', 'Drive your elbows down and back and bring the bar to your upper chest.'], top: ['Squeeze', 'Chest up, squeeze your back.'], ecc: ['Return slowly', 'Let the bar rise until your arms are straight again.'] },
   crunchx: { start: 'Set up with your core braced and your lower back controlled.', con: ['Curl up', 'Lift with your abs, not by pulling on your neck.'], top: ['Squeeze', 'Pause at the top with your abs tight.'], ecc: ['Lower slowly', 'Lower back down under control.'] },
   curl: { start: 'Stand tall with your arms down and the weights in your hands. Keep your upper arms still.', con: ['Curl up', 'Bend only at the elbows and bring the weight toward your shoulders.'], top: ['Squeeze at the top', 'Pause briefly without letting your elbows drift forward.'], ecc: ['Lower slowly', 'Lower under control until your arms are straight.'] },
   press: { start: 'Weights at shoulder height, ribs down, glutes tight.', con: ['Press up', 'Press straight up until your arms are almost straight.'], top: ['Top position', 'Hold briefly overhead without shrugging.'], ecc: ['Lower slowly', 'Lower back to shoulder height under control.'] },
@@ -835,6 +861,10 @@ rule(/^(inchworm_pushup|walkout_pushup)$/, 'flow', { keys: FLOWKEYS.inchwormPush
 rule(/^plank_to_down_dog$/, 'flow', { keys: FLOWKEYS.dog }, 'con', TX.crunchx, 'side');
 rule(/^pushup_to_pike$/, 'flow', { keys: FLOWKEYS.pikePush }, 'con', TX.crunchx, 'side');
 rule(/^reverse_hyper_floor$/, 'prone', { legs: 10, chest: 0, arms: 'head' }, 'con', TX.crunchx, 'side');
+rule(/^close_grip_lat_pulldown$/, 'pulldown', { gx: 0.09 }, 'con', TX.pull, 'threeq');
+rule(/^reverse_grip_lat_pulldown$/, 'pulldown', { gx: 0.13 }, 'con', TX.pull, 'threeq');
+rule(/^machine_wide_pulldown$/, 'pulldown', { gx: 0.36 }, 'con', TX.pull, 'threeq');
+rule(/^machine_neutral_pulldown$/, 'pulldown', { gx: 0.14 }, 'con', TX.pull, 'threeq');
 rule(/^pike_pushup$/, 'pikeV', {}, 'ecc', TX.pushup, 'side');
 rule(/^squat_pulse$/, 'squatV', { win: [0.55, 1] }, 'ecc', TX.squat, 'side');
 rule(/^sumo_squat_pulse$/, 'squatV', { stance: 0.27, yaw: 0.75, lean: 20, win: [0.55, 1] }, 'ecc', TX.squat, 'front');
