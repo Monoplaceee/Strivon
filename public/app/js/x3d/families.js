@@ -303,11 +303,13 @@ function squatV(o) {
       else if (o.arms === 'back') { const c = sp.neck.clone().sub(fr.clone().multiplyScalar(0.08)).sub(dir.clone().multiplyScalar(0.03)); armIK(pose, s, sh, c.add(sp.left.clone().multiplyScalar(s * 0.3)), V(0, -1, -0.5), FWD, FWD); }
       else if (o.arms === 'front') { const c = sp.neck.clone().add(fr.clone().multiplyScalar(0.1)).sub(dir.clone().multiplyScalar(0.02)); armIK(pose, s, sh, c.add(sp.left.clone().multiplyScalar(s * 0.27)), V(0, 0.4, 1), FWD, FWD, UP); }
       else if (o.arms === 'head') armIK(pose, s, sh, sp.neck.clone().add(dir.clone().multiplyScalar(0.2)).sub(fr.clone().multiplyScalar(0.09)).add(sp.left.clone().multiplyScalar(s * 0.07)), V(s, 0.2, 0), FWD, FWD);
+      else if (o.arms === 'overhead') { const c = sp.neck.clone().add(UP.clone().multiplyScalar(0.46)).add(V(0, 0, 0.03)); armIK(pose, s, sh, c.add(sp.left.clone().multiplyScalar(s * (o.tool === 'bar' ? 0.34 : 0.2))), V(s * 0.6, 0, -1), FWD, FWD); }
       else if (o.arms === 'sides') armIK(pose, s, sh, sh.clone().add(V(s * 0.06, -0.55, 0.03)), V(0, 0, -1), FWD, V(-s, 0, 0));
       else if (o.arms === 'hips') armIK(pose, s, sh, hipC.clone().add(sp.left.clone().multiplyScalar(s * 0.2)).add(dir.clone().multiplyScalar(0.05)), V(s, 0, -0.6), FWD, FWD);
       else armIK(pose, s, sh, V(s * 0.17, sh.y, sh.z + 0.55), V(0, -1, 0), V(0, -1, 0), V(0, -1, 0), FWD);
     });
     if (o.tool === 'dumbbells') pose.equip.dumbbells = true;
+    else if (o.tool === 'bar' && o.arms === 'overhead') pose.equip.barbell = { a: sp.neck.clone().add(UP.clone().multiplyScalar(0.46)).add(V(0.34, 0, 0.03)), b: sp.neck.clone().add(UP.clone().multiplyScalar(0.46)).add(V(-0.34, 0, 0.03)) };
     else if (o.tool === 'bar') pose.equip.barbell = { a: sp.neck.clone().add(sp.left.clone().multiplyScalar(0.3)).add(o.arms === 'front' ? fr.clone().multiplyScalar(0.1) : fr.clone().multiplyScalar(-0.08)), b: sp.neck.clone().add(sp.left.clone().multiplyScalar(-0.3)).add(o.arms === 'front' ? fr.clone().multiplyScalar(0.1) : fr.clone().multiplyScalar(-0.08)) };
     else if (o.tool === 'kb' || o.tool === 'db1' || o.tool === 'plate') pose.equip.item = { type: o.tool, pos: chest.clone().add(fr.clone().multiplyScalar(0.03)), axis: dir.clone() };
     return pose;
@@ -336,10 +338,12 @@ function lunge(o) {
     [1, -1].forEach(function (s) {
       const sh = shoulders(sp, s);
       if (o.arms === 'hips') armIK(pose, s, sh, hipC.clone().add(V(s * 0.2, 0.05, 0.0)), V(s, 0, -0.6), FWD, FWD);
+      else if (o.arms === 'goblet') armIK(pose, s, sh, sp.neck.clone().add(V(s * 0.05, -0.18, 0.15)), V(0, -1, 0), FWD, V(-s, 0, 0), dir);
       else if (o.arms === 'back') { const c = sp.neck.clone().sub(fr.clone().multiplyScalar(0.08)); armIK(pose, s, sh, c.add(sp.left.clone().multiplyScalar(s * 0.3)), V(0, -1, -0.5), FWD, FWD); }
       else armIK(pose, s, sh, sh.clone().add(V(s * 0.06, -0.55, 0.02)), V(0, 0, -1), FWD, V(-s, 0, 0));
     });
     if (o.tool === 'dumbbells') pose.equip.dumbbells = true;
+    else if (o.tool === 'db1') pose.equip.item = { type: 'db1', pos: sp.neck.clone().add(V(0, -0.2, 0.17)), axis: V(0, 1, 0) };
     else if (o.tool === 'bar') pose.equip.barbell = { a: sp.neck.clone().add(sp.left.clone().multiplyScalar(0.3)).sub(fr.clone().multiplyScalar(0.08)), b: sp.neck.clone().add(sp.left.clone().multiplyScalar(-0.3)).sub(fr.clone().multiplyScalar(0.08)) };
     if (bulg) pose.equip.boxes = [box(0, 0.25, rearZ - 0.2, 0.5, 0.5, 0.4, 'pad')];
     return pose;
@@ -520,6 +524,7 @@ const R = [];
 function rule(re, fam, opts, tl, text, view, extra) { R.push({ re: re, fam: fam, o: opts || {}, tl: tl, text: text, view: view || 'side', extra: extra || {} }); }
 
 const TX = {
+  crunchx: { start: 'Set up with your core braced and your lower back controlled.', con: ['Curl up', 'Lift with your abs, not by pulling on your neck.'], top: ['Squeeze', 'Pause at the top with your abs tight.'], ecc: ['Lower slowly', 'Lower back down under control.'] },
   curl: { start: 'Stand tall with your arms down and the weights in your hands. Keep your upper arms still.', con: ['Curl up', 'Bend only at the elbows and bring the weight toward your shoulders.'], top: ['Squeeze at the top', 'Pause briefly without letting your elbows drift forward.'], ecc: ['Lower slowly', 'Lower under control until your arms are straight.'] },
   press: { start: 'Weights at shoulder height, ribs down, glutes tight.', con: ['Press up', 'Press straight up until your arms are almost straight.'], top: ['Top position', 'Hold briefly overhead without shrugging.'], ecc: ['Lower slowly', 'Lower back to shoulder height under control.'] },
   lateral: { start: 'Arms by your sides with a soft bend in the elbows.', con: ['Raise', 'Lift your arms out to the side up to about shoulder height.'], top: ['Top position', 'Pause with your arms level with your shoulders.'], ecc: ['Lower slowly', 'Lower slowly. Do not let the weights drop.'] },
@@ -675,6 +680,19 @@ function frameFor(r, fam) {
 const LOOPS = { march: 1, jack: 1, jump: 1, climber: 1, plankJack: 1, plankTap: 1, flutter: 1, crunchT: 1, rtwist: 1, deadBug: 1, birdDog: 1, hydrant: 1, donkey: 1, vsit: 1, revCrunch: 1 };
 
 /* ---------- additional variants built on the families above ---------- */
+rule(/^(tuck_crunch)$/, 'crunchT', { legsUp: true }, 'con', TX.crunchx, 'side');
+rule(/^jackknife_situp$/, 'vsit', {}, 'con', TX.crunchx, 'side');
+rule(/^pike_crunch$/, 'vsit', { max: 50 }, 'con', TX.crunchx, 'side');
+rule(/^seated_torso_twist$/, 'rtwist', {}, 'con', TX.crunchx, 'front');
+rule(/^pushup_shoulder_tap$/, 'plankTap', {}, 'con', TX.crunchx, 'front');
+rule(/^(walking_lunge_pulse|isometric_lunge_pulse)$/, 'lunge', { kind: 'split', arms: 'hips', win: [0.5, 1] }, 'ecc', TX.lunge, 'side');
+rule(/^frog_squat$/, 'squatV', { stance: 0.32, yaw: 0.8, lean: 32, arms: 'hips' }, 'ecc', TX.squat, 'front');
+rule(/^overhead_squat_bw$/, 'squatV', { arms: 'overhead', lean: 28 }, 'ecc', TX.squat, 'side');
+rule(/^barbell_overhead_squat$/, 'squatV', { arms: 'overhead', tool: 'bar', lean: 28 }, 'ecc', TX.squat, 'side');
+rule(/^(db_goblet_reverse_lunge)$/, 'lunge', { kind: 'rev', arms: 'goblet', tool: 'db1' }, 'ecc', TX.lunge, 'side');
+rule(/^(db_goblet_lunge)$/, 'lunge', { kind: 'fwd', arms: 'goblet', tool: 'db1' }, 'ecc', TX.lunge, 'side');
+rule(/^cable_overhead_triceps$/, 'triceps', { kind: 'overhead' }, 'con', TX.overhead, 'side');
+rule(/^cable_reverse_pushdown$/, 'triceps', { kind: 'pushdown', grip: 'sup' }, 'con', TX.pushdown, 'side');
 rule(/^pike_pushup$/, 'pikeV', {}, 'ecc', TX.pushup, 'side');
 rule(/^squat_pulse$/, 'squatV', { win: [0.55, 1] }, 'ecc', TX.squat, 'side');
 rule(/^sumo_squat_pulse$/, 'squatV', { stance: 0.27, yaw: 0.75, lean: 20, win: [0.55, 1] }, 'ecc', TX.squat, 'front');
