@@ -1,6 +1,6 @@
 /* Arm exercises done standing, with grips and simple props (towel, door frame). Built on the standing engine in squat.js:
    each variant supplies a timeline (script), where the wrists go (arms2) and the props (equip). Everything is drawn from the same arm solver, so hands always meet the prop. */
-import { SQUAT, makeSquat, packHeld } from './squat.js?v=28';
+import { SQUAT, makeSquat, packHeld } from './squat.js?v=29';
 const D2R = Math.PI / 180, sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const WOOD = 0xa07a4f, TOWEL = 0x5b8fc9;
 const BOX = (c, s, rotX = 0, color = WOOD) => ({ c: [c.x, c.y, c.z], s, rotX, color, fade: false });
@@ -152,6 +152,8 @@ VARIANTS.db_alternating_hammer_curl = mkAlt('Alternating Hammer Curl', 'Curl one
 VARIANTS.db_alternating_front_raise = mkAlt('Alternating Front Raise', 'Raise one arm at a time to the front', ['Dumbbells in front of your thighs', 'Raise one arm to shoulder height', 'Hold at the top', 'Lower slowly, then switch'], 'Stand tall, dumbbells in front of your thighs',
   'Hold the dumbbells in front of your thighs. Raise one arm straight in front of you to shoulder height, hold, lower slowly, then raise the other arm. Stay tall and do not lean back.', armFront);
 VARIANTS.db_alternating_shoulder_press = mkAlt('Alternating Shoulder Press', 'Press one arm at a time', ['Dumbbells at shoulder height, palms forward', 'Press one dumbbell overhead', 'Lock out overhead', 'Lower to your shoulder, then switch'], 'Dumbbells at your shoulders, palms facing forward',
+  'Start with both dumbbells at your shoulders, palms forward. Press one dumbbell straight up, lower it back to your shoulder, then press the other. Keep your ribs down and your core tight.', (c, s, m, k) => Object.assign(armPress(c, s, m, k, c.V(0, 0, 1)), { }), CAM_HIGH);
+VARIANTS.db_alternating_press = mkAlt('Alternating Shoulder Press', 'Press one arm at a time', ['Dumbbells at shoulder height, palms forward', 'Press one dumbbell overhead', 'Lock out overhead', 'Lower to your shoulder, then switch'], 'Dumbbells at your shoulders, palms facing forward',
   'Start with both dumbbells at your shoulders, palms forward. Press one dumbbell straight up, lower it back to your shoulder, then press the other. Keep your ribs down and your core tight.', (c, s, m, k) => Object.assign(armPress(c, s, m, k, c.V(0, 0, 1)), { }), CAM_HIGH);
 /* neutral-grip press: palms face each other all the way up */
 VARIANTS.db_neutral_press = mkDb('Neutral-Grip Dumbbell Press', 'Press with your palms facing in', 'z', 5, ['Dumbbells at shoulder height, palms facing in', 'Press straight up', 'Lock out overhead', 'Lower under control'], 'Dumbbells at your shoulders, palms facing each other',

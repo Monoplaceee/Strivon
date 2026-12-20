@@ -343,7 +343,7 @@ function lunge(o) {
       else armIK(pose, s, sh, sh.clone().add(V(s * 0.06, -0.55, 0.02)), V(0, 0, -1), FWD, V(-s, 0, 0));
     });
     if (o.tool === 'dumbbells') pose.equip.dumbbells = true;
-    else if (o.tool === 'db1') pose.equip.item = { type: 'db1', pos: sp.neck.clone().add(V(0, -0.2, 0.17)), axis: V(0, 1, 0) };
+    else if (o.tool === 'db1' || o.tool === 'kb') pose.equip.item = { type: o.tool, pos: sp.neck.clone().add(V(0, -0.2, 0.17)), axis: V(0, 1, 0) };
     else if (o.tool === 'bar') pose.equip.barbell = { a: sp.neck.clone().add(sp.left.clone().multiplyScalar(0.3)).sub(fr.clone().multiplyScalar(0.08)), b: sp.neck.clone().add(sp.left.clone().multiplyScalar(-0.3)).sub(fr.clone().multiplyScalar(0.08)) };
     if (bulg) pose.equip.boxes = [box(0, 0.25, rearZ - 0.2, 0.5, 0.5, 0.4, 'pad')];
     return pose;
@@ -379,7 +379,14 @@ function bridge(o) {
     const hipC = V(0, h, zz), dir = N.clone().sub(hipC).normalize(), fr = V(0, -dir.z, dir.y);
     const sp = spine(pose, hipC, dir, fr, dir, fr);
     const ankZ = zz + 0.3 + (o.bench ? 0 : 0.05);
-    [1, -1].forEach(function (s) { const a = V(s * (o.wide ? 0.34 : 0.2), DIM.ankleH, ankZ); legIK(pose, s, V(s * DIM.hipHalf, h, zz), a, V(s * (o.wide ? 0.4 : 0), 1, 0.3), UP.clone().lerp(FWD, 0.3), flatFoot(a, s, s * (o.wide ? 0.4 : 0.1))); });
+    [1, -1].forEach(function (s) {
+      if (o.single && s < 0) { /* free leg: straight, in line with the torso */
+        const hp = V(s * DIM.hipHalf, h, zz), ld = dir.clone().negate(); if (ld.y < 0.25) { ld.y = 0.25; ld.normalize(); }
+        const a = hp.clone().add(ld.multiplyScalar((DIM.thigh + DIM.shin) * 0.995));
+        legIK(pose, s, hp, a, V(0, 0, 1), UP.clone().lerp(FWD, 0.3), a.clone().add(V(0, 0.1, 0.1))); return;
+      }
+      const a = V(s * (o.wide ? 0.34 : 0.2), DIM.ankleH, ankZ); legIK(pose, s, V(s * DIM.hipHalf, h, zz), a, V(s * (o.wide ? 0.4 : 0), 1, 0.3), UP.clone().lerp(FWD, 0.3), flatFoot(a, s, s * (o.wide ? 0.4 : 0.1)));
+    });
     [1, -1].forEach(function (s) {
       const sh = shoulders(sp, s);
       if (o.tool === 'bar' || o.tool === 'db1') armIK(pose, s, sh, hipC.clone().add(V(s * (o.tool === 'bar' ? 0.28 : 0.12), 0.03, 0.02)), V(s, -0.5, 0.3), FWD, FWD);
@@ -693,6 +700,12 @@ rule(/^(db_goblet_reverse_lunge)$/, 'lunge', { kind: 'rev', arms: 'goblet', tool
 rule(/^(db_goblet_lunge)$/, 'lunge', { kind: 'fwd', arms: 'goblet', tool: 'db1' }, 'ecc', TX.lunge, 'side');
 rule(/^cable_overhead_triceps$/, 'triceps', { kind: 'overhead' }, 'con', TX.overhead, 'side');
 rule(/^cable_reverse_pushdown$/, 'triceps', { kind: 'pushdown', grip: 'sup' }, 'con', TX.pushdown, 'side');
+rule(/^single_leg_bridge$/, 'bridge', { single: true }, 'con', TX.bridge, 'side');
+rule(/^single_leg_hip_thrust$/, 'bridge', { bench: true, single: true }, 'con', TX.bridge, 'side');
+rule(/^kb_reverse_lunge$/, 'lunge', { kind: 'rev', arms: 'goblet', tool: 'kb' }, 'ecc', TX.lunge, 'side');
+rule(/^kb_lunge_forward$/, 'lunge', { kind: 'fwd', arms: 'goblet', tool: 'kb' }, 'ecc', TX.lunge, 'side');
+rule(/^staggered_squat$/, 'lunge', { kind: 'split', arms: 'hips' }, 'ecc', TX.lunge, 'side');
+rule(/^db_staggered_squat$/, 'lunge', { kind: 'split', arms: 'sides', tool: D }, 'ecc', TX.lunge, 'side');
 rule(/^pike_pushup$/, 'pikeV', {}, 'ecc', TX.pushup, 'side');
 rule(/^squat_pulse$/, 'squatV', { win: [0.55, 1] }, 'ecc', TX.squat, 'side');
 rule(/^sumo_squat_pulse$/, 'squatV', { stance: 0.27, yaw: 0.75, lean: 20, win: [0.55, 1] }, 'ecc', TX.squat, 'front');
