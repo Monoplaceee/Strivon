@@ -5,7 +5,9 @@
 import { DIM, V, rad, lerp, UP, FWD, ik, spine, leg, arm, flatFoot, standingLegs } from './anims.js';
 
 export function install(K) {
-  const { FAM, rule, D, armIK, legIK, shoulders, holdTool, box, mid, clamp, lyingBase, lyingBoxes } = K;
+  const { FAM, rule, D, armIK, legIK, shoulders, holdTool, box: box0, mid, clamp, lyingBase, lyingBoxes } = K;
+  /* a box with a tilt given in degrees (the lab converts it to radians) */
+  const box = (cx, cy, cz, w, h, d, col, rotX) => { const b = box0(cx, cy, cz, w, h, d, col, rotX); if (rotX) b.rotDeg = true; return b; };
   const newPose = () => ({ segs: {}, joints: {}, clamped: false, equip: {} });
   const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const hands = (pose) => mid(pose.segs.handL).add(mid(pose.segs.handR)).multiplyScalar(0.5);
@@ -30,7 +32,7 @@ export function install(K) {
     seatH = seatH || 0.5;
     const r = rec || 0;
     return [box(0, seatH - 0.05, -0.1, 0.4, 0.08, 0.5, 'pad'), box(0, seatH + 0.02, -0.12, 0.06, seatH, 0.06, 'steel'),
-      box(B.hipC.x, B.hipC.y + 0.42 * Math.cos(rad(r)) + 0.02, B.hipC.z - 0.1 - 0.42 * Math.sin(rad(r)), 0.4, 0.72, 0.08, 'pad', -r)];
+      box(B.hipC.x, B.hipC.y + B.dir.y * 0.4 - B.fr.y * 0.19, B.hipC.z + B.dir.z * 0.4 - B.fr.z * 0.19, 0.4, 0.72, 0.08, 'pad', -r)];
   }
   function bentBase(pose, tau) {
     tau = rad(tau || 60);
@@ -209,7 +211,7 @@ export function install(K) {
       [1, -1].forEach(function (s) {
         const sh = shoulders(B.sp, s), q = (o.single && ((s > 0) !== (o.single === 'L'))) ? 0 : p;
         const gx = wide ? 0.3 : o.grip === 'neu' ? 0.1 : 0.14;
-        const a = V(s * gx, -0.1, wide ? 0.44 : 0.5), b = face ? V(s * 0.2, 0.06, 0.12) : wide ? V(s * 0.28, -0.12, 0.0) : V(s * (gx - 0.04), -0.26, 0.0);
+        const a = V(s * gx, -0.1, wide ? 0.44 : 0.5), b = face ? V(s * 0.2, 0.06, 0.12) : wide ? V(s * 0.28, -0.12, 0.0) : o.tool === 'machine' ? V(s * (gx + 0.05), -0.17, 0.2) : V(s * (gx - 0.04), -0.26, 0.0);
         const wr = sh.clone().add(a.clone().lerp(b, q));
         armIK(pose, s, sh, wr, wide || face ? V(s * 1, 0, -0.4) : V(s * 0.5, -0.1, -1), FWD, o.grip === 'neu' ? V(-s, 0, 0) : o.grip === 'sup' ? V(0, 0, -1) : V(0, -0.2, 1));
       });
@@ -217,7 +219,7 @@ export function install(K) {
       if (o.tool === 'cable') pose.equip.lines = [{ a: c, b: V(0, 0.4, 1.6) }];
       else if (o.tool === 'band') pose.equip.lines = [{ a: c, b: V(0, 0.4, 1.6), band: true }];
       if (!o.single && o.tool !== 'band' && !o.rope) pose.equip.barbell = { a: mid(pose.segs.handL), b: mid(pose.segs.handR), short: true };
-      pose.equip.boxes = o.stand ? [] : [box(0, 0.4, -0.12, 0.4, 0.08, 0.5, 'pad'), box(0, 0.9, 0.3, 0.36, 0.42, 0.06, 'pad')];
+      pose.equip.boxes = o.stand ? [] : o.tool === 'machine' ? seatBoxes(B, 0).slice(0, 2).concat([box(0, B.hipC.y + B.dir.y * 0.38 + B.fr.y * 0.17, B.hipC.z + B.dir.z * 0.38 + B.fr.z * 0.17, 0.22, 0.3, 0.06, 'pad')]) : [box(0, 0.4, -0.12, 0.4, 0.08, 0.5, 'pad'), box(0, 0.9, 0.3, 0.36, 0.42, 0.06, 'pad')];
       return pose;
     };
   };

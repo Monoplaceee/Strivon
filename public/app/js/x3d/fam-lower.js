@@ -3,7 +3,9 @@
 import { DIM, V, rad, lerp, UP, FWD, ik, spine, leg, arm, flatFoot, standingLegs } from './anims.js';
 
 export function install(K) {
-  const { FAM, rule, D, armIK, legIK, shoulders, holdTool, box, mid, clamp } = K;
+  const { FAM, rule, D, armIK, legIK, shoulders, holdTool, box: box0, mid, clamp } = K;
+  /* a box with a tilt given in degrees (the lab converts it to radians) */
+  const box = (cx, cy, cz, w, h, d, col, rotX) => { const b = box0(cx, cy, cz, w, h, d, col, rotX); if (rotX) b.rotDeg = true; return b; };
   const newPose = () => ({ segs: {}, joints: {}, clamped: false, equip: {} });
   const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const hip = (s, c) => V(s * DIM.hipHalf, c.y, c.z);
@@ -63,7 +65,7 @@ export function install(K) {
       });
       [1, -1].forEach(function (s) { const sh = shoulders(sp, s); armIK(pose, s, sh, V(s * 0.2, 0.62, 0.1), V(s * 0.5, -0.3, -0.5), FWD, FWD); });
       pose.equip.boxes = [box(0, 0.45, -0.1, 0.4, 0.08, 0.5, 'pad'), box(0, 0.95, -0.2, 0.4, 0.7, 0.07, 'pad', -4)];
-      if (o.machine) { const sh = pose.segs.shinL, sh2 = pose.segs.shinR; const c = mid(sh).add(mid(sh2)).multiplyScalar(0.5); { const q0 = rad(work0(p)), n = V(0, Math.cos(q0), Math.sin(q0)); pose.equip.boxes.push(box(0, c.y - 0.1 + n.y * 0.07, c.z + n.z * 0.07 + 0.0, 0.3, 0.07, 0.07, 'steel')); } }
+      if (o.machine) { const sh = pose.segs.shinL, sh2 = pose.segs.shinR; const c = o.single ? mid(o.single === 'L' ? sh : sh2) : mid(sh).add(mid(sh2)).multiplyScalar(0.5); { const q0 = rad(work0(p)), n = V(0, Math.cos(q0), Math.sin(q0)); pose.equip.boxes.push(box(0, c.y - 0.1 + n.y * 0.07, c.z + n.z * 0.07 + 0.0, 0.3, 0.07, 0.07, 'steel')); } }
       return pose;
     };
   };
@@ -392,7 +394,8 @@ export function install(K) {
   rule(/^(leg_press_wide_feet)$/, 'legPress', { stance: 0.3 }, 'con', TX3.lpress, 'side');
   rule(/^leg_press_high_feet$/, 'legPress', { high: true }, 'con', TX3.lpress, 'side');
   rule(/^single_leg_press$/, 'legPress', { single: 'L' }, 'con', TX3.lpress, 'side');
-  rule(/^(leg_extension|single_leg_leg_extension)$/, 'legExt', { machine: true }, 'con', TX3.lext, 'side');
+  rule(/^leg_extension$/, 'legExt', { machine: true }, 'con', TX3.lext, 'side');
+  rule(/^single_leg_leg_extension$/, 'legExt', { machine: true, single: 'L' }, 'con', TX3.lext, 'side');
   rule(/^(seated_leg_extension_bw|band_leg_extension|cable_leg_extension_seated)$/, 'legExt', {}, 'con', TX3.lext, 'side');
   rule(/^(prone_leg_curl|leg_curl)$/, 'legCurl', {}, 'con', TX3.lcurl, 'side');
   rule(/^single_leg_machine_curl$/, 'legCurl', { single: 'L' }, 'con', TX3.lcurl, 'side');

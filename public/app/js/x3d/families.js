@@ -281,10 +281,11 @@ function pushupV(o) {
     [1, -1].forEach(function (s) {
       const sh = shoulders(sp, s), wr = V(s * hx, o.wall ? 1.3 : hh + 0.045, handZ + (o.stag ? (s > 0 ? 0.07 : -0.12) : 0));
       const r = ik(sh, wr, DIM.uarm, DIM.farm, V(s * (o.flare || 0.6), 0.35, -1)); pose.clamped = pose.clamped || r.clamped;
-      arm(pose, s, sh, r.mid, r.end, r.end.clone().add(V(0, -0.01, DIM.hand)), V(0, 0.2, 1), V(0, 0.1, -1), V(0, -1, 0));
+      if (o.wall) arm(pose, s, sh, r.mid, r.end, r.end.clone().add(V(0, DIM.hand, 0.01)), V(0, 0.2, 1), V(0, 0.1, -1), V(0, 0, 1));
+      else arm(pose, s, sh, r.mid, r.end, r.end.clone().add(V(0, -0.01, DIM.hand)), V(0, 0.2, 1), V(0, 0.1, -1), V(0, -1, 0));
     });
     const bs = [];
-    if (o.wall) bs.push(box(0, 1.3, handZ + 0.06, 0.8, 0.45, 0.05, 'dark'));
+    if (o.wall) bs.push(box(0, 1.32, handZ + 0.065, 0.9, 0.5, 0.05, 'dark'));
     else if (hh) bs.push(box(0, hh / 2, handZ + 0.05, 0.6, hh, 0.4, 'pad'));
     if (fh) bs.push(box(0, fh / 2, pivZ - 0.15, 0.5, fh, 0.4, 'pad'));
     pose.equip.boxes = bs;
@@ -400,18 +401,18 @@ function bridge(o) {
       const pose = newPose(), N = V(0, 0.13, -0.55), h = lerp(0.5, 0.4, p);
       const dy = h - N.y, zz = N.z + Math.sqrt(Math.max(0.0001, DIM.torso * DIM.torso - dy * dy));
       const hipC = V(0, h, zz), dir = N.clone().sub(hipC).normalize(), fr = V(0, -dir.z, dir.y);
-      const sp = spine(pose, hipC, dir, fr, dir, fr);
+      const sp = spine(pose, hipC, dir, fr, V(0, 0.12, -1), V(0, 1, 0.12));
       const ank = lerp(0.3, 0.8, p);
       [1, -1].forEach(function (s) { const a = V(s * 0.12, DIM.ankleH, zz + ank); legIK(pose, s, V(s * DIM.hipHalf, h, zz), a, V(0, 1, 0.3), UP.clone().lerp(FWD, 0.3), flatFoot(a, s, s * 0.05)); });
-      [1, -1].forEach(function (s) { armIK(pose, s, shoulders(sp, s), V(s * 0.33, 0.08, zz - 0.05), V(s * 0.2, -1, 0), FWD, V(0, -1, 0)); });
+      [1, -1].forEach(function (s) { const sh0 = shoulders(sp, s); armIK(pose, s, sh0, V(s * 0.3, 0.06, sh0.z + 0.5), V(s * 0.2, -1, 0), FWD, V(0, -1, 0)); });
       pose.equip.boxes = [];
       return pose;
     }
-    const pose = newPose(), N = V(0, o.bench ? 0.52 : 0.13, -0.55), h = lerp(o.bench ? 0.2 : 0.11, o.bench ? 0.56 : 0.5, p);
+    const pose = newPose(), N = V(0, o.bench ? 0.52 : 0.13, -0.55), h = lerp(o.bench ? 0.2 : 0.11, o.bench ? 0.56 : 0.42, p);
     const dy = h - N.y, zz = N.z + Math.sqrt(Math.max(0.0001, DIM.torso * DIM.torso - dy * dy));
     const hipC = V(0, h, zz), dir = N.clone().sub(hipC).normalize(), fr = V(0, -dir.z, dir.y);
-    const sp = spine(pose, hipC, dir, fr, dir, fr);
-    const ankZ = zz + 0.3 + (o.bench ? 0 : 0.05);
+    const sp = spine(pose, hipC, dir, fr, o.bench ? dir : V(0, 0.12, -1), o.bench ? fr : V(0, 1, 0.12));
+    const ankZ = o.bench ? zz + 0.3 : 0.48;
     [1, -1].forEach(function (s) {
       if (o.single && s < 0) { /* free leg: straight, in line with the torso */
         const hp = V(s * DIM.hipHalf, h, zz), ld = dir.clone().negate(); if (ld.y < 0.25) { ld.y = 0.25; ld.normalize(); }
@@ -423,7 +424,8 @@ function bridge(o) {
     [1, -1].forEach(function (s) {
       const sh = shoulders(sp, s);
       if (o.tool === 'bar' || o.tool === 'db1') armIK(pose, s, sh, hipC.clone().add(V(s * (o.tool === 'bar' ? 0.28 : 0.12), 0.03, 0.02)), V(s, -0.5, 0.3), FWD, FWD);
-      else armIK(pose, s, sh, V(s * 0.33, o.bench ? 0.5 : 0.08, zz - 0.05), V(s * 0.2, -1, 0), FWD, V(0, -1, 0));
+      else if (o.bench) armIK(pose, s, sh, hipC.clone().add(dir.clone().multiplyScalar(0.4)).add(fr.clone().multiplyScalar(0.13)).add(V(-s * 0.07, 0, 0)), V(s, 0.4, 0), FWD, FWD);
+      else armIK(pose, s, sh, V(s * 0.3, 0.06, sh.z + 0.5), V(s * 0.2, -1, 0), FWD, V(0, -1, 0));
     });
     const c = hipC.clone().add(V(0, 0.14, 0.03));
     if (o.tool === 'bar') pose.equip.barbell = { a: c.clone().add(V(0.3, 0, 0)), b: c.clone().add(V(-0.3, 0, 0)) };
@@ -853,7 +855,6 @@ rule(/^kb_push_press$/, 'press', { tool: 'kb', single: true, dip: true }, 'con',
 rule(/^cable_triceps_pushdown_single$/, 'triceps', { kind: 'pushdown', single: true, tool: 'cable' }, 'con', TX.pushdown, 'side');
 rule(/^(toe_raise)$/, 'calfRaise', { toeUp: true, wall: true }, 'con', TX.calf, 'side');
 rule(/^slider_hamstring_curl$/, 'bridge', { slide: true }, 'con', TX.bridge, 'side');
-rule(/^wall_pushup$/, 'pushupV', { wall: true }, 'ecc', TX.pushup, 'side');
 rule(/^burpee$/, 'flow', { keys: FLOWKEYS.burpee }, 'con', TX.crunchx, 'side');
 rule(/^(half_burpee|squat_thrust)$/, 'flow', { keys: FLOWKEYS.thrust }, 'con', TX.crunchx, 'side');
 rule(/^(inchworm|plank_walkout)$/, 'flow', { keys: FLOWKEYS.inchworm }, 'con', TX.crunchx, 'side');
