@@ -286,7 +286,8 @@
     'superman_pull_back superman_pulse supported_calf_raise t_bar_row tempo_lunge tempo_pushup ' +
     'tempo_squat triceps_pushdown tuck_hold_floor tuck_jump tuck_sit_hold twisting_mountain_climber ' +
     'v_sit_hold v_up walking_lunge wall_sit wide_grip_cable_row wide_incline_pushup wide_knee_pushup ' +
-    'wide_pullup wide_pushup yates_row '
+    'wide_pullup wide_pushup yates_row static_lunge_hold split_squat_hold calf_isometric_hold ' +
+    'single_leg_calf_hold chinup_hold '
   ).split(' ').forEach(function (i) { if (i) MAPPED[i] = 1; });
 
   F.X3D = {

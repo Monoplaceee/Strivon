@@ -867,6 +867,10 @@ rule(/^reverse_grip_lat_pulldown$/, 'pulldown', { gx: 0.13 }, 'con', TX.pull, 't
 rule(/^machine_wide_pulldown$/, 'pulldown', { gx: 0.36 }, 'con', TX.pull, 'threeq');
 rule(/^machine_neutral_pulldown$/, 'pulldown', { gx: 0.14 }, 'con', TX.pull, 'threeq');
 rule(/^pike_pushup$/, 'pikeV', {}, 'ecc', TX.pushup, 'side');
+rule(/^(static_lunge_hold|split_squat_hold)$/, 'lunge', { kind: 'split', arms: 'hips' }, 'hold', { start: 'Step one foot far forward and stand tall.', con: 'Lower until both knees are bent to about 90 degrees.', top: 'Hold here with your weight even, your chest up and your front knee over your ankle.' }, 'side');
+rule(/^calf_isometric_hold$/, 'calfRaise', {}, 'hold', { start: 'Stand on the floor with your feet hip-width apart.', con: 'Rise as high as you can on your toes.', top: 'Hold at the top with your ankles straight and not rolling out.' }, 'side');
+rule(/^single_leg_calf_hold$/, 'calfRaise', { single: true, arms: 'hips' }, 'hold', { start: 'Stand on one foot with your hands on your hips.', con: 'Rise as high as you can on your toes.', top: 'Hold at the top and keep your ankle straight.' }, 'side');
+rule(/^chinup_hold$/, 'pullup', { grip: 'sup', gx: 0.17 }, 'hold', { start: 'Grip the bar with your palms facing you.', con: 'Pull until your chin is above the bar.', top: 'Hold with your shoulders down and your core tight.' }, 'threeq');
 rule(/^squat_pulse$/, 'squatV', { win: [0.55, 1] }, 'ecc', TX.squat, 'side');
 rule(/^sumo_squat_pulse$/, 'squatV', { stance: 0.27, yaw: 0.75, lean: 20, win: [0.55, 1] }, 'ecc', TX.squat, 'front');
 rule(/^curtsy_lunge$/, 'lunge', { kind: 'curt', arms: 'hips' }, 'ecc', TX.lunge, 'front');
