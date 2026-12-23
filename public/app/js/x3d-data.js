@@ -287,7 +287,7 @@
     'tempo_squat triceps_pushdown tuck_hold_floor tuck_jump tuck_sit_hold twisting_mountain_climber ' +
     'v_sit_hold v_up walking_lunge wall_sit wide_grip_cable_row wide_incline_pushup wide_knee_pushup ' +
     'wide_pullup wide_pushup yates_row static_lunge_hold split_squat_hold calf_isometric_hold ' +
-    'single_leg_calf_hold chinup_hold '
+    'single_leg_calf_hold chinup_hold pike_hold flexed_arm_hang eccentric_calf_drop wall_tibialis_raise halfway_hold_pushup db_single_leg_calf_raise ring_row ring_row_feet_elevated ring_pullup ring_chinup ring_knee_raise ring_pushup '
   ).split(' ').forEach(function (i) { if (i) MAPPED[i] = 1; });
 
   F.X3D = {

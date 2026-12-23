@@ -254,6 +254,7 @@ function lyingFly(o) {
 /* ---------- 8. push-up variants ---------- */
 function pushupV(o) {
   return function (p) {
+    if (o.depth) p = p * o.depth;
     const pose = newPose(), fh = o.feetH || 0, hh = o.handH || 0, kn = !!o.knees;
     const L = kn ? DIM.thigh + DIM.torso : DIM.thigh + DIM.shin + DIM.torso, legL = kn ? DIM.thigh : DIM.thigh + DIM.shin;
     const pivY = kn ? 0.07 : 0.19 + fh, pivZ = kn ? -0.55 : -0.65;
@@ -286,7 +287,7 @@ function pushupV(o) {
     });
     const bs = [];
     if (o.wall) bs.push(box(0, 1.32, handZ + 0.065, 0.9, 0.5, 0.05, 'dark'));
-    else if (hh) bs.push(box(0, hh / 2, handZ + 0.05, 0.6, hh, 0.4, 'pad'));
+    else if (hh && !o.noBox) bs.push(box(0, hh / 2, handZ + 0.05, 0.6, hh, 0.4, 'pad'));
     if (fh) bs.push(box(0, fh / 2, pivZ - 0.15, 0.5, fh, 0.4, 'pad'));
     pose.equip.boxes = bs;
     return pose;
@@ -635,6 +636,7 @@ function deadHang() { const pu = pullup({ grip: 'pro', gx: 0.3 }); return functi
 /* pike push-up: hips high in an inverted V, head lowers between the hands */
 function pikeV(o) {
   return function (p) {
+    if (o.rev) p = 1 - p;
     const pose = newPose(), fh = o.feetH || 0, hx = o.hx || 0.25, legL = DIM.thigh + DIM.shin - 0.01;
     const A0 = V(0, 0.12 + fh, -0.62 - (o.back || 0)), hz = lerp(-0.26 - (o.back || 0) * 0.5, -0.06, p), dz = hz - A0.z;
     const hy = A0.y + Math.sqrt(Math.max(0.01, legL * legL - dz * dz)), hipC = V(0, hy, hz);
@@ -719,6 +721,8 @@ rule(/^(pullup|chest_to_bar_pullup)$/, 'pullup', { grip: 'pro' }, 'con', TX.pull
 rule(/^wide_pullup$/, 'pullup', { grip: 'pro', gx: 0.4 }, 'con', TX.pullup, 'threeq');
 rule(/^(chinup|close_grip_pullup)$/, 'pullup', { grip: 'sup', gx: 0.17 }, 'con', TX.pullup, 'threeq');
 rule(/^neutral_pullup$/, 'pullup', { grip: 'neu', gx: 0.2 }, 'con', TX.pullup, 'threeq');
+rule(/^ring_pullup$/, 'pullup', { grip: 'neu', gx: 0.2 }, 'con', TX.pullup, 'threeq');
+rule(/^ring_chinup$/, 'pullup', { grip: 'sup', gx: 0.17 }, 'con', TX.pullup, 'threeq');
 /* bench */
 rule(/^(db_bench_press|db_bench_press_pause)$/, 'lyingPress', { surf: 0.45, tool: D }, 'ecc', TX.bench, 'side');
 rule(/^(barbell_bench_press|barbell_wide_grip_press)$/, 'lyingPress', { surf: 0.45, tool: 'bar' }, 'ecc', TX.bench, 'side');
@@ -867,6 +871,13 @@ rule(/^reverse_grip_lat_pulldown$/, 'pulldown', { gx: 0.13 }, 'con', TX.pull, 't
 rule(/^machine_wide_pulldown$/, 'pulldown', { gx: 0.36 }, 'con', TX.pull, 'threeq');
 rule(/^machine_neutral_pulldown$/, 'pulldown', { gx: 0.14 }, 'con', TX.pull, 'threeq');
 rule(/^pike_pushup$/, 'pikeV', {}, 'ecc', TX.pushup, 'side');
+rule(/^ring_pushup$/, 'pushupV', { handH: 0.22, noBox: true, hx: 0.22, flare: 0.8 }, 'ecc', TX.pushup, 'side');
+rule(/^flexed_arm_hang$/, 'pullup', { grip: 'pro' }, 'hold', { start: 'Grip the bar with your palms facing away.', con: 'Pull until your chin is above the bar.', top: 'Hold with your chin over the bar and your elbows bent.' }, 'threeq');
+rule(/^eccentric_calf_drop$/, 'calfRaise', {}, 'ecc', TX.calf, 'side');
+rule(/^wall_tibialis_raise$/, 'calfRaise', { toeUp: true, wall: true }, 'con', { start: 'Lean your back against a wall with your feet a step in front and your legs straight.', con: ['Lift', 'Pull your toes up toward your shins, keeping your heels on the floor.'], top: ['Squeeze', 'Squeeze the front of your shins for a second.'], ecc: ['Lower', 'Lower your toes slowly back to the floor.'] }, 'side');
+rule(/^halfway_hold_pushup$/, 'pushupV', { depth: 0.5 }, 'hold', { start: 'Start in a plank with your hands under your shoulders.', con: 'Lower halfway, until your elbows are at 90 degrees.', top: 'Hold halfway down with your body in a straight line.' }, 'side');
+rule(/^db_single_leg_calf_raise$/, 'calfRaise', { single: true, tool: 'dumbbells' }, 'con', TX.calf, 'side');
+rule(/^pike_hold$/, 'pikeV', { rev: true }, 'hold', { start: 'Start in a plank, then walk your feet in and lift your hips high.', con: 'Push the floor away and send your hips up.', top: 'Hold an upside-down V with straight arms and a long back.' }, 'side');
 rule(/^(static_lunge_hold|split_squat_hold)$/, 'lunge', { kind: 'split', arms: 'hips' }, 'hold', { start: 'Step one foot far forward and stand tall.', con: 'Lower until both knees are bent to about 90 degrees.', top: 'Hold here with your weight even, your chest up and your front knee over your ankle.' }, 'side');
 rule(/^calf_isometric_hold$/, 'calfRaise', {}, 'hold', { start: 'Stand on the floor with your feet hip-width apart.', con: 'Rise as high as you can on your toes.', top: 'Hold at the top with your ankles straight and not rolling out.' }, 'side');
 rule(/^single_leg_calf_hold$/, 'calfRaise', { single: true, arms: 'hips' }, 'hold', { start: 'Stand on one foot with your hands on your hips.', con: 'Rise as high as you can on your toes.', top: 'Hold at the top and keep your ankle straight.' }, 'side');

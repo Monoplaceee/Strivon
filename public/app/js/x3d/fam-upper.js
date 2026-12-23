@@ -409,6 +409,8 @@ export function install(K) {
   rule(/^inverted_row_wide$/, 'invRow', { grip: 'wide' }, 'con', TX2.invrow, 'side');
   rule(/^inverted_row_underhand$/, 'invRow', { grip: 'sup' }, 'con', TX2.invrow, 'side');
   rule(/^inverted_row_feet_elevated$/, 'invRow', { feetUp: true }, 'con', TX2.invrow, 'side');
+  rule(/^ring_row$/, 'invRow', {}, 'con', TX2.invrow, 'side');
+  rule(/^ring_row_feet_elevated$/, 'invRow', { feetUp: true }, 'con', TX2.invrow, 'side');
   rule(/^db_wrist_curl$/, 'wristCurl', { tool: D }, 'con', TX2.wrist, 'side');
   rule(/^barbell_wrist_curl$/, 'wristCurl', { tool: 'bar' }, 'con', TX2.wrist, 'side');
   rule(/^band_wrist_curl$/, 'wristCurl', { tool: 'band' }, 'con', TX2.wrist, 'side');

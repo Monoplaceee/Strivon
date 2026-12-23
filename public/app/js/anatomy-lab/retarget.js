@@ -139,7 +139,7 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
      then the finger bones close around it; the props are drawn in world coordinates. */
   const needs = (exMeta && exMeta.needs) || [], GREYL = 0xc2c6cd, GREYD = 0x3b3e45;
   const SINGLE_DB = /^(goblet_squat|db_overhead_triceps|db_pullover|db_floor_pullover|db_woodchop|db_russian_twist|db_swing|db_sumo_squat|db_front_squat_one|db_hip_thrust|db_glute_bridge)$/;
-  const BAGID = /^backpack_(lunge|reverse_lunge|split_squat|bulgarian_split_squat|overhead_triceps|rdl|deadlift|hip_thrust)$/, KB1 = /^kb_(press|push_press)$/;
+  const RING = /^ring_(row|row_feet_elevated|pullup|chinup|knee_raise|pushup)$/, BAGID = /^backpack_(lunge|reverse_lunge|split_squat|bulgarian_split_squat|overhead_triceps|rdl|deadlift|hip_thrust)$/, KB1 = /^kb_(press|push_press)$/;
   const CABLE_ID = /^(lat_pulldown|close_grip_lat_pulldown|reverse_grip_lat_pulldown|machine_wide_pulldown|machine_neutral_pulldown|face_pull|triceps_pushdown|seated_cable_row|single_arm_cable_row|low_to_high_cable_fly|high_to_low_cable_fly|wide_grip_cable_row|single_arm_cable_press)$/;
   const isSmith = /^smith_/.test(exId), isCable = !isSmith && (needs.includes('cables') || CABLE_ID.test(exId)), isBand = !isSmith && !isCable && (needs.includes('bands') || /^band_|^pallof_press$/.test(exId));
   const LEGCAB = /glute_kickback|hip_abduction|leg_curl|leg_extension|fire_hydrant|hip_extension|seated_abduction/.test(exId) && (isCable || isBand);
@@ -147,7 +147,7 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
   const FOOTBAND = /good_morning|squat|curl|shoulder_press|front_raise|lateral_raise|overhead_triceps|deadlift|upright_row|single_arm_press|hammer/.test(exId) && isBand;
   /* machine handles: grips on the levers of selectorised / plate-loaded machines */
   const HDLK = /^(machine_(chest_press|shoulder_press)|plate_loaded_(chest_press|shoulder_press)|single_arm_chest_press_machine|machine_incline_press|plate_loaded_incline_press|machine_decline_press)$/.test(exId) ? 'press' : /^(machine_(row|chest_supported_row|single_arm_row)|plate_loaded_(high|low)_row)$/.test(exId) ? 'row' : /^(reverse_pec_deck|pec_deck|machine_rear_delt_row)$/.test(exId) ? 'pec' : /^(machine_biceps_curl|machine_preacher_curl|machine_bicep_curl_single)$/.test(exId) ? 'curl' : null;
-  const impl = HDLK ? 'hdl' : isSmith ? 'bar' : isCable ? 'cab' : isBand ? 'band' : /landmine|plate_loaded|machine/.test(exId) ? null : (SINGLE_DB.test(exId) || BAGID.test(exId)) ? 'db1' : needs.includes('barbell') ? 'bar' : needs.includes('dumbbells') ? 'db' : needs.includes('kettlebell') ? 'kb' : needs.includes('pullup_bar') ? 'chin' : null;
+  const impl = RING.test(exId) ? 'chin' : HDLK ? 'hdl' : isSmith ? 'bar' : isCable ? 'cab' : isBand ? 'band' : /landmine|plate_loaded|machine/.test(exId) ? null : (SINGLE_DB.test(exId) || BAGID.test(exId)) ? 'db1' : needs.includes('barbell') ? 'bar' : needs.includes('dumbbells') ? 'db' : needs.includes('kettlebell') ? 'kb' : needs.includes('pullup_bar') ? 'chin' : null;
   const underhand = /curl|underhand|chinup|close_grip_pullup|supinated/.test(exId) && !/reverse|drag|hammer/.test(exId) || exId === 'reverse_grip_lat_pulldown', neutralGrip = /hammer|neutral|close_grip_lat|squeeze|hex|tate|farmer|suitcase|deadlift_hammer/.test(exId) || HDLK === 'row';
   const GP = { u: -0.006, v: 0.03, r: 0.016, th: [0.55, 0.7, 0.45] };
   /* cable / band set-up: sample the whole rep once to find which limbs move, then put the anchor beyond the START of the movement so the line is taut against the pull */
@@ -218,8 +218,16 @@ export function makeRetarget(THREE, rig, skinMesh, exId, exMeta) {
         for (const k of [-0.62, -0.57, 0.57, 0.62]) boxes.push(B(mid.clone().addScaledVector(axn, k), [0.036, 0.36, 0.36], q, GREYD, 'cyl'));
         if (isSmith) { for (const sx of [-0.76, 0.76]) boxes.push(B(V(sx, 1.15, st.smithZ === undefined ? (st.smithZ = mid.z) : st.smithZ), [0.07, 2.3, 0.07], new Q(), 0x5a5e66, 'box')); }
       } else {
-        const y = st.barY = st.barY === undefined ? mid.y : st.barY; mid.y = y; boxes.push(B(mid, [1.3, 0.032, 0.032], new Q(), GREYL, 'cyl'));
+        const y = st.barY = st.barY === undefined ? mid.y : st.barY; mid.y = y;
+        if (RING.test(exId)) {
+          const top = 2.4, zr = mid.z;
+          for (const s of ['l', 'r']) { const x = P[s].c.x; boxes.push(B(V(x, y + 0.115, zr), [0.23, 0.23, 0.23], new Q(), 0xd7dae0, 'tor')); boxes.push(B(V(x, (y + 0.23 + top) / 2, zr), [0.03, top - y - 0.23, 0.01], new Q(), 0x8b7355, 'box')); }
+          boxes.push(B(V(mid.x, top, zr), [1.5, 0.04, 0.04], new Q(), GREYL, 'cyl'));
+          for (const sx of [-0.75, 0.75]) boxes.push(B(V(mid.x + sx, top / 2, zr), [0.05, top, 0.05], new Q(), GREYD, 'box'));
+        } else {
+        boxes.push(B(mid, [1.3, 0.032, 0.032], new Q(), GREYL, 'cyl'));
         for (const sx of [-0.65, 0.65]) boxes.push(B(V(mid.x + sx, y / 2, mid.z), [0.05, y, 0.05], new Q(), GREYD, 'box'));
+        }
       }
     } else if (impl === 'cab' || impl === 'band') {
       const { act, anchor } = st.cab, both = act.l && act.r, col = impl === 'band' ? 0xe4e7ec : 0x8a8f98, w = impl === 'band' ? 0.014 : 0.01;

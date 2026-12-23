@@ -378,6 +378,7 @@ export function install(K) {
   rule(/^(side_plank|side_plank_knee|side_plank_hold)$/, 'sidePlank', {}, 'hold', H.side, 'threeq');
   rule(/^side_plank_hip_dip$/, 'sidePlank', { dynamic: true }, 'ecc', T.sidedip, 'threeq');
   rule(/^side_plank_leg_lift$/, 'sidePlank', { legLift: true }, 'con', T.side, 'threeq');
+  rule(/^ring_knee_raise$/, 'hangRaise', {}, 'con', T.hang, 'side');
   rule(/^(hanging_knee_raise|captains_chair_knee_raise)$/, 'hangRaise', {}, 'con', T.hang, 'side');
   rule(/^toes_to_bar$/, 'hangRaise', { straight: true, max: 150 }, 'con', T.hang, 'side');
   rule(/^(hanging_leg_raise|captains_chair_leg_raise|hanging_l_sit)$/, 'hangRaise', { straight: true, max: 88 }, 'con', T.hang, 'side');
