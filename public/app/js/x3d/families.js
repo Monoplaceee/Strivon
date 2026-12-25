@@ -7,6 +7,7 @@ import * as THREE from '../../vendor/three/three.module.min.js';
 import { install as installUpper } from './fam-upper.js';
 import { install as installLower } from './fam-lower.js';
 import { install as installCore } from './fam-core.js';
+import { install as installKf } from './fam-kf.js';
 import { DIM, V, rad, lerp, UP, FWD, ik, newPose, seg, spine, leg, arm, flatFoot, standingLegs, T, ANIMS, PULLDOWN } from './anims.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -799,6 +800,7 @@ rule(/^wall_sit$/, 'wallSit', {}, 'hold', { start: 'Stand with your back against
 rule(/^dead_hang$/, 'deadHang', {}, 'hold', { start: 'Hang from the bar with your arms straight.', top: 'Hold with your shoulders pulled down away from your ears.' }, 'threeq');
 
 const KIT = { FAM, rule, D, TX, armIK, legIK, shoulders, holdTool, palmsFacing, box, mid, clamp, lyingBase, lyingBoxes };
+installKf(KIT);
 installUpper(KIT);
 installLower(KIT);
 installCore(KIT);
@@ -818,7 +820,7 @@ function frameFor(r, fam) {
   return fr;
 }
 /* Returns an animation object for any library exercise that has a movement-family rule, else null. */
-const LOOPS = { march: 1, jack: 1, jump: 1, climber: 1, plankJack: 1, plankTap: 1, flutter: 1, crunchT: 1, rtwist: 1, deadBug: 1, birdDog: 1, hydrant: 1, donkey: 1, vsit: 1, revCrunch: 1 };
+const LOOPS = { march: 1, jack: 1, jump: 1, climber: 1, plankJack: 1, plankTap: 1, flutter: 1, crunchT: 1, rtwist: 1, deadBug: 1, birdDog: 1, hydrant: 1, donkey: 1, vsit: 1, revCrunch: 1, kf: 1 };
 
 /* ---------- additional variants built on the families above ---------- */
 rule(/^(tuck_crunch)$/, 'crunchT', { legsUp: true }, 'con', TX.crunchx, 'side');
@@ -873,7 +875,7 @@ rule(/^machine_neutral_pulldown$/, 'pulldown', { gx: 0.14 }, 'con', TX.pull, 'th
 rule(/^pike_pushup$/, 'pikeV', {}, 'ecc', TX.pushup, 'side');
 rule(/^ring_pushup$/, 'pushupV', { handH: 0.22, noBox: true, hx: 0.22, flare: 0.8 }, 'ecc', TX.pushup, 'side');
 rule(/^flexed_arm_hang$/, 'pullup', { grip: 'pro' }, 'hold', { start: 'Grip the bar with your palms facing away.', con: 'Pull until your chin is above the bar.', top: 'Hold with your chin over the bar and your elbows bent.' }, 'threeq');
-rule(/^eccentric_calf_drop$/, 'calfRaise', {}, 'ecc', TX.calf, 'side');
+rule(/^(eccentric_calf_drop|heel_drop_calf)$/, 'calfRaise', {}, 'ecc', TX.calf, 'side');
 rule(/^wall_tibialis_raise$/, 'calfRaise', { toeUp: true, wall: true }, 'con', { start: 'Lean your back against a wall with your feet a step in front and your legs straight.', con: ['Lift', 'Pull your toes up toward your shins, keeping your heels on the floor.'], top: ['Squeeze', 'Squeeze the front of your shins for a second.'], ecc: ['Lower', 'Lower your toes slowly back to the floor.'] }, 'side');
 rule(/^halfway_hold_pushup$/, 'pushupV', { depth: 0.5 }, 'hold', { start: 'Start in a plank with your hands under your shoulders.', con: 'Lower halfway, until your elbows are at 90 degrees.', top: 'Hold halfway down with your body in a straight line.' }, 'side');
 rule(/^db_single_leg_calf_raise$/, 'calfRaise', { single: true, tool: 'dumbbells' }, 'con', TX.calf, 'side');
