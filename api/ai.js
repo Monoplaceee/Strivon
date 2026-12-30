@@ -6,6 +6,7 @@
 import { allow, send, sameOrigin, bearer, logError, clientIp } from './_lib/http.js';
 import { limit, memLimit } from './_lib/ratelimit.js';
 import { getUser } from './_lib/supa.js';
+import { takeAiUse } from './_lib/entitlements.js';
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_CHARS = 120000, MAX_MSGS = 30, MAX_MSG_CHARS = 100000;   // the biggest real prompt is far smaller; huge ones only cost money
@@ -13,8 +14,8 @@ const SYSTEM = 'You are the assistant inside STRIVON, a fitness, training and nu
   'You are not a doctor: do not diagnose or treat medical conditions, and tell people to see a professional for pain, injury, illness, pregnancy, eating disorders or medication questions. ' +
   'Never help with extreme dieting, dangerous training or performance-enhancing drugs. Follow the output format the request asks for exactly.';
 
-export function models() {
-  const first = (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
+export function models(plan) {
+  const first = ((plan === 'elite' && process.env.GEMINI_MODEL_ELITE) || process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();   // Elite may use a stronger model (optional env var)
   return [...new Set([first, 'gemini-3.6-flash', 'gemini-3.5-flash-lite'])].filter((m) => /^[a-z0-9.\-]{3,60}$/.test(m));
 }
 
@@ -58,6 +59,9 @@ export default async function handler(req, res) {
     const contents = normalize(body);
     if (!contents) return send(res, 400, { error: 'That request was not valid.' });
     const wantJson = body.json === true, stream = body.stream === true && !wantJson;
+    // plan builds (JSON) and assistant/coach messages are counted separately against the monthly allowance of the person's plan
+    const use = await takeAiUse(user.id, wantJson ? 'generate' : 'assist');
+    if (!use.ok) return send(res, use.status, { error: use.error, code: use.code });
     const payload = {
       systemInstruction: { parts: [{ text: SYSTEM }] },
       contents,
@@ -66,7 +70,7 @@ export default async function handler(req, res) {
     const t0 = Date.now(); const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 55000);
     try {
       let up = null;
-      for (const m of models()) {
+      for (const m of models(use.plan)) {
         up = await callGemini(m, key, payload, stream, ctl.signal);
         if (up.status === 400) {                // some models reject a thinking level: retry once without it
           const { thinking_level: _t, ...gc } = payload.generationConfig;
@@ -76,12 +80,13 @@ export default async function handler(req, res) {
       }
       if (!up || !up.ok) {
         const st = up ? up.status : 502;
+        await use.release();
         logError('ai', new Error('upstream ' + st + ' after ' + (Date.now() - t0) + 'ms'));
         return send(res, st === 429 ? 429 : 502, { error: st === 429 ? 'The AI is busy right now. Try again in a minute.' : 'The AI could not answer right now.' });
       }
       if (!stream) {
         const text = textOf(await up.json());
-        if (!text) return send(res, 502, { error: 'The AI returned an empty answer. Try again.' });
+        if (!text) { await use.release(); return send(res, 502, { error: 'The AI returned an empty answer. Try again.' }); }
         return send(res, 200, { text });
       }
       res.statusCode = 200;
@@ -98,6 +103,7 @@ export default async function handler(req, res) {
           try { const d = textOf(JSON.parse(line.slice(5))); if (d) { any = true; res.write(JSON.stringify({ d }) + '\n'); } } catch { /* partial line */ }
         }
       }
+      if (!any) await use.release();
       res.write(JSON.stringify(any ? { done: true } : { error: 'The AI returned an empty answer. Try again.' }) + '\n');
       return res.end();
     } finally { clearTimeout(timer); }

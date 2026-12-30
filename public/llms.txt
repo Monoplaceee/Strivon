@@ -9,6 +9,10 @@ STRIVON is currently in early access, so the app itself is open to invited users
 - [Home page](https://strivon.site/): what STRIVON does, screenshots and how it works
 - [Contact](mailto:contact@strivon.site): questions, support and privacy requests
 
+## Pricing
+
+- [Pricing](https://strivon.site/pricing.html): Starter, Pro and Elite plans, monthly or yearly, with a feature comparison and FAQ
+
 ## Training plans
 
 - [Calisthenics plan](https://strivon.site/plans/calisthenics.html): 4-day bodyweight program overview
@@ -34,6 +38,6 @@ STRIVON is currently in early access, so the app itself is open to invited users
 
 - Name: STRIVON (always written in capital letters)
 - Website: https://strivon.site/
-- Pricing: early access lasts 7 days, then a paid plan is needed to keep an account. Paid pricing has not been announced yet.
+- Pricing: three paid plans and no free tier, in US dollars. Starter $4.99/month or $39.99/year (full app, no AI). Pro $9.99/month or $79.99/year (adds AI workout plans, AI coach and food photo analysis with monthly allowances). Elite $14.99/month or $119.99/year (higher allowances, early access to new features, priority email support). Cancel any time, 14-day money-back guarantee on the first purchase. Early access lasts 7 days.
 - Minimum age: 15
 - Platform: web app that works in any modern browser and can be added to a phone home screen

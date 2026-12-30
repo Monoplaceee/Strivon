@@ -24,6 +24,8 @@
   F.aiErrorText = function (e) {
     var c = e && e.code;
     if (c === 'not_configured') return 'The AI is not switched on for this app yet.';
+    if (c === 'plan_required') return 'AI features are part of the Pro and Elite plans. See Pricing on the website to upgrade. Your own workouts and tracking work as always.';
+    if (c === 'quota') return 'You have used this month\u2019s AI allowance. It resets on the 1st, or you can move up a plan from your Account page.';
         if (c === 'rate_limited') return 'You have used a lot of AI for now. Try again a bit later.';
     if (c === 'session_expired') return 'Your session expired. Sign in again and retry.';
     if (c === 'cancelled') return 'Stopped.';

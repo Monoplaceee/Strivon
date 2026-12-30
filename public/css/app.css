@@ -126,3 +126,15 @@ main.hero .w-card h2 { margin-bottom: .3em; }
 main.hero > *, main.narrow > * { animation: riseIn .55s cubic-bezier(.2,.7,.2,1) both; }
 main.hero > :nth-child(2), main.narrow > :nth-child(2) { animation-delay: .08s; } main.hero > :nth-child(3) { animation-delay: .16s; } main.hero > :nth-child(4) { animation-delay: .24s; }
 footer.site { background: transparent; }
+
+/* account: subscription usage */
+.usage { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+.usage label { grid-column: 1; margin: 0; }
+.usage span { grid-column: 2; color: var(--muted); font-size: .9rem; }
+.usage progress { grid-column: 1 / -1; width: 100%; height: 8px; border: 0; border-radius: 8px; overflow: hidden; background: var(--bg); accent-color: #fff; }
+.usage progress::-webkit-progress-bar { background: var(--bg); border-radius: 8px; }
+.usage progress::-webkit-progress-value { background: var(--accent); border-radius: 8px; }
+.usage progress::-moz-progress-bar { background: var(--accent); border-radius: 8px; }
+select { width: 100%; min-height: 46px; padding: 10px 12px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(242 242 242 / .15); }
+[hidden] { display: none !important; }

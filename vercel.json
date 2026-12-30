@@ -265,6 +265,10 @@
     {
       "source": "/api/waitlist",
       "destination": "/api/unsubscribe?wl=1"
+    },
+    {
+      "source": "/api/billing",
+      "destination": "/api/unsubscribe?bill=1"
     }
   ]
 }

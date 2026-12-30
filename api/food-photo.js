@@ -9,6 +9,7 @@ import { allow, send, sameOrigin, bearer, logError, clientIp } from './_lib/http
 import { limit, memLimit } from './_lib/ratelimit.js';
 import { getUser, rpcService, restService } from './_lib/supa.js';
 import { models } from './ai.js';
+import { takeAiUse } from './_lib/entitlements.js';
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_REQUEST = 10 * 1024 * 1024;   // hard ceiling: nothing bigger than 10 MB is read at all
@@ -92,6 +93,8 @@ export default async function handler(req, res) {
     const buf = Buffer.from(b64, 'base64'), mime = sniff(buf);
     if (!mime || buf.length > MAX_BYTES) return send(res, 400, { error: 'Use a JPEG, PNG or WebP photo under 1.4 MB.' });
 
+    const use = await takeAiUse(user.id, 'photo');           // plan + monthly allowance (only enforced once BILLING_ENFORCE=1)
+    if (!use.ok) return send(res, use.status, { error: use.error, code: use.code });
     const payload = {
       systemInstruction: { parts: [{ text: PROMPT }] },
       contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data: b64 } }, { text: 'Analyse this photo.' }] }],
@@ -106,7 +109,7 @@ export default async function handler(req, res) {
         if (up.status !== 404) break;
       }
     } finally { clearTimeout(timer); }
-    if (!up || !up.ok) { logError('food-photo', new Error('upstream ' + (up ? up.status : 'none'))); return send(res, up && up.status === 429 ? 429 : 502, { error: up && up.status === 429 ? 'The AI is busy right now. Try again in a minute.' : 'The photo could not be analysed right now.' }); }
+    if (!up || !up.ok) { await use.release(); logError('food-photo', new Error('upstream ' + (up ? up.status : 'none'))); return send(res, up && up.status === 429 ? 429 : 502, { error: up && up.status === 429 ? 'The AI is busy right now. Try again in a minute.' : 'The photo could not be analysed right now.' }); }
     const out = await up.json();
     const cand = out && out.candidates && out.candidates[0];
     // Google's own safety filter refused the picture: treat it like an inappropriate photo.
@@ -116,10 +119,10 @@ export default async function handler(req, res) {
     }
     const text = ((cand && cand.content && cand.content.parts) || []).map((p) => (p && p.text) || '').join('');
     let j = null; try { j = JSON.parse(text); } catch { j = null; }
-    if (!j || typeof j !== 'object') return send(res, 502, { error: 'The AI did not give a clear answer. Try again.' });
+    if (!j || typeof j !== 'object') { await use.release(); return send(res, 502, { error: 'The AI did not give a clear answer. Try again.' }); }
 
     const verdict = ['food', 'unclear', 'not_food', 'inappropriate'].includes(j.verdict) ? j.verdict : 'unclear';
-    if (verdict === 'unclear') return send(res, 422, { error: 'Could not tell what is in the photo. Try again in good light, with the whole plate in view.', reason: 'unclear', reported: false });
+    if (verdict === 'unclear') { await use.release(); return send(res, 422, { error: 'Could not tell what is in the photo. Try again in good light, with the whole plate in view.', reason: 'unclear', reported: false }); }
     if (verdict === 'not_food' || verdict === 'inappropriate') {
       const rep = await report(user.id, verdict, j.reason);
       return send(res, 422, { error: verdict === 'not_food' ? 'That does not look like food, so it was not scanned. Photos that are not food are reported to the admin.' : 'This photo is not allowed. It was flagged and sent to the admin for review.', reason: verdict, reported: rep });
