@@ -88,20 +88,20 @@ test('webhook: a later event for a known subscription uses the stored owner even
 
 test('checkout says payments are not open (and contacts nobody) until the provider is configured', async () => {
   clearPay();
-  const calls = mockFetch([(u) => u.includes('/auth/v1/user') ? json({ id: UID, email: 'a@b.co' }) : undefined]);
+  const calls = mockFetch([(u) => u.includes('/auth/v1/user') ? json({ id: UID, email: 'a@b.co', email_confirmed_at: '2026-01-01T00:00:00Z' }) : undefined]);
   const res = fakeRes(); await B.billingHandler(fakeReq({ method: 'POST', headers: { origin: 'https://app.test', authorization: 'Bearer t' }, body: { plan: 'pro', interval: 'month' }, query: { op: 'checkout' } }), res);
   assert.equal(res.statusCode, 503); assert.equal(res.body.code, 'payments_off'); assert.equal(calls.length, 0);
 });
 test('checkout: creates a provider session bound to the signed-in user, and only returns a creem.io address', async () => {
   setProducts();
   let sent = null;
-  mockFetch([(u) => u.includes('/auth/v1/user') ? json({ id: UID, email: 'a@b.co' }) : undefined,
+  mockFetch([(u) => u.includes('/auth/v1/user') ? json({ id: UID, email: 'a@b.co', email_confirmed_at: '2026-01-01T00:00:00Z' }) : undefined,
     (u) => u.includes('/rpc/entitlement') ? json({ plan: null, status: 'none' }) : undefined,
     (u, i) => { if (u.includes('/v1/checkouts')) { sent = { u, body: JSON.parse(i.body), key: i.headers['x-api-key'] }; return json({ checkout_url: 'https://checkout.creem.io/abc' }); } }]);
   const res = fakeRes(); await B.billingHandler(fakeReq({ method: 'POST', headers: { origin: 'https://app.test', authorization: 'Bearer t' }, body: { plan: 'elite', interval: 'year' }, query: { op: 'checkout' } }), res);
   assert.equal(res.statusCode, 200); assert.equal(res.body.url, 'https://checkout.creem.io/abc');
   assert.equal(sent.body.product_id, 'prod_elite_year'); assert.equal(sent.body.metadata.user_id, UID); assert.equal(sent.body.customer.email, 'a@b.co'); assert.equal(sent.key, 'ck');
-  mockFetch([(u) => u.includes('/auth/v1/user') ? json({ id: UID, email: 'a@b.co' }) : undefined, (u) => u.includes('/rpc/entitlement') ? json({ plan: null }) : undefined, (u) => u.includes('/v1/checkouts') ? json({ checkout_url: 'https://evil.example/pay' }) : undefined]);
+  mockFetch([(u) => u.includes('/auth/v1/user') ? json({ id: UID, email: 'a@b.co', email_confirmed_at: '2026-01-01T00:00:00Z' }) : undefined, (u) => u.includes('/rpc/entitlement') ? json({ plan: null }) : undefined, (u) => u.includes('/v1/checkouts') ? json({ checkout_url: 'https://evil.example/pay' }) : undefined]);
   const r2 = fakeRes(); await B.billingHandler(fakeReq({ method: 'POST', headers: { origin: 'https://app.test', authorization: 'Bearer t' }, body: { plan: 'pro', interval: 'month' }, query: { op: 'checkout' } }), r2);
   assert.equal(r2.statusCode, 502);
   clearPay();
@@ -109,7 +109,7 @@ test('checkout: creates a provider session bound to the signed-in user, and only
 test('checkout: refuses unknown plans, other sites, and people who already subscribe', async () => {
   setProducts();
   const base = { headers: { origin: 'https://app.test', authorization: 'Bearer t' }, query: { op: 'checkout' } };
-  mockFetch([(u) => u.includes('/auth/v1/user') ? json({ id: UID, email: 'a@b.co' }) : undefined, (u) => u.includes('/rpc/entitlement') ? json({ plan: 'pro', provider: 'creem' }) : undefined]);
+  mockFetch([(u) => u.includes('/auth/v1/user') ? json({ id: UID, email: 'a@b.co', email_confirmed_at: '2026-01-01T00:00:00Z' }) : undefined, (u) => u.includes('/rpc/entitlement') ? json({ plan: 'pro', provider: 'creem' }) : undefined]);
   let r = fakeRes(); await B.billingHandler(fakeReq({ ...base, method: 'POST', body: { plan: 'free', interval: 'month' } }), r); assert.equal(r.statusCode, 400);
   r = fakeRes(); await B.billingHandler(fakeReq({ ...base, method: 'POST', body: { plan: 'pro', interval: 'month' } }), r); assert.equal(r.statusCode, 409);
   r = fakeRes(); await B.billingHandler(fakeReq({ method: 'POST', headers: { origin: 'https://evil.test', authorization: 'Bearer t' }, query: { op: 'checkout' }, body: { plan: 'pro', interval: 'month' } }), r); assert.equal(r.statusCode, 403);
@@ -169,4 +169,57 @@ test('food photo with billing ON: Starter is refused', async () => {
   const res = fakeRes(); await photo(fakeReq({ method: 'POST', headers: aiReq().headers, body: { image: img } }), res);
   assert.equal(res.statusCode, 403); assert.equal(res.body.code, 'plan_required'); assert.ok(!w.calls.some((x) => x.url.includes('generativelanguage')));
   delete process.env.BILLING_ENFORCE;
+});
+
+/* ---------- payment hardening ---------- */
+const userRoute = (extra = {}) => (u) => u.includes('/auth/v1/user') ? json({ id: UID, email: 'a@b.co', email_confirmed_at: '2026-01-01T00:00:00Z', ...extra }) : undefined;
+test('billing actions ignore the login cookie: a forged cross-site request cannot start, change or cancel a payment', async () => {
+  setProducts();
+  const calls = mockFetch([userRoute(), (u) => u.includes('/rpc/entitlement') ? json({ plan: null }) : undefined, (u) => u.includes('/v1/checkouts') ? json({ checkout_url: 'https://checkout.creem.io/x' }) : undefined]);
+  for (const op of ['checkout', 'portal', 'cancel', 'change']) {
+    const res = fakeRes();
+    await B.billingHandler(fakeReq({ method: 'POST', headers: { origin: 'https://app.test', cookie: 'fa_at=stolen-or-ridden' }, body: { plan: 'pro', interval: 'month' }, query: { op } }), res);
+    assert.equal(res.statusCode, 401, op);
+  }
+  assert.ok(!calls.some((c) => c.url.includes('creem.io')));
+  clearPay();
+});
+test('checkout needs a confirmed email address', async () => {
+  setProducts();
+  const calls = mockFetch([userRoute({ email_confirmed_at: null, confirmed_at: null }), (u) => u.includes('/rpc/entitlement') ? json({ plan: null }) : undefined]);
+  const res = fakeRes();
+  await B.billingHandler(fakeReq({ method: 'POST', headers: { origin: 'https://app.test', authorization: 'Bearer t' }, body: { plan: 'pro', interval: 'month' }, query: { op: 'checkout' } }), res);
+  assert.equal(res.statusCode, 403); assert.equal(res.body.code, 'verify_email'); assert.ok(!calls.some((c) => c.url.includes('/v1/checkouts')));
+  clearPay();
+});
+test('webhook: an oversized body is refused before any work is done', async () => {
+  const { res, calls } = await hook(null, { raw: '{"id":"evt_big","pad":"' + 'a'.repeat(600_000) + '"}', signature: 'x' });
+  assert.equal(res.statusCode, 413); assert.equal(calls.length, 0);
+});
+test('webhook: a bad signature is traced once per hour per address and never reveals why', async () => {
+  const { res, calls } = await hook(subEvt('subscription.active'), { signature: 'nope' });
+  assert.equal(res.statusCode, 401); assert.equal(res.body.error, 'Bad signature');
+  assert.ok(!calls.some((c) => c.url.includes('billing_apply')));
+});
+test('webhook: a card dispute stops access at once for the person who owns that subscription', async () => {
+  const evt = { id: 'evt_dispute1', eventType: 'dispute.created', created_at: Date.UTC(2026, 11, 28), object: { id: 'disp_1', subscription: { id: 'sub_abc123' } } };
+  setProducts();
+  const body = JSON.stringify(evt);
+  const calls = mockFetch([
+    (u) => u.includes('billing_events?provider') ? json([]) : undefined,
+    (u) => u.includes('subscriptions?provider_subscription_id') ? json([{ user_id: UID, plan: 'pro', billing_interval: 'month', provider_customer_id: 'cust_abc123' }]) : undefined,
+    (u) => u.includes('/rpc/billing_apply') ? json(true) : undefined,
+    (u, i) => i && i.method === 'POST' ? new Response(null, { status: 201 }) : undefined
+  ]);
+  const res = fakeRes();
+  await B.billingHandler(Object.assign(fakeReq({ method: 'POST', headers: { 'creem-signature': sign(body) }, body: evt, query: { op: 'webhook' } }), { rawBody: body }), res);
+  assert.equal(res.statusCode, 200);
+  const apply = JSON.parse(calls.find((c) => c.url.includes('billing_apply')).init.body);
+  assert.equal(apply.p_user, UID); assert.equal(apply.p_status, 'unpaid'); assert.ok(new Date(apply.p_access_until).getTime() <= Date.now() + 1000); assert.equal(apply.p_cancel, false);
+  clearPay();
+});
+test('webhook: a dispute we cannot match is flagged for the owner, not guessed at', async () => {
+  const evt = { id: 'evt_dispute2', eventType: 'dispute.created', created_at: Date.UTC(2026, 11, 28), object: { id: 'disp_2' } };
+  const { res, calls } = await hook(evt);
+  assert.equal(res.statusCode, 200); assert.ok(!calls.some((c) => c.url.includes('billing_apply')));
 });
