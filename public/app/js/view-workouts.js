@@ -21,6 +21,18 @@
     });
   }
 
+  /* The 4-week block: what this week asks for, so every session has a clear aim. */
+  var BLOCK_TITLE = ['Build the base', 'Progress it', 'Push harder', 'Deload and recover'];
+  function blockCard(prog) {
+    var b = F.blockWeek(), steps = prog.progression || [], i = b.week - 1;
+    return h('div', { class: 'card stack chx-block' },
+      h('div', { class: 'row between center' }, h('p', { class: 'eyebrow' }, 'This week · ' + b.week + ' of 4'), b.deload ? h('span', { class: 'pill' }, 'Deload') : null),
+      h('div', { class: 'chx-segs', 'aria-hidden': 'true' }, [0, 1, 2, 3].map(function (n) { return h('i', { class: n < i ? 'on' : n === i ? 'cur' : '' }); })),
+      h('h3', null, BLOCK_TITLE[i]),
+      steps[i] ? h('p', { class: 'muted' }, steps[i].replace(/^Week \d:\s*/, '')) : null,
+      h('p', { class: 'muted small' }, b.deload ? 'Keep the weights, do fewer sets. Recovery is when the last three weeks turn into strength.' : 'Write down your weight and reps every set. What you beat next time is what drives results.'));
+  }
+
   /* ---------- plan overview ---------- */
   F.views.workouts = function () {
     if (F.fixPlanEquipment) F.fixPlanEquipment();
@@ -61,6 +73,7 @@
         h('button', { class: 'btn small ghost', onclick: function () { F.go('settings', { open: 'schedule' }); } }, 'Days & time'),
         h('button', { class: 'btn small ghost', onclick: function () { F.go('settings', { open: 'equipment' }); } }, 'Equipment'),
         h('button', { class: 'btn small ghost', onclick: function () { F.go('library'); } }, F.icon('search', 16), 'Library'))));
+    root.appendChild(blockCard(prog));
     root.appendChild(F.volumeCard('plan'));
     root.appendChild(h('div', { class: 'stack' }, prog.workouts.map(function (w, i) {
       var sets = w.exercises.reduce(function (t, e) { return t + e.sets; }, 0);

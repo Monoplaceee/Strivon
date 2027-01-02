@@ -1,0 +1,161 @@
+/* Challenges: hub, program page and the guided runner. Uses the app's own colour tokens so it follows the dark and light themes. */
+.chx .sec-head { margin-top: 6px; }
+
+/* ---- hub hero ---- */
+.chx-hero { position: relative; overflow: hidden; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--edge);
+  background: radial-gradient(120% 90% at 100% 0%, rgb(var(--accent-rgb) / 0.10), transparent 55%), linear-gradient(165deg, var(--raised), var(--surface)); box-shadow: var(--shadow-1); }
+.chx-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.chx-hero h2 { margin: 2px 0 0; font-size: 1.4rem; line-height: 1.15; }
+.chx-hero p { margin: 0; }
+.chx-streak { flex: none; min-width: 66px; padding: 10px 12px 9px; border-radius: 18px; text-align: center; border: 1px solid var(--edge); background: var(--bg-2); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.chx-streak svg { color: var(--fg); }
+.chx-streak b { font: 750 26px/1 var(--font-display); letter-spacing: -0.03em; }
+.chx-streak span { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.chx-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.chx-d { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 600 11px/1 var(--font-body); color: var(--muted); }
+.chx-d i { width: 100%; max-width: 38px; aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed var(--line); display: grid; place-items: center; font-style: normal; transition: background 0.3s, border-color 0.3s; }
+.chx-d.future i { opacity: 0.5; }
+.chx-d.today i { border-style: solid; border-color: var(--fg); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.14); }
+.chx-d.done i { background: var(--fg); border: 1.5px solid var(--fg); color: var(--bg); }
+.chx-d.today span { color: var(--fg); }
+.chx-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.chx-stats > div { background: var(--bg-2); border: 1px solid var(--edge); border-radius: 14px; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; gap: 3px; }
+.chx-stats b { font: 750 20px/1 var(--font-display); letter-spacing: -0.02em; }
+.chx-stats span { font-size: 11px; color: var(--muted); }
+.chx-cta { width: 100%; min-height: 52px; font-size: 1rem; }
+
+/* ---- continue rows ---- */
+.chx-row { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; cursor: pointer; font: inherit; color: var(--fg); transition: transform 0.2s var(--ease), border-color 0.2s; }
+.chx-row:hover { border-color: rgb(var(--accent-rgb) / 0.35); }
+.chx-row:active { transform: scale(0.985); }
+.chx-row > svg:last-child { color: var(--muted-2); flex: none; }
+.chx-row h3 { margin: 0; font-size: 1rem; }
+.chx-row p { margin: 0; }
+.chx-ring .ring { width: 58px; height: 58px; }
+.chx-ring .ring-text { font-size: 19px; }
+.chx-next { font-size: 0.85rem; font-weight: 600; color: var(--fg); }
+
+/* ---- featured program ---- */
+.chx-feat { position: relative; overflow: hidden; border-radius: 22px; padding: 20px; background: var(--fg); color: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+.chx-feat h2, .chx-feat p { color: var(--bg); margin: 0; }
+.chx-feat h2 { font-size: 1.7rem; letter-spacing: -0.035em; max-width: 70%; }
+.chx-feat-art { position: absolute; right: -14px; top: 6px; width: 52%; height: 150px; opacity: 0.16; pointer-events: none; }
+.chx-feat-art .ch-art { padding: 0; }
+.chx-feat-art .ch-art .demo { filter: brightness(0); opacity: 1; max-width: 190px; }
+:root[data-theme="light"] .chx-feat-art .ch-art .demo { filter: brightness(0) invert(1); }
+.chx-kick { align-self: flex-start; font: 700 11px/1 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: var(--bg); color: var(--fg); }
+.chx-why { font-weight: 550; opacity: 0.8; max-width: 72%; }
+.chx-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.chx-facts > div { border: 1px solid rgb(128 128 128 / 0.35); border-radius: 14px; padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; text-align: center; }
+.chx-facts b { font: 750 18px/1.1 var(--font-display); letter-spacing: -0.02em; }
+.chx-facts span { font-size: 11px; opacity: 0.7; }
+.chx-lvl { font-size: 0.82rem; opacity: 0.75; }
+.chx-feat-btn { background: var(--bg); color: var(--fg); border-color: var(--bg); min-height: 50px; font-weight: 700; width: 100%; }
+.chx-feat-btn:hover { filter: none; }
+
+/* ---- program list ---- */
+.chx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.chx-prog { display: flex; gap: 14px; align-items: center; text-align: left; padding: 12px; border: 1px solid var(--edge); border-radius: 18px; background: var(--surface); color: var(--fg); cursor: pointer; font: inherit; transition: transform 0.2s var(--ease), border-color 0.2s; }
+.chx-prog:hover { border-color: rgb(var(--accent-rgb) / 0.35); transform: translateY(-2px); }
+.chx-prog:active { transform: scale(0.985); }
+.chx-pcover { width: 92px; height: 92px; flex: none; border-radius: 16px; background: linear-gradient(160deg, var(--raised), var(--bg-2)); border: 1px solid var(--edge); display: grid; place-items: center; overflow: hidden; }
+.chx-pcover .ch-art { padding: 6px; height: 100%; }
+.chx-pcover .ch-art .demo { max-width: 78px; max-height: 78px; filter: none; opacity: 0.95; color: var(--fg); }
+.chx-pcover .ch-art .demo svg { height: 100%; width: auto; max-height: 78px; }
+.chx-pbody { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.chx-ptitle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chx-ptitle h3 { margin: 0; font-size: 1.02rem; }
+.chx-pbody p { margin: 0; }
+.chx-badge { font: 700 10px/1 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 7px; border-radius: 999px; background: var(--fg); color: var(--bg); }
+
+/* ---- how results happen ---- */
+.chx-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.chx-how-i { border: 1px solid var(--edge); background: var(--surface); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.chx-how-i p { margin: 0; }
+.chx-how-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--raised); border: 1px solid var(--edge); color: var(--fg); flex: none; }
+
+/* ---- program page ---- */
+.ch-cover.big.chx-cover { height: 230px; border-radius: 22px; }
+.ch-cover.big .ch-art { padding: 16px 10px 40px; }
+.ch-art .demo { max-height: 100%; }
+.ch-art .demo svg { height: 100%; width: auto; max-height: 150px; }
+.ch-cover.big .ch-art .demo svg { max-height: 170px; }
+.ch-cover.big .ch-art .demo { max-width: 260px; }
+.chx-today { border-color: rgb(var(--accent-rgb) / 0.3); }
+.chx-today h2 { font-size: 1.5rem; }
+.chx-weekcard p { margin: 0; }
+.chx-sup { display: flex; align-items: center; gap: 12px; padding: 10px 2px; background: none; border: 0; border-top: 1px solid var(--edge); color: var(--fg); font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.chx-sup > svg:last-child { color: var(--muted-2); flex: none; }
+.chx-sup b { font-size: 0.95rem; }
+.chx-result { border-radius: 22px; padding: 20px; border: 1px solid var(--edge); display: flex; flex-direction: column; gap: 14px; background: radial-gradient(120% 80% at 100% 0%, rgb(var(--accent-rgb) / 0.12), transparent 60%), var(--surface); }
+.chx-result h2, .chx-result p { margin: 0; }
+.chx-result h2 { font-size: 1.7rem; letter-spacing: -0.035em; }
+.chx-bars { display: flex; align-items: flex-end; justify-content: space-around; gap: 16px; padding: 6px 10px 0; min-height: 140px; }
+.chx-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; flex: 1; }
+.chx-bar b { font: 750 20px/1 var(--font-display); }
+.chx-bar i { width: 100%; max-width: 64px; border-radius: 10px 10px 4px 4px; background: var(--fg); display: block; }
+.chx-bar:first-child i { background: var(--line); }
+.chx-bar span { font-size: 11px; color: var(--muted); }
+
+/* ---- runner ---- */
+.chx-runcard { align-items: stretch; gap: 10px; padding: 16px; text-align: center; }
+.chx-segs { display: flex; gap: 3px; }
+.chx-segs i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); min-width: 3px; }
+.chx-segs i.on { background: var(--fg); }
+.chx-segs i.cur { background: rgb(var(--accent-rgb) / 0.55); }
+.chx-segs i.soft.on { opacity: 0.55; }
+.chx-chip { display: inline-block; font: 700 11px/1 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; padding: 7px 11px; border-radius: 999px; background: var(--raised); border: 1px solid var(--edge); }
+.chx-k-rest .chx-chip, .chx-k-prep .chx-chip { background: transparent; color: var(--muted); }
+.chx-k-work .chx-chip { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chx-count { font-variant-numeric: tabular-nums; }
+.chx-stage { min-height: 150px; display: grid; place-items: center; }
+.chx-stage .demo { max-width: 240px; margin: 0 auto; }
+.chx-stage .demo svg { max-height: 190px; }
+.chx-nodemo { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: var(--raised); border: 1px solid var(--edge); color: var(--muted); }
+.chx-ringwrap { position: relative; width: 176px; height: 176px; margin: 2px auto; }
+.chx-ringsvg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.chx-rbg { stroke: var(--line); stroke-width: 7; }
+.chx-rfg { stroke: var(--fg); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.chx-k-rest .chx-rfg, .chx-k-cool .chx-rfg { stroke: var(--muted); }
+.chx-time { position: absolute; inset: 0; display: grid; place-items: center; font: 750 44px/1 var(--font-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.chx-name { margin: 2px 0 0; font-size: 1.5rem; }
+.chx-cue { margin: 0; color: var(--muted); min-height: 2.6em; }
+.chx-nx { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--fg); min-height: 1.2em; }
+.chx-ctrl .btn { flex: 1; min-height: 50px; }
+.chx-toggle { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--edge); background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; }
+.chx-toggle p, .chx-toggle b { margin: 0; }
+.chx-tgl { width: 42px; height: 26px; border-radius: 999px; background: var(--line); position: relative; flex: none; transition: background 0.2s; }
+.chx-tgl i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); transition: transform 0.2s var(--ease); }
+.chx-toggle.on .chx-tgl { background: var(--fg); }
+.chx-toggle.on .chx-tgl i { transform: translateX(16px); }
+
+/* ---- day done ---- */
+.chx-done { gap: 14px; }
+.chx-done h2, .chx-done p { margin: 0; }
+.chx-check { width: 72px; height: 72px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; margin: 4px auto 0; animation: chxPop 0.5s var(--ease) both; }
+.chx-check svg { width: 34px; height: 34px; }
+@keyframes chxPop { from { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } to { transform: scale(1); } }
+.chx-medal { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--fg); font: 700 0.85rem/1 var(--font-body); }
+.chx-tmr { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--raised); border: 1px solid var(--edge); }
+.chx-tmr b { font-size: 1rem; }
+.chx-done .btn.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chx-done .btn:disabled:not(.on) { opacity: 0.4; }
+
+@media (prefers-reduced-motion: reduce) { .chx-check { animation: none; } .chx-rfg { transition: none; } }
+.ch-cover.big.chx-cover.compact { height: 170px; }
+.ch-cover.big.compact .ch-art { padding: 12px 10px 30px; }
+.ch-cover.big.compact .ch-art .demo svg { max-height: 120px; }
+.chx-about > summary { cursor: pointer; font-weight: 650; }
+.chx-about .stack { margin-top: 12px; }
+
+/* ---- workouts: this week's block ---- */
+.chx-block h3, .chx-block p { margin: 0; }
+.chx-block .chx-segs i { height: 5px; }
+
+/* realistic 3D figure in the workout */
+.chx-3d { position: relative; height: clamp(200px, 32vh, 290px); border-radius: var(--radius); overflow: hidden; background: #0a0a0a; border: 1px solid var(--edge); }
+.chx-3d[hidden] { display: none; }
+.chx-3d-fr { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.chx-3d.live .chx-3d-fr { opacity: 1; }
+.chx-3d-boot { position: absolute; inset: 0; display: flex; gap: 8px; align-items: center; justify-content: center; color: #9a9a9a; font-size: 13px; }
+.chx-3d.live .chx-3d-boot { display: none; }

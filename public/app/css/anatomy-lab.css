@@ -59,3 +59,7 @@ button, input { font: inherit; color: var(--tx); }
 .embed .anim h2, .embed .anim > p.fine:not(.cue), .embed .anim .closebtn { display: none; }
 .embed .anim .cue { margin: 0; }
 .embed .row.small:last-child { display: none; }
+
+/* clean embed (challenge workout): just the moving figure, no controls */
+.embed.clean.lab { grid-template-rows: 1fr; }
+.embed.clean .panel { display: none; }

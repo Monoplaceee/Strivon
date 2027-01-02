@@ -385,44 +385,71 @@
     var l2 = P.f2 ? ik(hip, P.f2, THI, SHN, -1) : null;
     return { hip: hip, sh: sh, head: head, arm: a, leg: l1, leg2: l2 };
   }
+  /* ---- mannequin renderer: filled, tapered body instead of line sticks ---- */
+  var OUT = 'var(--bg)';
+  function limb(g, a, b, w1, w2, fill, op) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L;
+    var r1 = w1 / 2, r2 = w2 / 2, o = op || 1;
+    el('circle', { cx: a[0], cy: a[1], r: r1, fill: fill, stroke: OUT, 'stroke-width': 0.5, opacity: o }, g);
+    el('circle', { cx: b[0], cy: b[1], r: r2, fill: fill, stroke: OUT, 'stroke-width': 0.5, opacity: o }, g);
+    var pts = [[a[0] + nx * r1, a[1] + ny * r1], [b[0] + nx * r2, b[1] + ny * r2], [b[0] - nx * r2, b[1] - ny * r2], [a[0] - nx * r1, a[1] - ny * r1]].map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' ');
+    el('polygon', { points: pts, fill: fill, opacity: o }, g);
+  }
+  function shadow(g, x, w) { el('ellipse', { cx: x, cy: GROUND + 2, rx: w, ry: 1.7, fill: 'var(--line)', opacity: 0.7 }, g); }
+  function head(g, c, ang) {
+    el('circle', { cx: c[0], cy: c[1], r: 6, fill: 'var(--fg)', stroke: OUT, 'stroke-width': 0.6 }, g);
+  }
   function drawSide(g, P, props) {
-    var q = pose(P), C = 'var(--fg)', A = 'var(--accent)';
-    function seg(a, b, col, w) { el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }, g); }
+    var q = pose(P), C = 'var(--fg)', A = 'var(--accent)', F2 = 'var(--muted)';
     if (props) {
       if (props.box) { var b = props.box; el('rect', { x: b[0] - b[2] / 2 - 4, y: b[1], width: b[2] + 8, height: GROUND - b[1], rx: 2, fill: 'var(--raised)', stroke: 'var(--line)' }, g); }
       if (props.wall) el('rect', { x: props.wall - 6, y: 20, width: 6, height: 70, fill: 'var(--raised)', stroke: 'var(--line)' }, g);
     }
-    if (q.leg2) { seg(q.hip, q.leg2.j, 'var(--muted)', 3.2); seg(q.leg2.j, q.leg2.end, 'var(--muted)', 3.2); }
-    seg(q.hip, q.leg.j, C, 3.6); seg(q.leg.j, q.leg.end, C, 3.6);
-    var toe = [q.leg.end[0] + 6, Math.min(GROUND, q.leg.end[1] + 5)];
-    seg(q.leg.end, toe, C, 3.2);
-    seg(q.hip, q.sh, A, 4.4);
-    seg(q.sh, q.arm.j, C, 3.2); seg(q.arm.j, q.arm.end, C, 3.2);
-    el('circle', { cx: q.head[0], cy: q.head[1], r: 5.4, fill: 'none', stroke: C, 'stroke-width': 3 }, g);
-    if (P.db) { el('line', { x1: q.arm.end[0] - 4, y1: q.arm.end[1], x2: q.arm.end[0] + 4, y2: q.arm.end[1], stroke: A, 'stroke-width': 3.4, 'stroke-linecap': 'round' }, g); }
+    shadow(g, (q.hip[0] + q.leg.end[0]) / 2, 24);
+    if (q.leg2) { limb(g, q.hip, q.leg2.j, 7.4, 5.6, F2); limb(g, q.leg2.j, q.leg2.end, 5.6, 4, F2); limb(g, q.leg2.end, [q.leg2.end[0] + 6, Math.min(GROUND, q.leg2.end[1] + 4)], 3.6, 2.6, F2); }
+    // far arm behind the torso
+    limb(g, q.sh, q.arm.j, 4.6, 3.8, F2, 0.85); limb(g, q.arm.j, q.arm.end, 3.8, 3, F2, 0.85);
+    limb(g, q.hip, q.leg.j, 8, 6, C); limb(g, q.leg.j, q.leg.end, 6, 4.2, C);
+    limb(g, q.leg.end, [q.leg.end[0] + 6.5, Math.min(GROUND, q.leg.end[1] + 4.5)], 3.8, 2.8, C);
+    limb(g, q.hip, q.sh, 9.5, 11.5, A);                           // torso: waist to chest
+    limb(g, q.sh, q.head, 3.6, 3.6, C);                            // neck
+    head(g, q.head);
+    limb(g, q.sh, q.arm.j, 5, 4, C); limb(g, q.arm.j, q.arm.end, 4, 3.2, C);
+    el('circle', { cx: q.arm.end[0], cy: q.arm.end[1], r: 2.3, fill: C, stroke: OUT, 'stroke-width': 0.5 }, g);
+    if (P.db) { el('line', { x1: q.arm.end[0] - 4.5, y1: q.arm.end[1], x2: q.arm.end[0] + 4.5, y2: q.arm.end[1], stroke: A, 'stroke-width': 3.6, 'stroke-linecap': 'round' }, g); el('line', { x1: q.arm.end[0] - 4.5, y1: q.arm.end[1], x2: q.arm.end[0] + 4.5, y2: q.arm.end[1], stroke: OUT, 'stroke-width': 0.6, 'stroke-linecap': 'round', opacity: 0.5 }, g); }
     if (P.tow) { el('line', { x1: q.arm.end[0], y1: q.arm.end[1], x2: q.leg.end[0], y2: GROUND - 1, stroke: A, 'stroke-width': 1.4, 'stroke-dasharray': '2 2' }, g); }
   }
   function drawFront(g, P, props) {
     var C = 'var(--fg)', A = 'var(--accent)', cx = 50 + (P.shift || 0) * 0, air = P.air || 0;
     var hy = P.hy - air, fy = GROUND - air;
     var sh = [cx, hy - TOR];
-    function seg(a, b, col, w) { el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }, g); }
     var fxL = cx - P.fx - (P.shift ? P.shift * 6 : 0), fxR = cx + P.fx + (P.shift ? P.shift * 6 : 0);
     if (P.shift === 1) { fxL = cx - P.fx - 6; fxR = cx + P.fx + 6; }
+    shadow(g, cx, 16 + Math.abs(P.fx) * 0.6);
+    var legs = [], arms = [];
     [[-1, fxL], [1, fxR]].forEach(function (s) {
       var hipP = [cx + s[0] * 4, hy], foot = [s[1], fy];
       var straight = P.shift && ((P.shift > 0 && s[0] < 0) || (P.shift < 0 && s[0] > 0));
       var l = ik(hipP, foot, THI, SHN, s[0] * 1 * (straight ? 0.001 : 1));
-      seg(hipP, l.j, C, 3.6); seg(l.j, l.end, C, 3.6); seg([l.end[0], l.end[1]], [l.end[0] + s[0] * 5, Math.min(GROUND, l.end[1] + 3)], C, 3);
-      var sP = [cx + s[0] * 5, sh[1] + 2], ang = (P.ang || 0) * Math.PI / 180;
+      legs.push([hipP, l, s[0]]);
+      var sP = [cx + s[0] * 5.5, sh[1] + 2], ang = (P.ang || 0) * Math.PI / 180;
       var el1 = [sP[0] + s[0] * Math.sin(ang * 0.9) * UA, sP[1] + Math.cos(ang * 0.9) * UA];
       var hnd = [sP[0] + s[0] * Math.sin(ang) * (UA + FA), sP[1] + Math.cos(ang) * (UA + FA)];
-      seg(sP, el1, C, 3.2); seg(el1, hnd, C, 3.2);
-      if (P.db) el('circle', { cx: hnd[0], cy: hnd[1], r: 2.4, fill: A }, g);
+      arms.push([sP, el1, hnd, s[0]]);
     });
-    seg([cx, hy], sh, A, 4.4);
-    seg([cx - 5, sh[1] + 1], [cx + 5, sh[1] + 1], C, 3.4);
-    el('circle', { cx: cx, cy: sh[1] - 9, r: 5.4, fill: 'none', stroke: C, 'stroke-width': 3 }, g);
+    legs.forEach(function (o) {
+      limb(g, o[0], o[1].j, 7.2, 5.8, C); limb(g, o[1].j, o[1].end, 5.8, 4.2, C);
+      limb(g, o[1].end, [o[1].end[0] + o[2] * 4.5, Math.min(GROUND, o[1].end[1] + 2.5)], 3.6, 3, C);
+    });
+    limb(g, [cx, hy], [cx, sh[1] + 2], 12, 15.5, A);            // torso: hips to shoulders
+    limb(g, [cx - 6, sh[1] + 1.5], [cx + 6, sh[1] + 1.5], 4.4, 4.4, C);  // shoulder line
+    limb(g, [cx, sh[1]], [cx, sh[1] - 4], 3.6, 3.6, C);
+    head(g, [cx, sh[1] - 9.5]);
+    arms.forEach(function (o) {
+      limb(g, o[0], o[1], 5, 4.2, C); limb(g, o[1], o[2], 4.2, 3.2, C);
+      el('circle', { cx: o[2][0], cy: o[2][1], r: 2.3, fill: C, stroke: OUT, 'stroke-width': 0.5 }, g);
+      if (P.db) el('circle', { cx: o[2][0], cy: o[2][1], r: 3, fill: A, stroke: OUT, 'stroke-width': 0.6 }, g);
+    });
   }
 
   F.hasDemo = function (id) { return !!D[id]; };

@@ -241,4 +241,25 @@ for (const w of [390, 320]) { const { page, ctx } = await newPage(be, { w }); aw
   await page.fill('#pc-target', '15'); ok('plate calculator: lighter than the bar is explained', /lighter than the empty bar/.test(await page.locator('.sheet').innerText()));
   ok('plate calculator causes no CSP violations', !log.csp.length, JSON.stringify(log.csp)); await ctx.close(); }
 
+// challenges: hub, program page, runner with warm-up and cool-down, done screen, no overflow, no CSP violations
+for (const w of [390, 320]) { const { page, log, ctx } = await newPage(be, { w }); await page.goto(base + '/app/'); await page.waitForSelector('#view *', { timeout: 15000 }); await page.waitForTimeout(800);
+  await page.evaluate(profileJs); await page.waitForTimeout(500);
+  await page.evaluate(() => FORGE.go('challenges')); await page.waitForSelector('.chx-hero', { timeout: 4000 });
+  ok(`challenges hub shows the week strip, a start button and 6 programs at ${w}px`, (await page.locator('.chx-week .chx-d').count()) === 7 && (await page.locator('.chx-cta').count()) === 1 && (await page.locator('.chx-prog').count()) === 6);
+  ok(`challenges hub has no horizontal overflow at ${w}px`, !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
+  if (w === 390) {
+    await page.evaluate(() => { FORGE.commit(s => { s.settings = s.settings || {}; s.settings.challenges = s.settings.challenges || {}; const pl = FORGE.buildProgram(s.profile, 'abs', 30, 5); s.settings.challenges.abs_30 = { v: 2, startedAt: FORGE.dateKey(), done: [1, 2], last: '', log: {}, adj: 0, mins: 20, base: 10, mid: null, final: null, bench: pl.bench, skill: pl.skill, note: pl.note, plan: pl.days }; }); FORGE.go('chprog', { pid: 'abs', level: 30 }); });
+    await page.waitForSelector('.chx-weekcard', { timeout: 4000 });
+    ok('program page shows this week, the support card and the path', (await page.locator('.chx-sup').count()) === 3 && (await page.locator('.ch-week').count()) === 4);
+    await page.evaluate(() => FORGE.go('chrun', { key: 'abs_30', day: 3 })); await page.waitForSelector('.chx-runcard', { timeout: 4000 });
+    ok('runner offers a warm-up and cool-down, on by default', /Warm-up first/.test(await page.locator('.chx-name').innerText()) && (await page.locator('.chx-toggle.on').count()) === 1);
+    await page.click('.chx-ctrl .btn:last-child'); await page.waitForTimeout(300);
+    ok('first step is a warm-up move', /warm-up 1 of/i.test(await page.locator('.chx-chip').innerText()));
+    let guard = 0; while (guard++ < 120 && (await page.locator('.chx-ctrl').count())) { await page.click('.chx-ctrl .btn:last-child'); await page.waitForTimeout(30); }
+    ok('finishing the day shows the done screen with tomorrow', /day 3 done/i.test(await page.locator('.chx-done').innerText()) && /tomorrow/i.test(await page.locator('.chx-done').innerText()));
+    ok('day is saved with minutes', await page.evaluate(() => { const c = FORGE.store.get().settings.challenges.abs_30; return c.done.indexOf(3) !== -1 && c.mins > 20; }));
+    ok('challenges screens cause no script errors or CSP violations', !log.err.length && !log.csp.length, JSON.stringify(log.err) + JSON.stringify(log.csp));
+  }
+  await ctx.close(); }
+
 console.log(`\n${pass} passed, ${fail} failed`); await browser.close(); server.close(); process.exit(fail ? 1 : 0);
